@@ -1,40 +1,946 @@
 {
-  "_aciklama": "Yeni işlem fiyat tablosu. Kaynaklar ve notlar fiyat_tablosu.md'de. İstanbul, KDV hariç, TL / birim.",
-  "_tarih": "2026-10-26",
+  "_aciklama": "Yeni iş fiyat tablosu. İstanbul, TL. KDV'yi ayrı yazan kaynaklarda KDV hariç alındı, çoğu kaynak KDV yazmıyor. Kaynak ve hesaplar fiyat_tablosu.md'de. kaynak_sayisi: o satırdaki fiyatı veren bağımsız firma sayısı (aynı firmanın iki sitesi tek sayılır). 3'ten az kaynakta aralık daraltılmaz, kaynakların en düşüğü ile en yükseği kullanılır.",
+  "_tarih": "2026-11-21",
+  "genel_kazik_listesi": [
+    "Teklif yazılı olsun, kalemler tek tek ayrı yazılsın.",
+    "Kullanılacak malzemenin markası ve modeli teklifte yazılsın.",
+    "İşin başlangıç ve bitiş tarihi yazılsın.",
+    "Garanti süresi ve neyi kapsadığı yazılsın."
+  ],
+  "sabit_ustaya_sor": [
+    {"soru": "Keşif ücreti işe sayılıyor mu?", "hayirsa": "Keşif ücreti ayrıca ödenir, teklifleri karşılaştırırken bunu da ekle."},
+    {"soru": "İşçilik garantisi kaç yıl, yazılı verir misin?", "hayirsa": "Yaygın olan 1 yıl. Yazılı olmayan garanti yok sayılır."}
+  ],
+  "_kapsam_ek_not": "Teklif kontrolünde ek kalemlerin dışında dahil/hariç diye bakılan konular. Ustaya sor maddelerinden gelir, fiyatı yoktur.",
+  "_gerekirse_not": "Ek kalemde gerekirse: true, sadece yerinde görülürse gereken kalem (şap, çatlak tamiri, vinç vb.). Teklif karşılaştırmasında eşitlenmiş toplama eklenmez, Bunu fiyatlat listesinde gerekirse etiketiyle görünür.",
+  "kdv_orani": 20,
+  "_kdv_not": "Fiyat tablosu KDV hariç kabul edilir. KDV dahil teklif ve havuz kayıtları karşılaştırmada KDV hariçe çevrilir (toplam / 1,20).",
+  "fiyat_havuzu": {
+    "_not": "Kullanıcıların girdiği fiyatlar (Fiyatlar_Kullanici tablosu). Birim fiyat KDV hariç, uç değerler IQR ile atılır, ortanca gösterilir. 12 aydan eski kayıt kullanılmaz (endeksle güncelleme yok).",
+    "bolge": "İstanbul",
+    "en_az_kayit": 5,
+    "taze_gun": 90,
+    "en_eski_gun": 365,
+    "ilceler": ["Adalar", "Arnavutköy", "Ataşehir", "Avcılar", "Bağcılar", "Bahçelievler", "Bakırköy", "Başakşehir", "Bayrampaşa", "Beşiktaş", "Beykoz", "Beylikdüzü", "Beyoğlu", "Büyükçekmece", "Çatalca", "Çekmeköy", "Esenler", "Esenyurt", "Eyüpsultan", "Fatih", "Gaziosmanpaşa", "Güngören", "Kadıköy", "Kağıthane", "Kartal", "Küçükçekmece", "Maltepe", "Pendik", "Sancaktepe", "Sarıyer", "Silivri", "Sultanbeyli", "Sultangazi", "Şile", "Şişli", "Tuzla", "Ümraniye", "Üsküdar", "Zeytinburnu"]
+  },
+  "surpriz_payi": {"normal": "%10–15", "eski_bina": "%15–20", "_not": "Eski bina: Hesabım'da binanın yaşı '25 yıldan eski'."},
+  "mevsim_notlari": {
+    "_not": "Kış: Kasım–Mart. Ay bilgisini backend verir.",
+    "ic_is": {"kis": "Kışın ekipler daha boş, pazarlık payı yüksek.", "yaz": "Bahar ve yaz ekiplerin yoğun dönemi, ustayı birkaç hafta önceden ayarla."},
+    "dis_is": {"kis": "Soğuk ve yağışlı günde montaj yaptırma. Köpük ve silikon soğukta iyi tutmaz, kuru bir gün seç.", "yaz": "Montaj için iyi dönem ama ekipler yoğun, randevuyu erken al."}
+  },
   "boya": {
+    "ad": "Boya badana",
     "birim": "m2",
-    "sadece_iscilik": [60, 130],
-    "malzeme_dahil": [110, 280],
-    "not": "Boyanan duvar alanı üzerinden. Tavan ayrı kalem olabilir."
+    "onerilen_paket": "orta",
+    "not": "Boyanan duvar alanı üzerinden, zemin alanı değil. Tavan ayrı kalem.",
+    "paketler": {
+      "ekonomik": {
+        "tanim": "Plastik, su bazlı boya",
+        "kime": "Kiralık ev, az kullanılan oda",
+        "fark": null,
+        "malzeme": [
+          "Plastik iç cephe boyası",
+          "Astar"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [110, 180],
+            "sadece_iscilik": [60, 110],
+            "kaynak_sayisi": 2,
+            "kaynaklar": [
+              {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04", "deger": "110–180"},
+              {"ad": "eleman.net", "url": "https://www.eleman.net/is-rehberi/maaslar-ve-ucretler/ev-boyama-ucretleri-h14397", "tarih": "2026-01-28", "deger": "110–180 (tür ayırmadan)"}
+            ]
+          }
+        ]
+      },
+      "orta": {
+        "tanim": "Silikonlu boya",
+        "kime": "Salon, koridor, mutfak",
+        "fark": "silikonlu boya, silinebilir ve daha dayanıklı",
+        "malzeme": [
+          "Silikonlu iç cephe boyası",
+          "Astar"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [180, 280],
+            "sadece_iscilik": [80, 130],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04", "deger": "180–280 (silikonlu ve saten birlikte)"}
+            ]
+          }
+        ]
+      },
+      "iyi": {
+        "tanim": "Saten, üst marka",
+        "kime": "Silinebilir yüzey isteyenler, uzun ömür",
+        "fark": "saten ya da üst marka boya, daha uzun ömür ve kolay temizlik",
+        "malzeme": [
+          "Saten ya da üst marka silikonlu boya",
+          "Astar"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [180, 350],
+            "sadece_iscilik": [80, 130],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04", "deger": "180–280"},
+              {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/boya-badana-fiyatlari-2026", "tarih": "2026-07-22", "deger": "üst markaya geçmek %15–25 artırır (hesap)"}
+            ]
+          }
+        ]
+      }
+    },
+    "ek_kalemler": {
+      "tavan": {
+        "ad": "Tavan boyası",
+        "birim": "m2",
+        "fiyat": [90, 150],
+        "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04"}
+      },
+      "saten_alci": {
+        "ad": "Saten alçı (boya öncesi)",
+        "birim": "m2",
+        "fiyat": [120, 220],
+        "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04"}
+      },
+      "kapi_pervaz_boya": {
+        "ad": "Kapı ve pervaz boyası",
+        "birim": "adet",
+        "fiyat": [500, 1200],
+        "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04"}
+      },
+      "catlak_tamiri": {
+        "ad": "Çatlak ve delik tamiri",
+        "birim": "is",
+        "gerekirse": true,
+        "fiyat": null,
+        "kaynak": null
+      },
+      "esya_koruma": {
+        "ad": "Eşya koruma ve temizlik",
+        "birim": "is",
+        "fiyat": null,
+        "kaynak": null
+      }
+    },
+    "kapsam_ek": {"astar_iki_kat": "Astar ve iki kat boya"},
+    "ustaya_sor": [
+      {"soru": "Fiyata astar ve iki kat boya dahil mi?", "hayirsa": "Tek kat boya yarım kalır, ek kat sonradan ayrı ücret olur."},
+      {"soru": "Çatlak ve delik tamiri dahil mi?", "hayirsa": "Macun ve zımpara ayrı kalem olarak çıkar."},
+      {"soru": "Eşyaların korunması ve temizlik dahil mi?", "hayirsa": "Temizliği sen yaparsın ya da ayrı ödersin."}
+    ],
+    "kazik_listesi": [
+      "Boyanın markası ve türü (plastik, silikonlu) yazılmamışsa.",
+      "Fiyat duvar alanı yerine zemin alanı üzerinden verilmişse.",
+      "Astar yoksa ya da \"gerekirse\" diye bırakılmışsa.",
+      "Kat sayısı yazılmamışsa (iki kat son kat boya standart).",
+      "Tavan, kapı ve kalorifer boyası dahil mi belli değilse."
+    ],
+    "mevsim_grubu": "ic_is",
+    "teslim_listesi": [
+      "Duvara yandan ışık tutarak bak, rulo izi, akıntı ve ton farkı olmasın.",
+      "Priz, pervaz ve tavan kenarları temiz kesilmiş olsun.",
+      "Çatlak ve delik tamir yerleri belli olmasın.",
+      "Zeminde, kapıda ve camlarda boya lekesi kalmasın.",
+      "Eşyalar korunmuş, oda temiz teslim edilsin."
+    ],
+    "birlikte_yaptirilinca": [
+      "tavan",
+      "kapi_pervaz_boya"
+    ]
   },
   "laminat_parke": {
+    "ad": "Laminat parke",
     "birim": "m2",
-    "sadece_iscilik": [150, 250],
-    "malzeme_dahil": [650, 850],
-    "not": "Süpürgelik, eski parke sökümü ve gerekirse şap ayrı kalem."
+    "onerilen_paket": "orta",
+    "not": "Süpürgelik, eski zemin sökümü ve gerekirse şap ayrı kalem.",
+    "paketler": {
+      "ekonomik": {
+        "tanim": "8 mm, AC3, standart şilte",
+        "kime": "Yatak odası, kiralık ev",
+        "fark": null,
+        "malzeme": [
+          "8 mm AC3 laminat",
+          "Standart şilte"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [550, 850],
+            "sadece_iscilik": [150, 250],
+            "kaynak_sayisi": 2,
+            "kaynaklar": [
+              {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20", "deger": "650–850 (tüm laminat)"},
+              {"ad": "canfleks", "url": "https://www.canfleks.com/laminat-parke-fiyatlari/", "tarih": "2026-11-18", "deger": "8 mm ürün 399–599 + işçilik 150–250 (hesap)"}
+            ]
+          }
+        ]
+      },
+      "orta": {
+        "tanim": "10 mm, AC4, nem bariyerli şilte",
+        "kime": "Salon, koridor, çoğu ev",
+        "fark": "10 mm AC4, nem bariyerli şilte",
+        "malzeme": [
+          "10 mm AC4 laminat",
+          "Nem bariyerli şilte"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [650, 950],
+            "sadece_iscilik": [150, 250],
+            "kaynak_sayisi": 2,
+            "kaynaklar": [
+              {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20", "deger": "650–850"},
+              {"ad": "canfleks", "url": "https://www.canfleks.com/laminat-parke-fiyatlari/", "tarih": "2026-11-18", "deger": "10 mm ürün 595–685 + işçilik (hesap)"}
+            ]
+          }
+        ]
+      },
+      "iyi": {
+        "tanim": "12 mm, AC5, ses yalıtımlı şilte",
+        "kime": "Yoğun kullanım, alt katta komşu varsa",
+        "fark": "12 mm AC5, ses yalıtımlı şilte",
+        "malzeme": [
+          "12 mm AC5 laminat",
+          "Ses yalıtımlı şilte"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [750, 1150],
+            "sadece_iscilik": [150, 250],
+            "kaynak_sayisi": 2,
+            "kaynaklar": [
+              {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20", "deger": "AC3'e göre +200–300 (hesap)"},
+              {"ad": "canfleks", "url": "https://www.canfleks.com/laminat-parke-fiyatlari/", "tarih": "2026-11-18", "deger": "8/12 mm ürün 575–735 + işçilik (hesap)"}
+            ]
+          }
+        ]
+      }
+    },
+    "ek_kalemler": {
+      "eski_zemin_sokumu": {
+        "ad": "Eski zemin sökümü",
+        "birim": "m2",
+        "fiyat": [50, 100],
+        "kaynak": {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20"}
+      },
+      "supurgelik": {
+        "ad": "Süpürgelik",
+        "birim": "mt",
+        "fiyat": [80, 150],
+        "kaynak": {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20"}
+      },
+      "zemin_duzeltme": {
+        "ad": "Zemin tesviyesi (self-leveling)",
+        "birim": "m2",
+        "gerekirse": true,
+        "fiyat": null,
+        "kaynak": null,
+        "_not": "Eski 550–900 TL/m² fayans altı şap fiyatıydı, laminat altı kısmi tesviye için yanlış ölçek. 2026-11-23 taramasında laminat altı self-leveling için İstanbul m² fiyatı veren kaynak bulunamadı."
+      },
+      "esik_profil": {
+        "ad": "Eşik ve geçiş profili",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "kapi_alti_kesim": {
+        "ad": "Kapı altı kesimi",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "kat_tasima": {
+        "ad": "Kat ve asansörsüz taşıma",
+        "birim": "is",
+        "gerekirse": true,
+        "fiyat": null,
+        "kaynak": null
+      }
+    },
+    "kapsam_ek": {},
+    "ustaya_sor": [
+      {"soru": "Süpürgelik fiyata dahil mi?", "hayirsa": "Metre başına ayrı ücret çıkar, toplamı şimdi yazılı iste."},
+      {"soru": "Eski zeminin sökümü ve molozu dahil mi?", "hayirsa": "Söküm sonradan ayrı kalem olarak gelir."},
+      {"soru": "Kapı altı kesimi dahil mi?", "hayirsa": "Kapılar kapanmayabilir, kesim ayrı ücretle yapılır."}
+    ],
+    "kazik_listesi": [
+      "Parkenin markası, kalınlığı ve AC sınıfı yazılmamışsa.",
+      "Şilte türü yazılmamışsa.",
+      "Zemin düzgünlüğü ölçülmeden kesin fiyat veriliyorsa.",
+      "Süpürgelik ve eşik profili tekliften ayrı bırakılmışsa.",
+      "Duvar kenarında genleşme payı bırakılmayacaksa."
+    ],
+    "mevsim_grubu": "ic_is",
+    "teslim_listesi": [
+      "Üzerinde yürüyünce gıcırtı ya da esneme olmasın.",
+      "Duvar kenarlarında genleşme payı bırakılmış olsun.",
+      "Süpürgelik duvara boşluksuz otursun, köşe birleşimleri düzgün olsun.",
+      "Parçalar arasında açıklık ya da kalkan birleşim olmasın.",
+      "Kapılar parkeye sürtmeden açılıp kapansın.",
+      "Eşik profilleri sağlam takılmış olsun."
+    ],
+    "birlikte_yaptirilinca": [
+      "supurgelik",
+      "esik_profil"
+    ]
   },
   "fayans": {
+    "ad": "Fayans ve seramik",
     "birim": "m2",
-    "sadece_iscilik": [550, 1200],
-    "malzeme_dahil": [1100, 1900],
-    "not": "Eski fayans sökümü, moloz ve şap ayrı kalem. Büyük ebatlarda fiyat artar."
-  },
-  "mantolama": {
-    "birim": "m2",
-    "sadece_iscilik": [650, 850],
-    "malzeme_dahil": [900, 1900],
-    "not": "EPS levha fiyatı. Taş yünü daha pahalıdır (1.600–2.400 TL/m²). İskele ayrı kalem olabilir."
+    "onerilen_paket": "orta",
+    "not": "Fiyat işçilik ile malzemenin toplamı olarak hesaplandı. Tek usta ile kurumsal firma arasında işçilik iki katına çıkıyor. Kırım, moloz, şap ve su yalıtımı ayrı kalem.",
+    "paketler": {
+      "ekonomik": {
+        "tanim": "Standart seramik, 30x60",
+        "kime": "Az kullanılan alan, bütçe öncelikli",
+        "fark": null,
+        "malzeme": [
+          "Ekonomik seramik 30x60",
+          "C1 yapıştırıcı"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": "tek_usta",
+            "malzeme_dahil": [750, 1150],
+            "sadece_iscilik": [450, 700],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/fayans-seramik-iscilik-fiyatlari-2026", "tarih": "2026-07-23", "deger": "işçilik 450–700"},
+              {"ad": "karekod", "url": "https://www.karekod.org/blog/fayans-fiyatlari/", "tarih": "2026-09-17", "deger": "ekonomik seramik 280–450 (hesap)"}
+            ]
+          },
+          {
+            "kim_yapar": "kurumsal",
+            "malzeme_dahil": [1550, 2050],
+            "sadece_iscilik": [1250, 1600],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04", "deger": "işçilik 1.250–1.600, KDV hariç"},
+              {"ad": "karekod", "url": "https://www.karekod.org/blog/fayans-fiyatlari/", "tarih": "2026-09-17", "deger": "280–450 (hesap)"}
+            ]
+          }
+        ]
+      },
+      "orta": {
+        "tanim": "Porselen, 60x60",
+        "kime": "Banyo, mutfak, çoğu ev",
+        "fark": "60x60 porselen, C2 yapıştırıcı",
+        "malzeme": [
+          "Porselen seramik 60x60",
+          "C2 yapıştırıcı"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": "tek_usta",
+            "malzeme_dahil": [1150, 2050],
+            "sadece_iscilik": [450, 700],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/fayans-seramik-iscilik-fiyatlari-2026", "tarih": "2026-07-23", "deger": "işçilik 450–700"},
+              {"ad": "karekod", "url": "https://www.karekod.org/blog/fayans-fiyatlari/", "tarih": "2026-09-17", "deger": "porselen 700–1.350 (hesap)"}
+            ]
+          },
+          {
+            "kim_yapar": "kurumsal",
+            "malzeme_dahil": [1950, 2950],
+            "sadece_iscilik": [1250, 1600],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04", "deger": "işçilik 1.250–1.600"},
+              {"ad": "karekod", "url": "https://www.karekod.org/blog/fayans-fiyatlari/", "tarih": "2026-09-17", "deger": "700–1.350 (hesap)"}
+            ]
+          }
+        ]
+      },
+      "iyi": {
+        "tanim": "Büyük ebat, 60x120",
+        "kime": "Salon zemini, az derz isteyenler",
+        "fark": "60x120 büyük ebat, esnek C2 S1 yapıştırıcı, daha az derz",
+        "malzeme": [
+          "Büyük ebat porselen 60x120",
+          "C2 S1 esnek yapıştırıcı"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": "tek_usta",
+            "malzeme_dahil": [1400, 2700],
+            "sadece_iscilik": [700, 1000],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/fayans-seramik-iscilik-fiyatlari-2026", "tarih": "2026-07-23", "deger": "işçilik 700–1.000"},
+              {"ad": "karekod", "url": "https://www.karekod.org/blog/fayans-fiyatlari/", "tarih": "2026-09-17", "deger": "700–1.700 (hesap)"}
+            ]
+          },
+          {
+            "kim_yapar": "kurumsal",
+            "malzeme_dahil": [2500, 4100],
+            "sadece_iscilik": [1800, 2400],
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04", "deger": "işçilik 1.800–2.400, anahtar teslim 3.000–4.800"},
+              {"ad": "karekod", "url": "https://www.karekod.org/blog/fayans-fiyatlari/", "tarih": "2026-09-17", "deger": "700–1.700 (hesap)"}
+            ]
+          }
+        ]
+      }
+    },
+    "ek_kalemler": {
+      "kirim_moloz": {
+        "ad": "Eski fayans kırımı ve moloz",
+        "birim": "m2",
+        "fiyat": [150, 950],
+        "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04"}
+      },
+      "su_yalitimi": {
+        "ad": "Su yalıtımı",
+        "birim": "m2",
+        "fiyat": [700, 1100],
+        "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04"}
+      },
+      "sap": {
+        "ad": "Şap düzeltme",
+        "birim": "m2",
+        "gerekirse": true,
+        "fiyat": [550, 900],
+        "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04"}
+      },
+      "supurgelik_pah": {
+        "ad": "Süpürgelik, pah kesim, köşe profili",
+        "birim": "mt",
+        "fiyat": [250, 500],
+        "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04"}
+      }
+    },
+    "kapsam_ek": {"derz_silikon": "Derz dolgusu ve silikon"},
+    "ustaya_sor": [
+      {"soru": "Su yalıtımı fiyata dahil mi?", "hayirsa": "Banyo sonradan sızdırırsa tüm fayans sökülür."},
+      {"soru": "Kırım ve moloz atma dahil mi?", "hayirsa": "Metrekare başına ayrı ücret çıkar."},
+      {"soru": "Derz dolgusu ve silikon dahil mi?", "hayirsa": "İş bitmiş görünür ama ayrı ücret istenir."}
+    ],
+    "kazik_listesi": [
+      "Yapıştırıcı sınıfı (C1, C2) yazılmamışsa.",
+      "Banyoda su yalıtımı tekliften çıkarılmışsa.",
+      "Eski fayans kırımı ve moloz atma ayrı bırakılmışsa.",
+      "Malzeme miktarına fire payı eklenmemişse.",
+      "Zeminde gidere doğru eğim verilmeyecekse."
+    ],
+    "mevsim_grubu": "ic_is",
+    "teslim_listesi": [
+      "Fayanslara hafifçe vur, kof (boş) ses gelmesin.",
+      "Derzler eşit genişlikte, dolu ve temiz olsun.",
+      "Duvar şakulünde olsun, uzun bir cetvelle bak.",
+      "Zeminde su gidere doğru aksın, birikinti kalmasın.",
+      "Köşe ve küvet birleşimlerinde silikon düzgün çekilmiş olsun.",
+      "Kırık, çatlak ya da kenarı kopuk fayans olmasın."
+    ],
+    "birlikte_yaptirilinca": [
+      "kirim_moloz",
+      "su_yalitimi"
+    ]
   },
   "cam_balkon": {
+    "ad": "Cam balkon",
     "birim": "m2",
-    "sadece_iscilik": null,
-    "malzeme_dahil": [5000, 10000],
-    "not": "Sürme ve katlanır sistem, montaj dahil. Isıcamlı sistem daha pahalıdır (8.000–12.000 TL/m²)."
+    "onerilen_paket": "orta",
+    "not": "Montaj dahil. Fiyat tek firmanın iki sayfasından, tek usta için kaynak bulunamadı.",
+    "paketler": {
+      "ekonomik": {
+        "tanim": "Sürme sistem, 8 mm temperli cam",
+        "kime": "Rüzgarı kesmek, bütçe öncelikli",
+        "fark": null,
+        "malzeme": [
+          "Sürme alüminyum profil",
+          "8 mm temperli cam"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": "kurumsal",
+            "malzeme_dahil": [5000, 8000],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18", "deger": "5.000–8.000"},
+              {"ad": "egepenakcayapi.com", "url": "https://egepenakcayapi.com/blog/cam-balkon-fiyatlari-2026/", "tarih": "2026-10-23", "deger": "6.370–7.710 + KDV"}
+            ]
+          }
+        ]
+      },
+      "orta": {
+        "tanim": "Katlanır sistem, 8 mm temperli cam",
+        "kime": "Balkonu tamamen açabilmek isteyenler",
+        "fark": "katlanır sistem, balkon tamamen açılır",
+        "malzeme": [
+          "Katlanır alüminyum profil",
+          "8 mm temperli cam"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": "kurumsal",
+            "malzeme_dahil": [5900, 10000],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18", "deger": "6.000–10.000"},
+              {"ad": "egepenakcayapi.com", "url": "https://egepenakcayapi.com/blog/cam-balkon-fiyatlari-2026/", "tarih": "2026-10-23", "deger": "5.870–7.210 + KDV"}
+            ]
+          }
+        ]
+      },
+      "iyi": {
+        "tanim": "Isıcamlı (Low-E) sistem",
+        "kime": "Balkonu kışın da kullanmak isteyenler",
+        "fark": "Low-E ısıcam ve ısı yalıtımlı profil, kışın da kullanılır",
+        "malzeme": [
+          "Isı yalıtımlı profil",
+          "Low-E ısıcam"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": "kurumsal",
+            "malzeme_dahil": [8000, 12000],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 1,
+            "kaynaklar": [
+              {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18", "deger": "8.000–12.000"},
+              {"ad": "egepenakcayapi.com", "url": "https://egepenakcayapi.com/blog/cam-balkon-fiyatlari-2026/", "tarih": "2026-10-23", "deger": "8.650–11.330 + KDV"}
+            ]
+          }
+        ]
+      }
+    },
+    "ek_kalemler": {
+      "vinc_yuksek_kat": {
+        "ad": "Yüksek kat ve vinç",
+        "birim": "is",
+        "gerekirse": true,
+        "fiyat": [3000, 8000],
+        "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18"}
+      },
+      "sineklik": {
+        "ad": "Sineklik",
+        "birim": "is",
+        "fiyat": [1500, 3000],
+        "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18"}
+      },
+      "stor_perde": {
+        "ad": "Stor ya da plise perde",
+        "birim": "is",
+        "fiyat": [2000, 5000],
+        "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18"}
+      }
+    },
+    "kapsam_ek": {"montaj": "Montaj", "teker_ray_garanti": "Teker, ray ve kilit garantisi"},
+    "ustaya_sor": [
+      {"soru": "Montaj ve vinç fiyata dahil mi?", "hayirsa": "Yüksek katta binlerce lira ek çıkar."},
+      {"soru": "Fiyat KDV dahil mi?", "hayirsa": "Toplam %20 artar."},
+      {"soru": "Teker, ray ve kilit garantiye dahil mi?", "hayirsa": "En çok bozulan parçalar garanti dışı kalır."}
+    ],
+    "kazik_listesi": [
+      "Camın temperli olduğu ve kalınlığı yazılmamışsa.",
+      "Profil markası yazılmamışsa.",
+      "Alt rayda su tahliyesi yoksa.",
+      "Yüksek katta vinç ücreti sonradan çıkıyorsa.",
+      "Fiyat KDV hariç yazılıp bu söylenmiyorsa."
+    ],
+    "mevsim_grubu": "dis_is",
+    "teslim_listesi": [
+      "Kanatlar rayda takılmadan kaysın ya da katlansın.",
+      "Her kanadın kilidi çalışsın.",
+      "Cam ile profil arasında açıklık olmasın, contalar yerinde olsun.",
+      "Yağmur suyu içeri girmesin, tahliye delikleri açık olsun.",
+      "Vida ve köpük yerleri temiz kapatılmış olsun.",
+      "Garanti belgesini yazılı al."
+    ],
+    "birlikte_yaptirilinca": []
   },
   "pvc_pencere": {
+    "ad": "PVC pencere",
     "birim": "m2",
-    "sadece_iscilik": null,
-    "malzeme_dahil": [6500, 10000],
-    "not": "70'lik profil, standart ısıcam; montaj ve eski doğrama sökümü dahil."
+    "onerilen_paket": "orta",
+    "not": "Montaj ve eski doğrama sökümü dahil. Adet fiyatları m²'ye bölünerek hesaplandı.",
+    "paketler": {
+      "ekonomik": {
+        "tanim": "70 seri, standart ısıcam",
+        "kime": "Kiralık ev, ılıman cephe",
+        "fark": null,
+        "malzeme": [
+          "70 mm profil",
+          "4+16+4 ısıcam"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [2600, 4900],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 2,
+            "kaynaklar": [
+              {"ad": "insaatcevrem", "url": "https://www.insaatcevrem.com/blog/pvc-pencere-fiyatlari-2026-profil-cam-montaj-rehberi", "tarih": "2026-08-21", "deger": "2.600–3.500"},
+              {"ad": "egepenakcayapi.com", "url": "https://egepenakcayapi.com/pvc-pencere-fiyatlari-olcu-tablosu/", "tarih": "2026-09", "deger": "Zendow 70, 1,5 m² için 5.340–7.335 + KDV = 3.550–4.900 (hesap)"}
+            ]
+          }
+        ]
+      },
+      "orta": {
+        "tanim": "70 seri, A sınıfı profil, Low-E cam",
+        "kime": "Çoğu ev",
+        "fark": "A sınıfı profil ve Low-E cam",
+        "malzeme": [
+          "70 mm A sınıfı profil",
+          "Low-E ısıcam"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [3500, 6700],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 2,
+            "kaynaklar": [
+              {"ad": "insaatcevrem", "url": "https://www.insaatcevrem.com/blog/pvc-pencere-fiyatlari-2026-profil-cam-montaj-rehberi", "tarih": "2026-08-21", "deger": "3.500–4.700"},
+              {"ad": "egepenakcayapi.com", "url": "https://egepenakcayapi.com/pvc-pencere-fiyatlari-olcu-tablosu/", "tarih": "2026-09", "deger": "Legend Art 70: 7.170–10.005 + KDV = 4.800–6.700 (hesap)"}
+            ]
+          }
+        ]
+      },
+      "iyi": {
+        "tanim": "80 seri, çok odacıklı",
+        "kime": "Kuzey cephe, gürültülü cadde",
+        "fark": "80 seri çok odacıklı profil, akustik cam seçeneği",
+        "malzeme": [
+          "80 mm profil",
+          "Low-E ya da akustik cam"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [4700, 8800],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 2,
+            "kaynaklar": [
+              {"ad": "insaatcevrem", "url": "https://www.insaatcevrem.com/blog/pvc-pencere-fiyatlari-2026-profil-cam-montaj-rehberi", "tarih": "2026-08-21", "deger": "4.700–5.850"},
+              {"ad": "egepenakcayapi.com", "url": "https://egepenakcayapi.com/pvc-pencere-fiyatlari-olcu-tablosu/", "tarih": "2026-09", "deger": "Legend 80: 9.345–13.185 + KDV = 6.250–8.800 (hesap)"}
+            ]
+          }
+        ]
+      }
+    },
+    "ek_kalemler": {
+      "sineklik": {
+        "ad": "Sineklik",
+        "birim": "adet",
+        "fiyat": [800, 1500],
+        "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/pvc-pencere-fiyatlari-2026/", "tarih": "2026-04-18"}
+      },
+      "menfez": {
+        "ad": "Havalandırma menfezi",
+        "birim": "adet",
+        "fiyat": [1000, 2000],
+        "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/pvc-pencere-fiyatlari-2026/", "tarih": "2026-04-18"}
+      },
+      "denizlik": {
+        "ad": "Denizlik",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "ic_tamir": {
+        "ad": "İç sıva ve boya tamiri",
+        "birim": "is",
+        "gerekirse": true,
+        "fiyat": null,
+        "kaynak": null
+      }
+    },
+    "kapsam_ek": {"eski_sokum": "Eski pencerenin sökümü", "celik_takviye": "Profilde çelik takviye"},
+    "ustaya_sor": [
+      {"soru": "Eski pencerenin sökümü ve iç sıva tamiri dahil mi?", "hayirsa": "Pencere takılır ama kenarlar bozuk kalır."},
+      {"soru": "Profilin içinde çelik takviye var mı?", "hayirsa": "Büyük kanatlar zamanla sarkar."},
+      {"soru": "Denizlik ve sineklik dahil mi?", "hayirsa": "Pencere başına ayrı ücret çıkar."}
+    ],
+    "kazik_listesi": [
+      "Profil markası, serisi ve et kalınlığı sınıfı yazılmamışsa.",
+      "Camın yapısı (standart, Low-E) yazılmamışsa.",
+      "Kasa duvara sadece köpükle tutturulacaksa.",
+      "Eski pencere sökümü ve iç tamir ayrı bırakılmışsa.",
+      "Ölçüyü ustanın değil senin alman isteniyorsa."
+    ],
+    "mevsim_grubu": "dis_is",
+    "teslim_listesi": [
+      "Kanat rahat açılıp kapansın, vasistas çalışsın.",
+      "Kapalıyken rüzgar ve ses sızmasın, contalar tam otursun.",
+      "Profil ile duvar arası köpük ve silikonla düzgün kapatılmış olsun.",
+      "İç sıva tamiri yapılmış ve temizlenmiş olsun.",
+      "Camlarda çizik, ısıcamın içinde buğu olmasın.",
+      "Garanti belgesini yazılı al."
+    ],
+    "birlikte_yaptirilinca": []
+  },
+  "ic_kapi": {
+    "ad": "İç kapı",
+    "birim": "adet",
+    "onerilen_paket": "orta",
+    "not": "Kapı fiyatıdır, montaj dahil değildir. Kaynaklar kasa ve pervazın dahil olup olmadığını yazmıyor.",
+    "paketler": {
+      "ekonomik": {
+        "tanim": "Amerikan panel kapı",
+        "kime": "Kiralık ev, bütçe öncelikli",
+        "fark": null,
+        "malzeme": [
+          "Amerikan panel kapı"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [3000, 6500],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 3,
+            "kaynaklar": [
+              {"ad": "kapitoptancisi", "url": "https://www.kapitoptancisi.com/oda-kapi-fiyatlari/", "tarih": "2026-10-27", "deger": "3.000–7.000"},
+              {"ad": "kapifiyatlari", "url": "https://www.kapifiyatlari.com/kapi-fiyatlari-ne-kadar/", "tarih": "2026-08-04", "deger": "2.500–6.500"},
+              {"ad": "gelaldepodan", "url": "https://www.gelaldepodan.com/kapi-fiyatlari-ev-ici/", "tarih": "2026-07-13", "deger": "2.250'den"}
+            ]
+          }
+        ]
+      },
+      "orta": {
+        "tanim": "Melamin kapı",
+        "kime": "Çoğu ev, çizilmeye dayanıklı",
+        "fark": "melamin kaplama, çizilmeye daha dayanıklı",
+        "malzeme": [
+          "Melamin kaplı kapı"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [4000, 8500],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 3,
+            "kaynaklar": [
+              {"ad": "kapitoptancisi", "url": "https://www.kapitoptancisi.com/oda-kapi-fiyatlari/", "tarih": "2026-10-27", "deger": "4.000–8.500"},
+              {"ad": "kapifiyatlari", "url": "https://www.kapifiyatlari.com/kapi-fiyatlari-ne-kadar/", "tarih": "2026-08-04", "deger": "3.000–9.000"},
+              {"ad": "gelaldepodan", "url": "https://www.gelaldepodan.com/kapi-fiyatlari-ev-ici/", "tarih": "2026-07-13", "deger": "3.599'dan"}
+            ]
+          }
+        ]
+      },
+      "iyi": {
+        "tanim": "Lake kapı",
+        "kime": "Düz, boyalı görünüm isteyenler",
+        "fark": "lake boya, düz ve boyalı görünüm",
+        "malzeme": [
+          "Lake kapı"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [9500, 15000],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 3,
+            "kaynaklar": [
+              {"ad": "kapitoptancisi", "url": "https://www.kapitoptancisi.com/oda-kapi-fiyatlari/", "tarih": "2026-10-27", "deger": "9.500–15.000"},
+              {"ad": "kapifiyatlari", "url": "https://www.kapifiyatlari.com/kapi-fiyatlari-ne-kadar/", "tarih": "2026-08-04", "deger": "8.000–20.000"},
+              {"ad": "gelaldepodan", "url": "https://www.gelaldepodan.com/kapi-fiyatlari-ev-ici/", "tarih": "2026-07-13", "deger": "4.500'den"}
+            ]
+          }
+        ]
+      }
+    },
+    "ek_kalemler": {
+      "montaj": {
+        "ad": "Montaj",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "eski_kapi_sokumu": {
+        "ad": "Eski kapının sökümü ve atılması",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "kilit_kol": {
+        "ad": "Kilit ve kapı kolu",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "kasa_pervaz": {
+        "ad": "Kasa ve pervaz",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      }
+    },
+    "kapsam_ek": {},
+    "ustaya_sor": [
+      {"soru": "Kasa, pervaz ve montaj fiyata dahil mi?", "hayirsa": "Kapı başına ayrı montaj ücreti çıkar."},
+      {"soru": "Kilit ve kapı kolu dahil mi?", "hayirsa": "Her kapı için ayrı alman gerekir."},
+      {"soru": "Eski kapıyı söküp götürüyor musunuz?", "hayirsa": "Söküm ve atılması sana kalır."}
+    ],
+    "kazik_listesi": [
+      "Kasa ve pervazın fiyata dahil olup olmadığı yazılmamışsa.",
+      "Kapı kolu, kilit ve menteşenin markası yazılmamışsa.",
+      "Montaj fiyatı kapı başına değil de \"yerinde söyleriz\" diye bırakılmışsa.",
+      "Duvar kalınlığı ölçülmeden kasa ölçüsü veriliyorsa.",
+      "Eski kapının sökümü ve atılması belli değilse."
+    ],
+    "mevsim_grubu": "ic_is",
+    "teslim_listesi": [
+      "Kapı yere ya da kasaya sürtmeden açılıp kapansın.",
+      "Kilit ve kol rahat çalışsın, anahtar her kapıda dönsün.",
+      "Kasa ile duvar arasında boşluk kalmasın, pervazlar düzgün otursun.",
+      "Kapı kendi kendine açılıp kapanmasın.",
+      "Kaplamada çizik, ezik ya da kabarma olmasın."
+    ],
+    "birlikte_yaptirilinca": [
+      "kasa_pervaz",
+      "montaj"
+    ]
+  },
+  "mutfak_dolabi": {
+    "ad": "Mutfak dolabı",
+    "birim": "m",
+    "tarih": "2026-11-24",
+    "onerilen_paket": "orta",
+    "not": "Alt ve üst dolap birlikte, tül metre fiyatıdır. Tezgah, evye ve ankastre cihazlar hariç. Kaynaklar montajın dahil olup olmadığını açık yazmıyor.",
+    "paketler": {
+      "ekonomik": {
+        "tanim": "Melamin kapak",
+        "kime": "Kiralık ev, bütçe öncelikli",
+        "fark": null,
+        "malzeme": [
+          "Melamin (suntalam) kapak",
+          "Suntalam gövde"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [3500, 4500],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 1,
+            "kaynak_sinirli": true,
+            "kaynaklar": [
+              {"ad": "yaptirtr", "url": "https://yaptirtr.com/blog/mutfak-dolabi-yaptirma-maliyeti-2026", "tarih": "2026-05-24", "deger": "3.500–4.500 (suntalam ve melamin)"}
+            ]
+          }
+        ]
+      },
+      "orta": {
+        "tanim": "Membran kapak",
+        "kime": "Çoğu ev, kolay silinen yüzey",
+        "fark": "MDF üzerine membran kaplama, kapak kenarında bant yok",
+        "malzeme": [
+          "Membran kapak",
+          "Suntalam gövde",
+          "Frenli menteşe"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [4500, 6000],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 1,
+            "kaynak_sinirli": true,
+            "kaynaklar": [
+              {"ad": "yaptirtr", "url": "https://yaptirtr.com/blog/mutfak-dolabi-yaptirma-maliyeti-2026", "tarih": "2026-05-24", "deger": "4.500–6.000 (membran kapak)"}
+            ]
+          }
+        ]
+      },
+      "iyi": {
+        "tanim": "Akrilik ya da lake kapak",
+        "kime": "Parlak ya da düz boyalı görünüm isteyenler",
+        "fark": "parlak akrilik ya da boyalı lake yüzey, daha uzun ömürlü",
+        "malzeme": [
+          "Akrilik ya da lake kapak",
+          "Suntalam gövde",
+          "Frenli menteşe ve ray"
+        ],
+        "satirlar": [
+          {
+            "kim_yapar": null,
+            "malzeme_dahil": [6000, 18500],
+            "sadece_iscilik": null,
+            "kaynak_sayisi": 2,
+            "aralik_genis": true,
+            "kaynak_sinirli": true,
+            "kaynaklar": [
+              {"ad": "yaptirtr", "url": "https://yaptirtr.com/blog/mutfak-dolabi-yaptirma-maliyeti-2026", "tarih": "2026-05-24", "deger": "akrilik 6.000–8.500, lake 9.500–15.000"},
+              {"ad": "maliyethesapla", "url": "https://www.maliyethesapla.com.tr/blog/mutfak-dolabi-metretul-fiyatlari-2026", "tarih": "2026-08-23", "deger": "akrilik 14.000–18.500 (MDF lam gövde, frenli donanım dahil)"}
+            ]
+          }
+        ]
+      }
+    },
+    "ek_kalemler": {
+      "eski_dolap_sokumu": {
+        "ad": "Eski dolabın sökümü ve atılması",
+        "birim": "is",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "tezgah": {
+        "ad": "Laminat tezgah",
+        "birim": "m",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "tas_tezgah": {
+        "ad": "Granit veya kuvars tezgah",
+        "birim": "m",
+        "fiyat": [7000, 14000],
+        "kaynak": {"ad": "maliyethesapla", "url": "https://www.maliyethesapla.com.tr/blog/mutfak-dolabi-metretul-fiyatlari-2026", "tarih": "2026-08-23"}
+      },
+      "evye_batarya": {
+        "ad": "Evye ve batarya montajı",
+        "birim": "is",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "ankastre_montaji": {
+        "ad": "Ankastre cihaz montajı",
+        "birim": "adet",
+        "fiyat": null,
+        "kaynak": null
+      },
+      "tesisat_tasima": {
+        "ad": "Tesisat ve priz yeri değişimi",
+        "birim": "is",
+        "gerekirse": true,
+        "fiyat": null,
+        "kaynak": null
+      }
+    },
+    "kapsam_ek": {"montaj_nakliye": "Montaj ve nakliye", "frenli_donanim": "Frenli menteşe ve ray"},
+    "ustaya_sor": [
+      {"soru": "Montaj, nakliye ve eski dolabın sökümü fiyata dahil mi?", "hayirsa": "Söküm ve montaj ayrıca ücretlendirilir, toplamı yazılı sor."},
+      {"soru": "Tezgah ve evye fiyata dahil mi, tezgah ne malzeme?", "hayirsa": "Tezgahı ayrıca aldırman gerekir, toplam belirgin artar."},
+      {"soru": "Menteşe ve raylar frenli mi, markası ne?", "hayirsa": "Ucuz donanım kısa sürede sarkar, kapaklar düzgün kapanmaz."}
+    ],
+    "kazik_listesi": [
+      "Gövde malzemesi ve kalınlığı (örnek 18 mm suntalam) yazılmamışsa.",
+      "Kapak türü yazılmış ama markası ve kalınlığı yazılmamışsa.",
+      "Menteşe ve ray markası yazılmamışsa.",
+      "Tezgahın türü ve fiyata dahil olup olmadığı belli değilse.",
+      "Ölçü yerinde alınmadan kesin fiyat veriliyorsa."
+    ],
+    "mevsim_grubu": "ic_is",
+    "teslim_listesi": [
+      "Kapaklar düz dursun, aralarındaki boşluk eşit olsun.",
+      "Kapak ve çekmeceler sessiz ve yavaş kapansın.",
+      "Üst dolaplar duvara sağlam bağlansın, sallanmasın.",
+      "Evye ve tezgah kenarında silikon boşluksuz olsun, su sızdırmasın.",
+      "Kenar bantlarında açılma, kapakta çizik ya da kabarma olmasın."
+    ]
   }
 }
