@@ -298,6 +298,14 @@ export default function Hesabim() {
       {sifreAcik && <SifreFormu kapat={() => setSifreAcik(false)} />}
 
       <section className="hesap-kart">
+        <div className="hesap-kart-ust">
+          <h2 className="hesap-baslik">Anlaşmaların</h2>
+        </div>
+        <p className="aciklama">Kaydettiğin anlaşmalar. Usta ek ücret isterse buradan kontrol et.</p>
+        <button type="button" className="hesap-alt-dugme cizgili" onClick={() => git("/anlasmalar")}>Anlaşmalarımı aç</button>
+      </section>
+
+      <section className="hesap-kart">
         <div className="hesap-bolum-ust">
           <h2 className="hesap-baslik">Ev işlerinde elin ne kadar yatkın?</h2>
           <p>Hiç bilmeyene adım adım, bilene kısa anlatırız.</p>

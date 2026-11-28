@@ -2,11 +2,12 @@ import Ok from "./Ok.jsx";
 
 // Arıza ve yeni iş raporlarının ortak parçaları
 
-export function SiraliListe({ ogeler }) {
+// baslangic: anlaşma özetinde "Taraflar" maddesi 0 numarayla başlar
+export function SiraliListe({ ogeler, baslangic = 1 }) {
   return (
     <ol className="liste adimlar">
       {ogeler.map((o, i) => (
-        <li key={i}><span className="sira-no">{i + 1}</span><span>{o}</span></li>
+        <li key={i}><span className="sira-no">{i + baslangic}</span><span>{o}</span></li>
       ))}
     </ol>
   );

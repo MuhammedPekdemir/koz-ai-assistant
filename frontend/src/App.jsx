@@ -5,6 +5,7 @@ import Giris from "./sayfalar/Giris.jsx";
 import Hesabim from "./sayfalar/Hesabim.jsx";
 import Ariza from "./sayfalar/Ariza.jsx";
 import YeniIs from "./sayfalar/YeniIs.jsx";
+import Anlasmalar from "./sayfalar/Anlasmalar.jsx";
 
 // Sayfalar adres çubuğunda # ile tutulur (#/ariza gibi); backend'in /giris ucuyla karışmaz
 function adresiOku() {
@@ -25,6 +26,7 @@ const SAYFALAR = {
   "/yeni-is": YeniIs,
   "/giris": Giris,
   "/hesabim": Hesabim,
+  "/anlasmalar": Anlasmalar,
 };
 
 export default function App() {
