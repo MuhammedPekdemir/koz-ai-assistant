@@ -1,0 +1,32 @@
+{
+  "_aciklama": "ÖRNEK VERİ. Gerçek kullanıcı fiyatı değildir, elle yazıldı. Bir işte hiç gerçek kayıt yokken fiyat havuzu nasıl görünür diye gösterilir, ekranda 'Örnek veri' etiketi çıkar. O işe ilk gerçek kayıt girilince o işin örnek verisi kullanılmaz. gun_once: kaydın bugünden kaç gün önce girilmiş sayılacağı. ekler: toplama dahil ek kalemler (birim fiyattan tahmini ortası düşülür). kaynak: anlasma_ozeti ya da teklif. karar: teklifin kararı, sadece normal olan teklif ortancaya girer.",
+  "kayitlar": [
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 25, "fiyat_temeli": "malzeme_dahil", "toplam": 17500, "kdv": "haric", "ilce": "Kadıköy", "gun_once": 12, "ekler": [], "kaynak": "teklif", "karar": "normal"},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 30, "fiyat_temeli": "malzeme_dahil", "toplam": 20400, "kdv": "dahil", "ilce": "Ümraniye", "gun_once": 18, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 18, "fiyat_temeli": "malzeme_dahil", "toplam": 12600, "kdv": "belirtilmemis", "ilce": "Esenyurt", "gun_once": 30, "ekler": [], "kaynak": "teklif", "karar": "normal"},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 40, "fiyat_temeli": "malzeme_dahil", "toplam": 26000, "kdv": "haric", "ilce": "Pendik", "gun_once": 45, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 22, "fiyat_temeli": "malzeme_dahil", "toplam": 16500, "kdv": "haric", "ilce": "Bahçelievler", "gun_once": 60, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 35, "fiyat_temeli": "malzeme_dahil", "toplam": 25200, "kdv": "dahil", "ilce": "Kartal", "gun_once": 70, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 28, "fiyat_temeli": "malzeme_dahil", "toplam": 44800, "kdv": "haric", "ilce": "Beşiktaş", "gun_once": 20, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 20, "fiyat_temeli": "malzeme_dahil", "toplam": 15500, "kdv": "haric", "ilce": "Maltepe", "gun_once": 35, "ekler": ["eski_zemin_sokumu"], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "ekonomik", "miktar": 25, "fiyat_temeli": "malzeme_dahil", "toplam": 30000, "kdv": "haric", "ilce": "Şişli", "gun_once": 10, "ekler": [], "kaynak": "teklif", "karar": "pahali"},
+    {"is_turu": "laminat_parke", "paket": "orta", "miktar": 25, "fiyat_temeli": "malzeme_dahil", "toplam": 20000, "kdv": "haric", "ilce": "Üsküdar", "gun_once": 25, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "orta", "miktar": 32, "fiyat_temeli": "malzeme_dahil", "toplam": 28800, "kdv": "dahil", "ilce": "Ataşehir", "gun_once": 50, "ekler": [], "kaynak": "teklif", "karar": "normal"},
+    {"is_turu": "laminat_parke", "paket": "orta", "miktar": 15, "fiyat_temeli": "malzeme_dahil", "toplam": 12000, "kdv": "haric", "ilce": "Şişli", "gun_once": 140, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "orta", "miktar": 20, "fiyat_temeli": "malzeme_dahil", "toplam": 15000, "kdv": "haric", "ilce": "Bakırköy", "gun_once": 400, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "iyi", "miktar": 30, "fiyat_temeli": "malzeme_dahil", "toplam": 29400, "kdv": "haric", "ilce": "Sarıyer", "gun_once": 40, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "laminat_parke", "paket": "iyi", "miktar": 24, "fiyat_temeli": "malzeme_dahil", "toplam": 25900, "kdv": "dahil", "ilce": "Beykoz", "gun_once": 75, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "fayans", "paket": "orta", "miktar": 12, "fiyat_temeli": "malzeme_dahil", "toplam": 19200, "kdv": "haric", "ilce": "Kadıköy", "gun_once": 15, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "fayans", "paket": "orta", "miktar": 8, "fiyat_temeli": "malzeme_dahil", "toplam": 14400, "kdv": "dahil", "ilce": "Kağıthane", "gun_once": 40, "ekler": [], "kaynak": "teklif", "karar": "normal"},
+    {"is_turu": "fayans", "paket": "orta", "miktar": 15, "fiyat_temeli": "malzeme_dahil", "toplam": 24000, "kdv": "haric", "ilce": "Başakşehir", "gun_once": 80, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "fayans", "paket": "orta", "miktar": 10, "fiyat_temeli": "malzeme_dahil", "toplam": 15500, "kdv": "belirtilmemis", "ilce": "Avcılar", "gun_once": 120, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "fayans", "paket": "orta", "miktar": 14, "fiyat_temeli": "malzeme_dahil", "toplam": 23800, "kdv": "haric", "ilce": "Fatih", "gun_once": 200, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "fayans", "paket": "orta", "miktar": 9, "fiyat_temeli": "malzeme_dahil", "toplam": 16200, "kdv": "dahil", "ilce": "Tuzla", "gun_once": 300, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "ic_kapi", "paket": "orta", "miktar": 4, "fiyat_temeli": "malzeme_dahil", "toplam": 24000, "kdv": "haric", "ilce": "Çekmeköy", "gun_once": 22, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "ic_kapi", "paket": "orta", "miktar": 6, "fiyat_temeli": "malzeme_dahil", "toplam": 39000, "kdv": "dahil", "ilce": "Sancaktepe", "gun_once": 55, "ekler": [], "kaynak": "teklif", "karar": "normal"},
+    {"is_turu": "ic_kapi", "paket": "orta", "miktar": 3, "fiyat_temeli": "malzeme_dahil", "toplam": 19500, "kdv": "haric", "ilce": "Beylikdüzü", "gun_once": 85, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "boya", "paket": "ekonomik", "miktar": 90, "fiyat_temeli": "malzeme_dahil", "toplam": 13500, "kdv": "belirtilmemis", "ilce": "Bağcılar", "gun_once": 28, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "boya", "paket": "orta", "miktar": 120, "fiyat_temeli": "malzeme_dahil", "toplam": 26400, "kdv": "haric", "ilce": "Üsküdar", "gun_once": 33, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null},
+    {"is_turu": "boya", "paket": "orta", "miktar": 80, "fiyat_temeli": "sadece_iscilik", "toplam": 8000, "kdv": "haric", "ilce": "Gaziosmanpaşa", "gun_once": 64, "ekler": [], "kaynak": "anlasma_ozeti", "karar": null}
+  ]
+}
