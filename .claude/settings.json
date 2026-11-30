@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "ask": [
+      "mcp__grok__ask_grok",
+      "mcp__grok__grok_limit_onayla"
+    ]
+  }
+}

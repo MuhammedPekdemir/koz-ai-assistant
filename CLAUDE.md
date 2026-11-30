@@ -4,17 +4,25 @@ Bu dosya projenin kurallarını ve kararlarını tutar. Her oturumda önce bunu 
 
 ## Proje nedir
 
-Koz, evde bozulan ya da düzgün çalışmayan şeyler için kullanıcıya yardım eden bir yapay zekâ asistanı. Kullanıcı sorununu yazar, isterse fotoğraf ekler. Koz olası nedenleri, riski ve ne yapması gerektiğini içeren yapılandırılmış bir rapor döner.
+Koz, ev için yapay zekâ destekli bir asistan. İki bölümü var:
 
-Amaç ustanın yerini almak değil, kullanıcının doğru kararı vermesini sağlamak: basit işi kendi yapsın, riskli işte vakit kaybetmeden profesyonele gitsin.
+- **Bir sorun mu var? (arıza):** Kullanıcı evdeki arızayı yazar, isterse fotoğraf ekler. Koz olası nedenleri, riski, zorluğu ve kendin mi yapılır, usta mı gerekir sorusunun cevabını içeren yapılandırılmış bir rapor döner.
+- **Yeni bir iş mi var? (yeni iş / tadilat):** Kullanıcı yaptıracağı işi yazar (boya ve badana, zemin, kapı ve pencere, dış cephe gibi). Koz malzeme seçeneklerini, iş adımlarını, ustaya sorulacakları ve kaynaklı yaklaşık fiyatı çıkarır. Usta teklifi kontrolü, teklif karşılaştırma, anlaşma özeti ve anonim fiyat havuzu bu bölüme bağlıdır.
 
-CV projesi olarak geliştiriliyor. Hedef: çalışan, yayında olan ve doğruluğu ölçülmüş bir uygulama.
+Amaç ustanın yerini almak değil, kullanıcının doğru kararı vermesini sağlamak: arızada basit işi kendi yapsın, riskli işte vakit kaybetmeden profesyonele gitsin. Yeni işte ne istediğini ve ne kadar tutacağını bilerek ustayla konuşsun.
 
-## Şu anki odak
+Kişisel CV projesi. Ürün anlatımı ve ekran görüntüleri `README.md`'de.
 
-**Sadece arıza modu.** Tadilat/yapım işleri (süre, maliyet, işçilik) ve araç arızaları sonraki sürümlere bırakıldı. Model fiyat yazmaz; `estimated_cost` alanını backend `fiyatlar/malzeme_fiyatlari.json`'dan (parça ve alet fiyatları) hesaplar.
+## Temel ilke: model fiyat uydurmaz
 
-## Kapsam
+Fiyatları model yazmaz, backend tablolardan hesaplar:
+- Arıza: `fiyatlar/malzeme_fiyatlari.json` (parça ve alet fiyatları), `estimated_cost` alanına.
+- Yeni iş ve teklif kontrolü: `fiyatlar/fiyatlar.json`. Her fiyat aralığının kaynağı, tarihi ve kaynak sayısı vardır. Kaynak azsa bu açıkça yazılır.
+- Fiyat havuzu: kullanıcıların paylaştığı anonim fiyatlar (`Fiyatlar_Kullanici` tablosu), örnek veri `fiyatlar/ornek_havuz.json`.
+
+Tabloda olmayan işte fiyat yorumlanmaz, sadece bilgi verilir.
+
+## Arıza bölümü
 
 Tam analiz yapılan kategoriler:
 - `su_tesisati` — sızıntı, damlatan musluk, tıkanık gider, rezervuar, düşük basınç
@@ -26,9 +34,16 @@ Tam analiz yapılan kategoriler:
 
 Ev arızası olmayan girdiler: `kapsam_disi`.
 
-## Prompt
+## Promptlar
 
-Arıza modu sistem prompt'u `promptlar/ariza_prompt.md` dosyasında. Model çağrısında bu dosyadaki metin kullanılır; prompt'u koda gömme, dosyadan oku.
+Sistem prompt'ları `promptlar/` klasöründe. Model çağrısında dosyadaki metin kullanılır, prompt'u koda gömme, dosyadan oku.
+- `ariza_prompt.md`: arıza bölümü
+- `yeni_islem_prompt.md`: yeni iş bölümü
+- `teklif_prompt.md`: usta teklifi kontrolü
+- `ek_is_prompt.md`: iş başladıktan sonra gelen ek iş talebini okuma
+- `grok_bot.md`: Grok danışmanın talimatı (uygulamanın parçası değil, aşağıdaki "Grok danışman" bölümüne bak)
+
+Aşağıdaki kurallar arıza prompt'u içindir.
 
 Prompt'un temel kuralları:
 - Analizden önce acil durum kontrolü. Acilse normal akış durur, sadece güvenlik adımları verilir.
@@ -42,7 +57,7 @@ Prompt'un temel kuralları:
 - Liste alanları hiçbir zaman `null` olmaz, boşsa `[]`. Acil durumda `risk_level` her zaman `acil`.
 - Çıktı sadece JSON. Alan değerleri ASCII kodla yazılır (`kendin_yap`, `dusuk` vb.), Türkçe karşılıkları arayüzde gösterilir. Metin alanları Türkçe.
 
-## Çıktı şeması
+## Arıza çıktı şeması
 
 ```json
 {
@@ -67,30 +82,52 @@ Backend her cevabı bu şemaya göre doğrular. Şemaya uymayan cevap kullanıc�
 
 ## Backend
 
-`main.py`, tek uç nokta `POST /analiz`: `aciklama`, isteğe bağlı `foto` (jpg/png/webp, en fazla 5 MB). Soru turu durumsuz: model soru sorarsa istemci aynı açıklama ve fotoğrafı, `sorular` ve `cevaplar` listeleriyle tekrar gönderir. Model ikinci kez soru sorarsa hata döner. Her başarılı analiz `Analizler` tablosuna kaydedilir; kayıt başarısız olsa da kullanıcı raporunu alır.
+`main.py` (FastAPI). Model `MODEL` sabitinde tanımlı. React arayüzü `/` adresinden sunulur.
+
+- Arıza: `POST /analiz`. `aciklama`, isteğe bağlı `foto` (jpg/png/webp, en fazla 5 MB). Soru turu durumsuz: model soru sorarsa istemci aynı açıklama ve fotoğrafı, `sorular` ve `cevaplar` listeleriyle tekrar gönderir. Model ikinci kez soru sorarsa hata döner.
+- Yeni iş: `POST /yeni-islem`, akışlı sürümü `POST /yeni-islem/akis`.
+- Teklif: `POST /teklif-kontrol`, `POST /teklif-karsilastir`, `POST /anlasma-ozeti`.
+- Kayıtlı anlaşmalar: `GET/POST /anlasmalar`, `POST /anlasmalar/{id}/ek-isler`, `DELETE /anlasmalar/{id}` (girişli kullanıcı, girişsizde tarayıcıda `kozAnlasmalar`).
+- Ek iş kontrolü: `POST /ek-is-kontrol`. Model sadece talebi okur ve anlaşma maddeleriyle eşleştirir. Yazıyla gelen talepte mesajda geçmeyen tutar kullanılmaz. Fiyat yorumu `fiyatlar.json` ek kalemlerinden, yoksa "Fiyat yorumlanmadı.", yanıt taslağı şablondan.
+- Fiyat havuzu: `GET /fiyat-havuzu`, `GET /fiyat-havuzu/ilceler`, `POST /fiyat-havuzu`.
+- Hesap: `/kayit`, `/giris`, `/cikis`, `/profil`, `/profil/sifre`, `/gecmis`, `/gecmis/{kayit_id}`. Giriş yapmadan da rapor alınır, giriş yapılınca raporlar saklanır.
+
+Her başarılı analiz veritabanına kaydedilir. Kayıt başarısız olsa da kullanıcı raporunu alır.
 
 ## Teknoloji
 
 - Yapay zekâ: Claude API (görsel + metin)
 - Backend: Python, FastAPI
-- Veritabanı: MSSQL. Yerelde SQL Server Express, `Coz` veritabanı, `Analizler` tablosu (`veritabani/veritabani.sql`). Bağlantı `pyodbc` ile, bağlantı metni `.env`'deki `DB_BAGLANTI`
-- Bulut: AWS — S3 (fotoğraflar), RDS (veritabanı), EC2 veya App Runner (backend)
-- Arayüz: henüz karar verilmedi
+- Veritabanı: MSSQL. Yerelde SQL Server Express, `Coz` veritabanı. Tablolar: `Kullanicilar`, `Oturumlar`, `Analizler`, `Fiyatlar_Kullanici`, `Anlasmalar` (`veritabani/veritabani.sql`, mevcut kurulum için `veritabani/anlasmalar.sql`). Bağlantı `pyodbc` ile, bağlantı metni `.env`'deki `DB_BAGLANTI`
+- Arayüz: React + Vite (`frontend/`). Derlenmiş hali `frontend/dist/`, `npm run build` ile üretilir.
 
 API anahtarları koda gömülmez, ortam değişkeninden okunur. `.env` dosyası repoya girmez.
 
-## Yol haritası
+## Ölçüm
 
-1. Prompt'u API'ye gönderen betik, zor örneklerle deneme ve prompt düzeltmeleri — tamamlandı
-2. Backend: fotoğraf yükleme, API çağrısı, JSON doğrulama, soru akışı, veritabanı — tamamlandı (`main.py`; fotoğraf saklama S3 adımında)
-3. Arayüz: sorun bildirme, sorular, rapor ekranı, acil durum ekranı — **sıradaki aşama**
-4. AWS'ye yayınlama
-5. Test seti (40–50 örnek) ve doğruluk ölçümü — en önemli metrik acil durumları kaçırmama oranı
-6. README, demo videosu, düzeltmeler
+Arıza bölümü `test/test_seti.json` (66 örnek, 11'i fotoğraflı, 17'si acil) ile `olcum.py` üzerinden ölçülür. Sonuçlar `test/sonuclar/`, HTML raporu `rapor.py` üretir. En önemli metrik acil durumları kaçırmamak. Güncel sonuçlar README'de.
+
+## Durum
+
+Tamamlananlar: arıza bölümü, yeni iş bölümü, hesap ve geçmiş, React arayüzü, arıza ölçümü (66 örnek), README ve demo videosu.
+Üzerinde çalışılanlar: usta teklifi kontrolü, teklif karşılaştırma, anlaşma özeti, fiyat havuzu.
 
 ## Çalışma kuralları
 
 - Türkçe yaz.
 - Sadece istenen şeyi yap, istenmeyen kod ve adım ekleme.
 - Önemli bir karar değişirse bu dosyayı güncelle.
-- Güvenlik kuralları pazarlık konusu değil: elektrik ve gaz için kendin-yap talimatı üretilmez, acil durum kontrolü atlanmaz.
+- Güvenlik kuralları pazarlık konusu değil: elektrik ve gaz için kendin-yap talimatı üretilmez, acil durum kontrolü atlanmaz. Yeni iş bölümünde de bu işlerin yetkili kişilerce yapılması gerektiği yazılır.
+- Kullanıcıya dönük metinlerde Türkçe yazım kurallarına uy, noktalı virgül kullanma, kısa ve sade yaz.
+- Kullanıcı açıkça istemedikçe commit atma, GitHub'a push yapma.
+
+## Grok danışman
+
+Projede `ask_grok` aracı var (`araclar/grok_mcp.py`, `.mcp.json`). Grok'tan (xAI API, model `.env`'deki `GROK_MODEL`) ikinci görüş alır. Grok'un talimatı `promptlar/grok_bot.md`'de, kullanıcının Grok Bot uygulamasındaki "fikir geliştir" botundan aktarıldı. Her soru-cevap `araclar/grok_gecmis/` klasörüne kaydedilir.
+
+- **Grok'a sadece kullanıcı açıkça isterse sor** ("Grok'a sor", "Grok'a danış" gibi). Kendiliğinden, otomatik ya da her adımdan sonra çağırma. Her çağrı kullanıcının xAI kredisini harcar.
+- Grok'a giden metne `.env` içeriği, API anahtarı veya bağlantı metni koyma.
+- Grok'un cevabını olduğu gibi uygulama. Kullanıcıya özetle, katıldığın ve katılmadığın noktaları belirt, uygulamadan önce onay al.
+- Dosyaları sadece Claude değiştirir. Grok sadece görüş verir.
+- `.claude/settings.json` içindeki `ask` kuralı her Grok çağrısında kullanıcı onayını zorunlu kılar. Bu kuralı kaldırma.
+- Token sınırı: Grok'a harcanan toplam token `GROK_TOKEN_LIMIT`'e (500.000) ulaşınca `ask_grok` durur ve `LIMIT:` döner. O zaman dur, kullanıcıya bildir. `grok_limit_onayla` aracını sadece kullanıcı açıkça onay verirse çağır. Kullanım `araclar/grok_kullanim.json` dosyasında tutulur, bu dosyayı elle değiştirme.

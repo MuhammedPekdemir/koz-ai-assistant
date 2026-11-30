@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "grok": {
+      "command": "python",
+      "args": ["araclar/grok_mcp.py"]
+    }
+  }
+}
