@@ -101,24 +101,28 @@
     "ek_kalemler": {
       "tavan": {
         "ad": "Tavan boyası",
+        "ipuclari": ["tavan"],
         "birim": "m2",
         "fiyat": [90, 150],
         "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04"}
       },
       "saten_alci": {
         "ad": "Saten alçı (boya öncesi)",
+        "ipuclari": ["saten", "alçı"],
         "birim": "m2",
         "fiyat": [120, 220],
         "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04"}
       },
       "kapi_pervaz_boya": {
         "ad": "Kapı ve pervaz boyası",
+        "ipuclari": ["kapı", "pervaz"],
         "birim": "adet",
         "fiyat": [500, 1200],
         "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/boya-badana-fiyatlari", "tarih": "2026-11-04"}
       },
       "catlak_tamiri": {
         "ad": "Çatlak ve delik tamiri",
+        "ipuclari": ["çatlak", "delik", "sıva"],
         "birim": "is",
         "gerekirse": true,
         "fiyat": null,
@@ -126,6 +130,7 @@
       },
       "esya_koruma": {
         "ad": "Eşya koruma ve temizlik",
+        "ipuclari": ["eşya", "koruma", "örtü", "mobilya"],
         "birim": "is",
         "fiyat": null,
         "kaynak": null
@@ -230,18 +235,21 @@
     "ek_kalemler": {
       "eski_zemin_sokumu": {
         "ad": "Eski zemin sökümü",
+        "ipuclari": ["sök", "kaldır", "eski"],
         "birim": "m2",
         "fiyat": [50, 100],
         "kaynak": {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20"}
       },
       "supurgelik": {
         "ad": "Süpürgelik",
+        "ipuclari": ["süpürgelik"],
         "birim": "mt",
         "fiyat": [80, 150],
         "kaynak": {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20"}
       },
       "zemin_duzeltme": {
         "ad": "Zemin tesviyesi (self-leveling)",
+        "ipuclari": ["tesviye", "şap", "eğri", "düzelt", "bozuk"],
         "birim": "m2",
         "gerekirse": true,
         "fiyat": null,
@@ -250,18 +258,21 @@
       },
       "esik_profil": {
         "ad": "Eşik ve geçiş profili",
+        "ipuclari": ["eşik", "profil", "geçiş"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
       },
       "kapi_alti_kesim": {
         "ad": "Kapı altı kesimi",
+        "ipuclari": ["kapı"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
       },
       "kat_tasima": {
         "ad": "Kat ve asansörsüz taşıma",
+        "ipuclari": ["asansör", "merdiven", "kat"],
         "birim": "is",
         "gerekirse": true,
         "fiyat": null,
@@ -398,18 +409,21 @@
     "ek_kalemler": {
       "kirim_moloz": {
         "ad": "Eski fayans kırımı ve moloz",
+        "ipuclari": ["kır", "sök", "moloz", "eski"],
         "birim": "m2",
         "fiyat": [150, 950],
         "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04"}
       },
       "su_yalitimi": {
         "ad": "Su yalıtımı",
+        "ipuclari": ["yalıtım", "izolasyon", "sızdır", "sızıntı"],
         "birim": "m2",
         "fiyat": [700, 1100],
         "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04"}
       },
       "sap": {
         "ad": "Şap düzeltme",
+        "ipuclari": ["şap", "eğim", "düzelt"],
         "birim": "m2",
         "gerekirse": true,
         "fiyat": [550, 900],
@@ -417,6 +431,7 @@
       },
       "supurgelik_pah": {
         "ad": "Süpürgelik, pah kesim, köşe profili",
+        "ipuclari": ["süpürgelik", "pah", "köşe"],
         "birim": "mt",
         "fiyat": [250, 500],
         "kaynak": {"ad": "dek-mar", "url": "https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari", "tarih": "2026-11-04"}
@@ -522,6 +537,7 @@
     "ek_kalemler": {
       "vinc_yuksek_kat": {
         "ad": "Yüksek kat ve vinç",
+        "ipuclari": ["vinç", "kat"],
         "birim": "is",
         "gerekirse": true,
         "fiyat": [3000, 8000],
@@ -529,12 +545,14 @@
       },
       "sineklik": {
         "ad": "Sineklik",
+        "ipuclari": ["sinek"],
         "birim": "is",
         "fiyat": [1500, 3000],
         "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18"}
       },
       "stor_perde": {
         "ad": "Stor ya da plise perde",
+        "ipuclari": ["stor", "plise", "perde"],
         "birim": "is",
         "fiyat": [2000, 5000],
         "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/istanbul-cam-balkon-fiyatlari-2026/", "tarih": "2026-04-18"}
@@ -637,24 +655,28 @@
     "ek_kalemler": {
       "sineklik": {
         "ad": "Sineklik",
+        "ipuclari": ["sinek"],
         "birim": "adet",
         "fiyat": [800, 1500],
         "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/pvc-pencere-fiyatlari-2026/", "tarih": "2026-04-18"}
       },
       "menfez": {
         "ad": "Havalandırma menfezi",
+        "ipuclari": ["menfez", "havalandırma"],
         "birim": "adet",
         "fiyat": [1000, 2000],
         "kaynak": {"ad": "egepenakcayapi.com.tr", "url": "https://egepenakcayapi.com.tr/blog/pvc-pencere-fiyatlari-2026/", "tarih": "2026-04-18"}
       },
       "denizlik": {
         "ad": "Denizlik",
+        "ipuclari": ["denizlik"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
       },
       "ic_tamir": {
         "ad": "İç sıva ve boya tamiri",
+        "ipuclari": ["sıva", "boya", "tamir"],
         "birim": "is",
         "gerekirse": true,
         "fiyat": null,
@@ -758,24 +780,28 @@
     "ek_kalemler": {
       "montaj": {
         "ad": "Montaj",
+        "ipuclari": ["montaj", "tak"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
       },
       "eski_kapi_sokumu": {
         "ad": "Eski kapının sökümü ve atılması",
+        "ipuclari": ["sök", "eski"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
       },
       "kilit_kol": {
         "ad": "Kilit ve kapı kolu",
+        "ipuclari": ["kilit", "kol"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
       },
       "kasa_pervaz": {
         "ad": "Kasa ve pervaz",
+        "ipuclari": ["kasa", "pervaz"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
@@ -885,36 +911,42 @@
     "ek_kalemler": {
       "eski_dolap_sokumu": {
         "ad": "Eski dolabın sökümü ve atılması",
+        "ipuclari": ["sök", "eski"],
         "birim": "is",
         "fiyat": null,
         "kaynak": null
       },
       "tezgah": {
         "ad": "Laminat tezgah",
+        "ipuclari": ["tezgah"],
         "birim": "m",
         "fiyat": null,
         "kaynak": null
       },
       "tas_tezgah": {
         "ad": "Granit veya kuvars tezgah",
+        "ipuclari": ["granit", "kuvars", "çimstone", "taş"],
         "birim": "m",
         "fiyat": [7000, 14000],
         "kaynak": {"ad": "maliyethesapla", "url": "https://www.maliyethesapla.com.tr/blog/mutfak-dolabi-metretul-fiyatlari-2026", "tarih": "2026-08-23"}
       },
       "evye_batarya": {
         "ad": "Evye ve batarya montajı",
+        "ipuclari": ["evye", "batarya", "eviye"],
         "birim": "is",
         "fiyat": null,
         "kaynak": null
       },
       "ankastre_montaji": {
         "ad": "Ankastre cihaz montajı",
+        "ipuclari": ["ankastre", "ocak", "fırın", "davlumbaz"],
         "birim": "adet",
         "fiyat": null,
         "kaynak": null
       },
       "tesisat_tasima": {
         "ad": "Tesisat ve priz yeri değişimi",
+        "ipuclari": ["tesisat", "priz", "taşı"],
         "birim": "is",
         "gerekirse": true,
         "fiyat": null,

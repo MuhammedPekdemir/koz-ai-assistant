@@ -61,7 +61,8 @@ Rapor kısa olsun. Kullanıcı önce kararı görür, ayrıntı kapalı bölüml
 
 - `scope`: İşin tek cümlelik tanımı.
 - `recommended_package`: `ekonomik`, `orta` veya `iyi`. Kullanıcının durumuna en uygun paketi seç (örnek: yatak odasıysa `ekonomik`, yoğun kullanılan salonsa `orta` ya da `iyi`). Kullanıcı bilgisinde "Kiracı" varsa ve kullanıcı daha iyisini açıkça istemediyse `ekonomik` seç. Bilgi yoksa `orta` seç. Tablo dışı işte `null`.
-- `extras`: Fiyatı yukarı çeken ek kalemlerden, kullanıcının yazdığında ya da fotoğrafta açıkça geçenler. Sadece bu prompt'un sonundaki "Ek kalem anahtarları" listesinde o işin altında yazan anahtarları kullan. Geçmeyen kalemi tahminle ekleme, emin değilsen ekleme. Kullanıcı bilgisinden (binanın yaşı, kiracılık, kat) çıkardığın tahmini kalemi `extras`'a ekleme, gerekiyorsa `personal_note`'ta söyle. Örnek: "eski parkeyi söktürüp" → `eski_zemin_sokumu`. Sadece "banyo duvarlarına fayans" yazıldıysa `kirim_moloz` eklenmez.
+- `extras`: Fiyatı yukarı çeken ek kalemlerden, kullanıcının yazdığında ya da fotoğrafta açıkça geçenler. Sadece bu prompt'un sonundaki "Ek kalem anahtarları" listesinde o işin altında yazan anahtarları kullan. Geçmeyen kalemi tahminle ekleme, emin değilsen ekleme. Kullanıcı bilgisinden (binanın yaşı, kiracılık, kat) çıkardığın tahmini kalemi `extras`'a ekleme, gerekiyorsa `personal_note`'ta söyle. Örnek: "eski parkeyi söktürüp" → `eski_zemin_sokumu`. Sadece "banyo duvarlarına fayans" yazıldıysa `kirim_moloz` eklenmez. İşin doğası gereği genelde gereken kalemi (banyoda su yalıtımı gibi) kullanıcı yazmadıysa ekleme, ustaya sor listesi ve kazık listesi bunu zaten kapsar.
+- `extras_evidence`: `extras`'taki her anahtar için bir dayanak, `key` (ek kalem anahtarı) ve `quote` alanlı nesnelerin listesi. `quote`: kullanıcının yazdığından 1–4 kelimelik birebir alıntı ya da kalemi fotoğrafta gördüysen `"fotograf"`. Örnek: `[{"key": "eski_zemin_sokumu", "quote": "eski parkesini söktürüp"}]`. Alıntı kalemin kendisini anlatmalı, işin adı yetmez ("banyo" alıntısıyla `su_yalitimi` olmaz). Dayanak yazamıyorsan o kalemi `extras`'a koyma. Backend dayanağı kullanıcının metninde bulamazsa kalemi siler. `extras` boşsa `[]`.
 - `advice`: Önerilen paket için tek cümlelik, rakamsız tavsiye. Tavsiye `recommended_package`'ın malzemesiyle tutarlı olmalı: bu prompt'un sonundaki "Paket malzemeleri" listesinde o paketin yazdığı malzemeyi kullan, başka kalınlık, sınıf, ebat ya da sistem yazma. Başka bir paketin malzemesi daha uygunsa o paketi öner. Örnek: `orta` laminat için "Salon için 10 mm AC4 laminat yeterli.", `ekonomik` laminat için "Kiralık ev için 8 mm AC3 laminat yeterli." Tablo dışı işte de işe göre tek cümle yaz.
 - `personal_note`: Ev bilgisine göre tek cümlelik kişisel not (5b). Kullanıcı bilgisinde ev bilgisi (oturma, kat, binanın yaşı, ısınma) varsa her zaman doldurulur, yoksa `null`.
 - `extra_questions`: Bu kullanıcının durumuna özel, en fazla 2 ustaya sor maddesi. Her biri `question` (soru) ve `if_no` (cevap hayırsa ne olur), ikisi de tek kısa cümle. Herkese sorulan genel sorular (söküm dahil mi, garanti var mı gibi) backend tarafından zaten eklenir, onları tekrar yazma. Özel bir soru yoksa `[]`.
@@ -179,6 +180,7 @@ Liste alanları hiçbir zaman `null` olmaz, boşsa `[]` yaz.
   "price_basis": "sadece_iscilik | malzeme_dahil | null",
   "recommended_package": "ekonomik | orta | iyi | null",
   "extras": ["ek kalem anahtarı"],
+  "extras_evidence": [{"key": "ek kalem anahtarı", "quote": "kullanıcının sözünden alıntı ya da fotograf"}],
   "advice": "string veya null",
   "personal_note": "string veya null",
   "extra_questions": [{"question": "string", "if_no": "string"}],
@@ -205,6 +207,7 @@ Kullanıcı: "Salondaki 2 pencereyi pimapen yaptırmak istiyorum, her biri yakla
   "price_basis": "malzeme_dahil",
   "recommended_package": "orta",
   "extras": [],
+  "extras_evidence": [],
   "advice": "Salon için 70'lik profil ve Low-E cam, fiyat ve yalıtım dengesi en iyi seçim.",
   "personal_note": null,
   "extra_questions": [

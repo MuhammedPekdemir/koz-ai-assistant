@@ -10,6 +10,8 @@ export default function Anlasmalar() {
   const [liste, setListe] = useState(null);
   const [hata, setHata] = useState("");
   const [acik, setAcik] = useState(null);
+  // Silme geri alınamaz (girişsizde kayıt sadece bu tarayıcıda), önce onay sorulur
+  const [silinecek, setSilinecek] = useState(null);
 
   useEffect(() => {
     anlasmalariOku().then(setListe).catch((e) => setHata(e.message));
@@ -17,6 +19,7 @@ export default function Anlasmalar() {
 
   const guncelle = (yeni) => setListe(liste.map((k) => (k.id === yeni.id ? yeni : k)));
   const sil = async (kayit) => {
+    setSilinecek(null);
     try {
       await anlasmayiSil(kayit);
       setListe(liste.filter((k) => k.id !== kayit.id));
@@ -54,8 +57,17 @@ export default function Anlasmalar() {
         <AnlasmaKarti key={k.id} kayit={k}>
           <div className="anlasma-dugmeler">
             <button type="button" className="dugme-koyu" onClick={() => setAcik(k.id)}>Ek iş geldi</button>
-            <button type="button" className="metin-dugme kirmizi" onClick={() => sil(k)}>Sil</button>
+            <button type="button" className="metin-dugme kirmizi" onClick={() => setSilinecek(k.id)}>Sil</button>
           </div>
+          {silinecek === k.id && (
+            <div className="gonder-onay" role="alert">
+              <p>Bu anlaşma ve eklediğin ek işler silinsin mi? Geri alınamaz.</p>
+              <div className="gonder-onay-dugmeler">
+                <button type="button" className="dugme-dolu" onClick={() => sil(k)}>Evet, sil</button>
+                <button type="button" className="metin-dugme" onClick={() => setSilinecek(null)}>Vazgeç</button>
+              </div>
+            </div>
+          )}
         </AnlasmaKarti>
       ))}
     </Sayfa>

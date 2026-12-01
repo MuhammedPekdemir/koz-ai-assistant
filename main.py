@@ -239,6 +239,13 @@ class UstayaSoru(BaseModel):
     if_no: str
 
 
+class EkKalemDayanagi(BaseModel):
+    """Bir ek kalemin dayanağı: kullanıcının sözünden kısa alıntı ya da "fotograf"."""
+
+    key: str
+    quote: str
+
+
 class YeniIslemRaporu(BaseModel):
     """yeni_islem_prompt.md'deki çıktı şeması. cost alanını backend doldurur."""
 
@@ -272,6 +279,9 @@ class YeniIslemRaporu(BaseModel):
     recommended_package: str | None = None
     advice: str | None = None
     extras: list[str] = []
+    # Her ek kalemin dayanağı: kullanıcının sözünden kısa alıntı ya da "fotograf". Dayanağı tutmayan kalem atılır
+    # Liste, sözlük değil: structured outputs anahtarı belli olmayan sözlüğü boş {} ile sınırlıyor
+    extras_evidence: list[EkKalemDayanagi] = []
     personal_note: str | None = None
     # Fiyat tablosunun tarihi; miktar olmasa da gösterilir (backend doldurur)
     price_date: str | None = None
@@ -1114,7 +1124,44 @@ def yeni_islem_hazirla(
     return aciklama, foto_verisi, foto.content_type if foto_verisi else None
 
 
-def yeni_islem_raporu(metin: str, soru_turu_yapildi: bool, profil: dict[str, str]) -> YeniIslemRaporu:
+def kelimeler(metin: str) -> list[str]:
+    return re.findall(r"\w+", kucuk_harf(metin))
+
+
+def dayanak_tutuyor(alinti: str, ipuclari: list[str], kullanici_metni: str, foto_var: bool) -> bool:
+    """Ek kalemin dayanağı kullanıcının yazdığında geçiyor mu.
+
+    Alıntı iki şartı sağlamalı: her anlamlı kelimesi kullanıcının metninde geçmeli (ekler farklı olabilir,
+    "söktürüp" / "sökülecek", bu yüzden ilk 4 harf metindeki bir kelimenin başında aranır) ve kalemin
+    fiyatlar.json'daki ipuçlarından birini içermeli. Böylece "banyo" alıntısıyla su yalıtımı eklenemez."""
+    if kucuk_harf(alinti.strip()) == "fotograf":
+        return foto_var
+    anlamli = [k for k in kelimeler(alinti) if len(k) >= 3]
+    metin = kelimeler(kullanici_metni)
+    if not anlamli or not all(any(m.startswith(k[:4]) for m in metin) for k in anlamli):
+        return False
+    return any(k.startswith(kucuk_harf(i)) for k in kelimeler(alinti) for i in ipuclari)
+
+
+def ekleri_dogrula(rapor: YeniIslemRaporu, kullanici_metni: str, foto_var: bool) -> None:
+    """Model kullanıcının yazmadığı ek kalemi (örnek: banyoda su yalıtımı) "nasılsa gerekir" diye ekleyebiliyor.
+    Prompt yetmediği için dayanağı kullanıcının metninde ya da fotoğrafta bulunmayan kalem atılır."""
+    is_ = IS_FIYATLARI.get(rapor.job_type or "")
+    if is_ is None:
+        return
+    dayanaklar = {d.key: d.quote for d in rapor.extras_evidence}
+    rapor.extras = [
+        k for k in rapor.extras
+        if k in is_["ek_kalemler"] and dayanak_tutuyor(
+            dayanaklar.get(k, ""), is_["ek_kalemler"][k].get("ipuclari", []), kullanici_metni, foto_var
+        )
+    ]
+    rapor.extras_evidence = [d for d in rapor.extras_evidence if d.key in rapor.extras]
+
+
+def yeni_islem_raporu(
+    metin: str, soru_turu_yapildi: bool, profil: dict[str, str], kullanici_metni: str = "", foto_var: bool = False
+) -> YeniIslemRaporu:
     """Modelin cevabını doğrular, fiyatı ve tablodan gelen alanları doldurur."""
     try:
         veri = json_ayikla(metin)
@@ -1135,6 +1182,7 @@ def yeni_islem_raporu(metin: str, soru_turu_yapildi: bool, profil: dict[str, str
     ev = {k: v for k, v in profil.items() if k != "ustalik"}
     if not ev_bilgisi_var(**ev):
         rapor.personal_note = None
+    ekleri_dogrula(rapor, kullanici_metni, foto_var)
     # in_price_table, fiyat, paketler ve listeler modele bırakılmaz, tablodan belirlenir
     paketleri_hesapla(rapor, bina_yasi=profil.get("bina_yasi", ""))
     return rapor
@@ -1160,7 +1208,7 @@ def yeni_islem(
         raise HTTPException(500, "API anahtarı geçersiz. .env dosyasını kontrol et.")
     except anthropic.APIError as e:
         raise HTTPException(502, f"Claude API hatası: {e}")
-    return yeni_islem_raporu(cevap, bool(sorular), profil)
+    return yeni_islem_raporu(cevap, bool(sorular), profil, " ".join([aciklama, *cevaplar]), foto_verisi is not None)
 
 
 def ndjson(veri: dict) -> str:
@@ -1192,7 +1240,9 @@ def yeni_islem_akisi(
                 if asama:
                     yield ndjson({"asama": asama, "metin": RAPOR_ASAMALARI[asama]})
                 else:
-                    rapor = yeni_islem_raporu(cevap, bool(sorular), profil)
+                    rapor = yeni_islem_raporu(
+                        cevap, bool(sorular), profil, " ".join([aciklama, *cevaplar]), foto_verisi is not None
+                    )
                     yield ndjson({"rapor": rapor.model_dump(mode="json")})
         except HTTPException as e:
             yield ndjson({"hata": e.detail, "durum": e.status_code})
@@ -1744,14 +1794,19 @@ def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
     if all(sutunlar[k].adjusted_total < (sutunlar[j].adjusted_total or float("inf")) for j in digerleri):
         eslesti = any(sutun.added for sutun in sutunlar)
         sebepler.append("kapsam eşitlenince daha ucuz" if eslesti else "daha ucuz")
-    ucuzlar = [TEKLIF_HARFLERI[j] for j in digerleri if sonuclar[j].decision.level == "supheli_ucuz"]
-    if ucuzlar:
-        sebepler.append(f"{' ve '.join(ucuzlar)} çok ucuz, kapsam eksik olabilir")
     gun = teklifler[k].duration_days
     if gun and all(gun < (teklifler[j].duration_days or float("inf")) for j in digerleri):
         sebepler.append("daha kısa sürede bitiyor")
+    # Şüpheli ucuz teklif ayrı cümlede: gerekçelerle " ve " ile bağlanınca sonraki gerekçe o teklife aitmiş gibi okunuyordu
+    ucuzlar = [TEKLIF_HARFLERI[j] for j in digerleri if sonuclar[j].decision.level == "supheli_ucuz"]
+    ucuz_notu = f"{' ve '.join(ucuzlar)} çok ucuz, kapsam eksik olabilir" if ucuzlar else ""
     harf = HARF_EKI[TEKLIF_HARFLERI[k]]
-    oneri = f"{harf} seç, çünkü {' ve '.join(sebepler[:2])}." if sebepler else f"{harf} seç, fiyatı ve kapsamı en dengeli teklif bu."
+    if sebepler:
+        oneri = f"{harf} seç, çünkü {' ve '.join(sebepler[:2])}." + (f" {ucuz_notu}." if ucuz_notu else "")
+    elif ucuz_notu:
+        oneri = f"{harf} seç, çünkü {ucuz_notu}."
+    else:
+        oneri = f"{harf} seç, fiyatı ve kapsamı en dengeli teklif bu."
     return Karsilastirma(offers=sutunlar, recommendation=oneri + malzeme_farki_notu(sutunlar))
 
 
