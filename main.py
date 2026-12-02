@@ -160,7 +160,8 @@ class ArizaRaporu(BaseModel):
     difficulty: int | None = Field(ge=0, le=100)
     parts_and_tools: list[Malzeme]
     steps: list[str]
-    estimated_cost: ArizaMaliyeti | None
+    # Model yazmaz (structured outputs şemasında yok), backend doldurur
+    estimated_cost: ArizaMaliyeti | None = None
     recommendation: Literal["kendin_yap", "usta_onerilir", "usta_gerekli", "acil_profesyonel"] | None
     safety_warning: str | None
 
@@ -239,6 +240,13 @@ class UstayaSoru(BaseModel):
     if_no: str
 
 
+class EkKalemDayanagi(BaseModel):
+    """Bir ek kalemin dayanağı: kullanıcının sözünden kısa alıntı ya da "fotograf"."""
+
+    key: str
+    quote: str
+
+
 class YeniIslemRaporu(BaseModel):
     """yeni_islem_prompt.md'deki çıktı şeması. cost alanını backend doldurur."""
 
@@ -272,6 +280,9 @@ class YeniIslemRaporu(BaseModel):
     recommended_package: str | None = None
     advice: str | None = None
     extras: list[str] = []
+    # Her ek kalemin dayanağı: kullanıcının sözünden kısa alıntı ya da "fotograf". Dayanağı tutmayan kalem atılır
+    # Liste, sözlük değil: structured outputs anahtarı belli olmayan sözlüğü boş {} ile sınırlıyor
+    extras_evidence: list[EkKalemDayanagi] = []
     personal_note: str | None = None
     # Fiyat tablosunun tarihi; miktar olmasa da gösterilir (backend doldurur)
     price_date: str | None = None
@@ -743,8 +754,43 @@ def ev_bilgisi_var(**ev: str) -> bool:
     return any(ev.get(alan) in PROFIL_SECENEKLERI[alan][1] for alan in ev)
 
 
+def _baslik_ve_varsayilani_sil(sema):
+    if isinstance(sema, dict):
+        return {k: _baslik_ve_varsayilani_sil(v) for k, v in sema.items() if k not in ("title", "default")}
+    if isinstance(sema, list):
+        return [_baslik_ve_varsayilani_sil(v) for v in sema]
+    return sema
+
+
+def cikti_semasi(model_sinifi: type[BaseModel], alanlar: list[str] | None = None, degisen: dict | None = None) -> dict:
+    """Structured outputs için modelin yazdığı alanların JSON şeması.
+    alanlar: sadece bu alanlar, bu sırayla (backend'in doldurduğu alanlar modele verilmez).
+    degisen: alan şemasını değiştirir (örn. isteğe göre değişen kapsam anahtarları).
+    Tüm alanlar zorunlu: isteğe bağlı alan sınırına (24) takılmaz, alan sırası da korunur."""
+    sema = _baslik_ve_varsayilani_sil(model_sinifi.model_json_schema())
+    ozellikler = sema["properties"]
+    if alanlar is not None:
+        ozellikler = {a: ozellikler[a] for a in alanlar}
+    ozellikler.update(degisen or {})
+    sema["properties"] = ozellikler
+    sema["required"] = list(ozellikler)
+    # Çıkarılan alanların alt tanımları (paketler, maliyet) şemada kalmasın, karmaşıklık sınırını şişirir
+    tanimlar, kullanilan, bekleyen = sema.pop("$defs", {}), {}, [ozellikler]
+    while bekleyen:
+        metin = json.dumps(bekleyen.pop())
+        for ad, tanim in tanimlar.items():
+            if ad not in kullanilan and f'"#/$defs/{ad}"' in metin:
+                kullanilan[ad] = tanim
+                bekleyen.append(tanim)
+    if kullanilan:
+        sema["$defs"] = kullanilan
+    # Desteklenmeyen kısıtlar (ge, le, max_length) açıklamaya taşınır, pydantic yine doğrular
+    return anthropic.transform_schema(sema)
+
+
 def istek_parametreleri(
-    aciklama: str, foto: bytes | None, foto_turu: str | None, system_prompt: str, efor: str | None
+    aciklama: str, foto: bytes | None, foto_turu: str | None, system_prompt: str, efor: str | None,
+    sema: dict | None = None,
 ) -> dict:
     icerik = aciklama
     if foto is not None:
@@ -759,24 +805,41 @@ def istek_parametreleri(
     parametreler = dict(
         model=MODEL,
         max_tokens=16000,
-        system=system_prompt,
+        # System prompt her istekte aynı, önbelleğe alınır (soru turu ve art arda gelen isteklerde ucuzlar)
+        system=[{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}],
         messages=[{"role": "user", "content": icerik}],
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
     )
+    cikti = {}
     if efor:
-        parametreler["output_config"] = {"effort": efor}
+        cikti["effort"] = efor
+    if sema:
+        cikti["format"] = {"type": "json_schema", "schema": sema}
+    if cikti:
+        parametreler["output_config"] = cikti
     return parametreler
 
 
 def claude_cevabi(
-    aciklama: str, foto: bytes | None, foto_turu: str | None, system_prompt: str = SYSTEM_PROMPT, efor: str | None = None
+    aciklama: str, foto: bytes | None, foto_turu: str | None, system_prompt: str = SYSTEM_PROMPT,
+    efor: str | None = None, sema: dict | None = None,
 ) -> str:
-    response = client.beta.messages.create(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor))
+    response = client.beta.messages.create(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor, sema))
     if response.stop_reason == "refusal":
         raise HTTPException(502, "Model yanıt vermeyi reddetti.")
     return "".join(b.text for b in response.content if b.type == "text")
 
+
+# Structured outputs şemaları: model sadece bu alanları, bu sırayla yazar
+ARIZA_SEMASI = cikti_semasi(ArizaRaporu, [a for a in ArizaRaporu.model_fields if a != "estimated_cost"])
+# yeni_islem_prompt.md 6. bölümdeki sıra. Akıştaki aşama işaretleri (quantity, extra_questions) bu sıraya dayanır
+YENI_ISLEM_ALANLARI = [
+    "job_type", "needs_more_info", "questions", "job_name", "scope", "quantity", "price_basis",
+    "recommended_package", "extras", "extras_evidence", "advice", "personal_note", "extra_questions", "scope_items",
+    "work_steps", "duration", "assumptions", "safety_warning",
+]
+YENI_ISLEM_SEMASI = cikti_semasi(YeniIslemRaporu, YENI_ISLEM_ALANLARI)
 
 # Yeni iş raporu orta eforla istenir: düşünme kısalır, çıktı ve bekleme azalır (varsayılan high)
 RAPOR_EFORU = "medium"
@@ -785,11 +848,14 @@ RAPOR_ASAMALARI = {1: "İşi anlıyorum", 2: "Fiyatları çıkarıyorum", 3: "So
 ASAMA_ISARETLERI = (('"quantity"', 2), ('"extra_questions"', 3))
 
 
-def claude_akisi(aciklama: str, foto: bytes | None, foto_turu: str | None, system_prompt: str, efor: str | None = None):
+def claude_akisi(
+    aciklama: str, foto: bytes | None, foto_turu: str | None, system_prompt: str, efor: str | None = None,
+    sema: dict | None = None,
+):
     """Akışlı çağrı. Model yazdıkça (asama, None), en sonda (None, metin) verir."""
     asama = 1
     biriken = ""
-    with client.beta.messages.stream(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor)) as akis:
+    with client.beta.messages.stream(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor, sema)) as akis:
         for olay in akis:
             if olay.type != "content_block_delta" or olay.delta.type != "text_delta":
                 continue
@@ -1065,7 +1131,7 @@ def analiz(
     )
 
     try:
-        metin = claude_cevabi(aciklama, foto_verisi, foto.content_type if foto_verisi else None)
+        metin = claude_cevabi(aciklama, foto_verisi, foto.content_type if foto_verisi else None, sema=ARIZA_SEMASI)
     except anthropic.AuthenticationError:
         raise HTTPException(500, "API anahtarı geçersiz. .env dosyasını kontrol et.")
     except anthropic.APIError as e:
@@ -1155,7 +1221,7 @@ def yeni_islem(
     profil = dict(ustalik=ustalik, oturma=oturma, kat=kat, bina_yasi=bina_yasi, isinma=isinma)
     metin, foto_verisi, foto_turu = yeni_islem_hazirla(aciklama, foto, sorular, cevaplar, profil)
     try:
-        cevap = claude_cevabi(metin, foto_verisi, foto_turu, YENI_SYSTEM_PROMPT, RAPOR_EFORU)
+        cevap = claude_cevabi(metin, foto_verisi, foto_turu, YENI_SYSTEM_PROMPT, RAPOR_EFORU, YENI_ISLEM_SEMASI)
     except anthropic.AuthenticationError:
         raise HTTPException(500, "API anahtarı geçersiz. .env dosyasını kontrol et.")
     except anthropic.APIError as e:
@@ -1188,7 +1254,9 @@ def yeni_islem_akisi(
     def akis():
         yield ndjson({"asama": 1, "metin": RAPOR_ASAMALARI[1]})
         try:
-            for asama, cevap in claude_akisi(metin, foto_verisi, foto_turu, YENI_SYSTEM_PROMPT, RAPOR_EFORU):
+            for asama, cevap in claude_akisi(
+                metin, foto_verisi, foto_turu, YENI_SYSTEM_PROMPT, RAPOR_EFORU, YENI_ISLEM_SEMASI
+            ):
                 if asama:
                     yield ndjson({"asama": asama, "metin": RAPOR_ASAMALARI[asama]})
                 else:
@@ -1872,8 +1940,17 @@ def teklif_kontrol(
         + ("\n\nTeklif yazısı:\n<teklif>\n" + metin + "\n</teklif>" if metin else "")
         + ("\n\nTeklif ekteki dosyada." if veri is not None else "")
     )
+    # scope sadece bu işin kapsam anahtarlarını içerir (şema işe göre değişir)
+    kapsam_semasi = {
+        "type": "object",
+        "properties": {k: {"type": "string", "enum": ["dahil", "haric", "yazilmamis"]} for k in konular},
+        "required": list(konular),
+        "additionalProperties": False,
+    }
     try:
-        cevap = claude_cevabi(mesaj, veri, tur, TEKLIF_SYSTEM_PROMPT)
+        cevap = claude_cevabi(
+            mesaj, veri, tur, TEKLIF_SYSTEM_PROMPT, sema=cikti_semasi(TeklifOkuma, degisen={"scope": kapsam_semasi})
+        )
     except anthropic.AuthenticationError:
         raise HTTPException(500, "API anahtarı geçersiz. .env dosyasını kontrol et.")
     except anthropic.APIError as e:
@@ -2070,6 +2147,7 @@ class EkIsSonucu(BaseModel):
 
 EK_IS_PROMPT_DOSYASI = Path(__file__).parent / "promptlar" / "ek_is_prompt.md"
 EK_IS_SYSTEM_PROMPT = EK_IS_PROMPT_DOSYASI.read_text(encoding="utf-8")
+EK_IS_SEMASI = cikti_semasi(EkIsOkuma)
 YAZILI_ONAY_UYARISI = "Ek işi yazılı onay vermeden başlatma. Tutarı ve kapsamı ustadan WhatsApp'tan yazılı al."
 FIYAT_YORUMLANMADI = "Fiyat yorumlanmadı."
 BIRIM_ESI = {"mt": "m"}
@@ -2306,7 +2384,7 @@ def ek_is_kontrol(
         + ("\n\nUstanın ek iş talebi ekteki dosyada." if veri is not None else "")
     )
     try:
-        cevap = claude_cevabi(mesaj, veri, tur, EK_IS_SYSTEM_PROMPT)
+        cevap = claude_cevabi(mesaj, veri, tur, EK_IS_SYSTEM_PROMPT, sema=EK_IS_SEMASI)
     except anthropic.AuthenticationError:
         raise HTTPException(500, "API anahtarı geçersiz. .env dosyasını kontrol et.")
     except anthropic.APIError as e:
