@@ -29,6 +29,8 @@ import os
 import re
 import secrets
 import statistics
+import threading
+import time
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
@@ -36,7 +38,7 @@ from typing import Literal
 import anthropic
 import pyodbc
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -879,8 +881,56 @@ def anahtar_ozeti(anahtar: str) -> str:
     return hashlib.sha256(anahtar.encode()).hexdigest()
 
 
+class DenemeSayaci:
+    """Bir anahtarın (e-posta, IP) son `pencere` saniyedeki deneme sayısı. Bellekte tutulur,
+    sunucu yeniden başlayınca sıfırlanır. Tek süreçli kurulum için yeterli."""
+
+    def __init__(self, sinir: int, pencere: int):
+        self.sinir, self.pencere = sinir, pencere
+        self.denemeler: dict[str, list[float]] = {}
+        self.kilit = threading.Lock()
+
+    def _guncel(self, anahtar: str, simdi: float) -> list[float]:
+        kalan = [t for t in self.denemeler.get(anahtar, []) if simdi - t < self.pencere]
+        if kalan:
+            self.denemeler[anahtar] = kalan
+        else:
+            self.denemeler.pop(anahtar, None)
+        return kalan
+
+    def doldu(self, anahtar: str) -> bool:
+        with self.kilit:
+            return len(self._guncel(anahtar, time.monotonic())) >= self.sinir
+
+    def ekle(self, anahtar: str) -> None:
+        with self.kilit:
+            simdi = time.monotonic()
+            self.denemeler[anahtar] = self._guncel(anahtar, simdi) + [simdi]
+
+    def sifirla(self, anahtar: str) -> None:
+        with self.kilit:
+            self.denemeler.pop(anahtar, None)
+
+
+# Hatalı giriş sınırı: bir e-postaya 15 dakikada 5, bir IP'den 15 dakikada 20 hatalı deneme
+GIRIS_EPOSTA_SAYACI = DenemeSayaci(5, 15 * 60)
+GIRIS_IP_SAYACI = DenemeSayaci(20, 15 * 60)
+# Oturum anahtarı açıldıktan bu kadar gün sonra geçersiz olur, tekrar giriş gerekir
+OTURUM_SURESI_GUN = 30
+# Fiyat havuzu: bir IP'den günde en fazla 10 yeni kayıt
+HAVUZ_IP_SAYACI = DenemeSayaci(10, 24 * 60 * 60)
+
+
+def istemci_ip(istek: Request) -> str:
+    return istek.client.host if istek.client else "bilinmiyor"
+
+
 def oturum_ac(baglanti: pyodbc.Connection, kullanici_id: int) -> str:
     anahtar = secrets.token_urlsafe(32)
+    # Süresi dolmuş anahtarlar giriş sırasında temizlenir
+    baglanti.execute(
+        "DELETE FROM Oturumlar WHERE OlusturmaZamani < DATEADD(DAY, -?, SYSUTCDATETIME())", OTURUM_SURESI_GUN
+    )
     baglanti.execute(
         "INSERT INTO Oturumlar (AnahtarOzeti, KullaniciId) VALUES (?, ?)", anahtar_ozeti(anahtar), kullanici_id
     )
@@ -895,7 +945,9 @@ def kullanici_bul(authorization: str | None) -> int | None:
         raise HTTPException(401, "Geçersiz oturum. Tekrar giriş yap.")
     with pyodbc.connect(DB_BAGLANTI) as baglanti:
         satir = baglanti.execute(
-            "SELECT KullaniciId FROM Oturumlar WHERE AnahtarOzeti = ?", anahtar_ozeti(authorization[7:])
+            "SELECT KullaniciId FROM Oturumlar WHERE AnahtarOzeti = ?"
+            " AND OlusturmaZamani >= DATEADD(DAY, -?, SYSUTCDATETIME())",
+            anahtar_ozeti(authorization[7:]), OTURUM_SURESI_GUN,
         ).fetchone()
     if satir is None:
         raise HTTPException(401, "Oturumun sona ermiş. Tekrar giriş yap.")
@@ -952,8 +1004,11 @@ def kayit(ad: str = Form(...), eposta: str = Form(...), sifre: str = Form(...)) 
 
 
 @app.post("/giris")
-def giris(eposta: str = Form(...), sifre: str = Form(...)) -> dict:
+def giris(istek: Request, eposta: str = Form(...), sifre: str = Form(...)) -> dict:
     eposta = eposta.strip().lower()
+    ip = istemci_ip(istek)
+    if GIRIS_EPOSTA_SAYACI.doldu(eposta) or GIRIS_IP_SAYACI.doldu(ip):
+        raise HTTPException(429, "Çok fazla hatalı deneme yapıldı. 15 dakika sonra tekrar dene.")
     with pyodbc.connect(DB_BAGLANTI) as baglanti:
         satir = baglanti.execute(
             "SELECT Id, Ad, SifreTuz, SifreOzeti FROM Kullanicilar WHERE Eposta = ?", eposta
@@ -961,8 +1016,11 @@ def giris(eposta: str = Form(...), sifre: str = Form(...)) -> dict:
         if satir is None or not hmac.compare_digest(
             sifre_ozeti(sifre, bytes.fromhex(satir.SifreTuz)), satir.SifreOzeti
         ):
+            GIRIS_EPOSTA_SAYACI.ekle(eposta)
+            GIRIS_IP_SAYACI.ekle(ip)
             raise HTTPException(401, "E-posta ya da şifre yanlış.")
         anahtar = oturum_ac(baglanti, satir.Id)
+    GIRIS_EPOSTA_SAYACI.sifirla(eposta)
     return {"token": anahtar, "ad": satir.Ad, "eposta": eposta}
 
 
@@ -2608,9 +2666,13 @@ def havuz_ilceleri() -> list[str]:
 
 
 @app.post("/fiyat-havuzu")
-def fiyat_havuzuna_ekle(k: HavuzKaydi) -> dict:
+def fiyat_havuzuna_ekle(k: HavuzKaydi, istek: Request) -> dict:
     """İsimsiz fiyat kaydı. Birim fiyat paket aralığının alt sınırının yarısından az ya da üst sınırının iki katından
-    fazlaysa yazım hatası sayılır, kaydedilmez. Aynı kayıt (iş, paket, miktar, toplam, tarih) ikinci kez açılmaz."""
+    fazlaysa yazım hatası sayılır, kaydedilmez. Aynı kayıt (iş, paket, miktar, toplam, tarih) ikinci kez açılmaz.
+    Sahte kayıtla havuzu doldurmaya karşı bir IP'den günde en fazla 10 yeni kayıt açılır."""
+    ip = istemci_ip(istek)
+    if HAVUZ_IP_SAYACI.doldu(ip):
+        raise HTTPException(429, "Bugün yeterince fiyat ekledin, teşekkürler. Yarın tekrar ekleyebilirsin.")
     teklif_istegi_kontrolu(k.is_turu, k.paket)
     is_ = IS_FIYATLARI[k.is_turu]
     if k.ilce not in HAVUZ["ilceler"]:
@@ -2627,6 +2689,8 @@ def fiyat_havuzuna_ekle(k: HavuzKaydi) -> dict:
     except pyodbc.Error as hata:
         print("Fiyat havuza kaydedilemedi:", hata)
         raise HTTPException(503, "Fiyat şu an kaydedilemedi, biraz sonra tekrar dene.")
+    if eklendi:
+        HAVUZ_IP_SAYACI.ekle(ip)
     return {"ok": True, "duplicate": not eklendi, "message": "Havuza eklendi." if eklendi else "Bu fiyat zaten ekli."}
 
 

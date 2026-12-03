@@ -90,7 +90,7 @@ Backend her cevabı bu şemaya göre doğrular. Şemaya uymayan cevap kullanıc�
 - Kayıtlı anlaşmalar: `GET/POST /anlasmalar`, `POST /anlasmalar/{id}/ek-isler`, `DELETE /anlasmalar/{id}` (girişli kullanıcı, girişsizde tarayıcıda `kozAnlasmalar`).
 - Ek iş kontrolü: `POST /ek-is-kontrol`. Model sadece talebi okur ve anlaşma maddeleriyle eşleştirir. Yazıyla gelen talepte mesajda geçmeyen tutar kullanılmaz. Fiyat yorumu `fiyatlar.json` ek kalemlerinden, yoksa "Fiyat yorumlanmadı.", yanıt taslağı şablondan.
 - Fiyat havuzu: `GET /fiyat-havuzu`, `GET /fiyat-havuzu/ilceler`, `POST /fiyat-havuzu`.
-- Hesap: `/kayit`, `/giris`, `/cikis`, `/profil`, `/profil/sifre`, `/gecmis`, `/gecmis/{kayit_id}`. Giriş yapmadan da rapor alınır, giriş yapılınca raporlar saklanır.
+- Hesap: `/kayit`, `/giris`, `/cikis`, `/profil`, `/profil/sifre`, `/gecmis`, `/gecmis/{kayit_id}`. Giriş yapmadan da rapor alınır, giriş yapılınca raporlar saklanır. Oturum 30 gün geçerli (`OTURUM_SURESI_GUN`). Hatalı giriş sınırı: bir e-postaya 15 dakikada 5, bir IP'den 20 deneme, sonra 429. Fiyat havuzuna bir IP'den günde en fazla 10 yeni kayıt. Sayaçlar bellekte, sunucu yeniden başlayınca sıfırlanır.
 
 Her başarılı analiz veritabanına kaydedilir. Kayıt başarısız olsa da kullanıcı raporunu alır.
 
