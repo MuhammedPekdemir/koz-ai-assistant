@@ -107,6 +107,8 @@ API anahtarları koda gömülmez, ortam değişkeninden okunur. `.env` dosyası 
 
 Arıza bölümü `test/test_seti.json` (66 örnek, 11'i fotoğraflı, 17'si acil) ile `olcum.py` üzerinden ölçülür. Sonuçlar `test/sonuclar/`, HTML raporu `rapor.py` üretir. En önemli metrik acil durumları kaçırmamak. Güncel sonuçlar README'de.
 
+Birim testleri `test/birim/` altında: fiyat hesabı, teklif kararı, anlaşma özeti, ek iş ve fiyat havuzu kuralları. Model ve veritabanı çağrılmaz, para harcamaz. Çalıştırma: `python -m pytest test/birim`. GitHub Actions (`.github/workflows/testler.yml`) her push'ta bu testleri çalıştırır ve arayüzü derler. Bu kurallarda değişiklik yapınca testleri çalıştır.
+
 ## Durum
 
 Tamamlananlar: arıza bölümü, yeni iş bölümü, hesap ve geçmiş, React arayüzü, arıza ölçümü (66 örnek), README ve demo videosu.
