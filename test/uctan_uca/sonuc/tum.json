@@ -1,6 +1,581 @@
 {
  "sonuclar": [
   {
+   "ad": "a",
+   "baslik": "Kiracı, 25 m² laminat, fotoğrafsız",
+   "adimlar": {
+    "rapor": {
+     "kod": 200,
+     "cevap": {
+      "job_type": "laminat_parke",
+      "in_price_table": true,
+      "needs_more_info": false,
+      "questions": [],
+      "job_name": null,
+      "scope": "Salondaki eski parkenin söktürülüp 25 m² alana laminat parke döşenmesi.",
+      "quantity": {
+       "value": 25.0,
+       "unit": "m2"
+      },
+      "price_basis": "malzeme_dahil",
+      "material_options": [],
+      "technical_details": [],
+      "work_steps": [
+       "Eski parke sökülür, zemin süpürülür ve toz alınır.",
+       "Zemin düzgünlüğü kontrol edilir, eğrilik varsa tesviye yapılır.",
+       "Zemine şilte serilir, beton zeminde nem bariyerli şilte tercih edilir.",
+       "Laminat paketleri döşemeden önce 24–48 saat odada bekletilir.",
+       "Duvar kenarlarında 8–10 mm genleşme payı bırakılarak döşeme yapılır.",
+       "Süpürgelik takılır, kapı altı kesimi ve geçiş profilleri tamamlanır."
+      ],
+      "questions_for_contractor": [
+       "Süpürgelik fiyata dahil mi?",
+       "Eski zeminin sökümü ve molozu dahil mi?",
+       "Kapı altı kesimi dahil mi?",
+       "Keşif ücreti işe sayılıyor mu?",
+       "İşçilik garantisi kaç yıl, yazılı verir misin?",
+       "Eski parke söküldükten sonra zemin düzgünlüğü kontrol edilecek mi?",
+       "Süpürgelik ve eşik profili teklife dahil mi?"
+      ],
+      "red_flags": [
+       "Parkenin markası, kalınlığı ve AC sınıfı yazılmamışsa.",
+       "Şilte türü yazılmamışsa.",
+       "Zemin düzgünlüğü ölçülmeden kesin fiyat veriliyorsa.",
+       "Süpürgelik ve eşik profili tekliften ayrı bırakılmışsa.",
+       "Duvar kenarında genleşme payı bırakılmayacaksa."
+      ],
+      "duration": "1–2 gün",
+      "cost": {
+       "min": 13800,
+       "max": 21200,
+       "unit_price": [
+        550,
+        850
+       ],
+       "unit": "m2",
+       "price_basis": "malzeme_dahil",
+       "note": "Süpürgelik, eski zemin sökümü ve gerekirse şap ayrı kalem.",
+       "price_date": "2026-11-21"
+      },
+      "assumptions": [
+       "Malzemenin ustadan olacağı kabul edildi.",
+       "Zeminin laminat için yeterince düzgün olduğu kabul edildi."
+      ],
+      "safety_warning": null,
+      "scope_items": [],
+      "recommended_package": "ekonomik",
+      "advice": "Kiralık ev için 8 mm AC3 laminat yeterli.",
+      "extras": [
+       "eski_zemin_sokumu"
+      ],
+      "extras_evidence": [
+       {
+        "key": "eski_zemin_sokumu",
+        "quote": "eski parkesini söktürüp"
+       }
+      ],
+      "personal_note": "Kiracı olduğun için zemini değiştirmeden önce ev sahibinden izin almanı öneririm.",
+      "price_date": "2026-11-21",
+      "extra_questions": [
+       {
+        "question": "Eski parke söküldükten sonra zemin düzgünlüğü kontrol edilecek mi?",
+        "if_no": "Zemin eğriyse laminat zamanla oynar ve kenarlarından ses çıkarır."
+       },
+       {
+        "question": "Süpürgelik ve eşik profili teklife dahil mi?",
+        "if_no": "Bunlar ayrı kalem olarak sonradan teklife eklenebilir."
+       }
+      ],
+      "packages": [
+       {
+        "key": "ekonomik",
+        "title": "8 mm, AC3, standart şilte",
+        "for_whom": "Yatak odası, kiralık ev",
+        "materials": [
+         "8 mm AC3 laminat",
+         "Standart şilte"
+        ],
+        "difference": null,
+        "rows": [
+         {
+          "who": null,
+          "unit_price": [
+           550,
+           850
+          ],
+          "unit": "m2",
+          "cost": {
+           "min": 13800,
+           "max": 21200,
+           "unit_price": [
+            550,
+            850
+           ],
+           "unit": "m2",
+           "price_basis": "malzeme_dahil",
+           "note": "Süpürgelik, eski zemin sökümü ve gerekirse şap ayrı kalem.",
+           "price_date": "2026-11-21"
+          },
+          "source_count": 2,
+          "wide": false,
+          "limited": false,
+          "sources": [
+           {
+            "name": "istanbuldekorboya",
+            "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026",
+            "date": "2026-11-20",
+            "value": "650–850 (tüm laminat)"
+           },
+           {
+            "name": "canfleks",
+            "url": "https://www.canfleks.com/laminat-parke-fiyatlari/",
+            "date": "2026-11-18",
+            "value": "8 mm ürün 399–599 + işçilik 150–250 (hesap)"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "key": "orta",
+        "title": "10 mm, AC4, nem bariyerli şilte",
+        "for_whom": "Salon, koridor, çoğu ev",
+        "materials": [
+         "10 mm AC4 laminat",
+         "Nem bariyerli şilte"
+        ],
+        "difference": "10 mm AC4, nem bariyerli şilte",
+        "rows": [
+         {
+          "who": null,
+          "unit_price": [
+           650,
+           950
+          ],
+          "unit": "m2",
+          "cost": {
+           "min": 16200,
+           "max": 23800,
+           "unit_price": [
+            650,
+            950
+           ],
+           "unit": "m2",
+           "price_basis": "malzeme_dahil",
+           "note": "Süpürgelik, eski zemin sökümü ve gerekirse şap ayrı kalem.",
+           "price_date": "2026-11-21"
+          },
+          "source_count": 2,
+          "wide": false,
+          "limited": false,
+          "sources": [
+           {
+            "name": "istanbuldekorboya",
+            "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026",
+            "date": "2026-11-20",
+            "value": "650–850"
+           },
+           {
+            "name": "canfleks",
+            "url": "https://www.canfleks.com/laminat-parke-fiyatlari/",
+            "date": "2026-11-18",
+            "value": "10 mm ürün 595–685 + işçilik (hesap)"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "key": "iyi",
+        "title": "12 mm, AC5, ses yalıtımlı şilte",
+        "for_whom": "Yoğun kullanım, alt katta komşu varsa",
+        "materials": [
+         "12 mm AC5 laminat",
+         "Ses yalıtımlı şilte"
+        ],
+        "difference": "12 mm AC5, ses yalıtımlı şilte",
+        "rows": [
+         {
+          "who": null,
+          "unit_price": [
+           750,
+           1150
+          ],
+          "unit": "m2",
+          "cost": {
+           "min": 18800,
+           "max": 28800,
+           "unit_price": [
+            750,
+            1150
+           ],
+           "unit": "m2",
+           "price_basis": "malzeme_dahil",
+           "note": "Süpürgelik, eski zemin sökümü ve gerekirse şap ayrı kalem.",
+           "price_date": "2026-11-21"
+          },
+          "source_count": 2,
+          "wide": false,
+          "limited": false,
+          "sources": [
+           {
+            "name": "istanbuldekorboya",
+            "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026",
+            "date": "2026-11-20",
+            "value": "AC3'e göre +200–300 (hesap)"
+           },
+           {
+            "name": "canfleks",
+            "url": "https://www.canfleks.com/laminat-parke-fiyatlari/",
+            "date": "2026-11-18",
+            "value": "8/12 mm ürün 575–735 + işçilik (hesap)"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "extra_items": [
+       {
+        "key": "eski_zemin_sokumu",
+        "name": "Eski zemin sökümü",
+        "unit": "m2",
+        "price": [
+         50,
+         100
+        ]
+       }
+      ],
+      "contractor_questions": [
+       {
+        "question": "Süpürgelik fiyata dahil mi?",
+        "if_no": "Metre başına ayrı ücret çıkar, toplamı şimdi yazılı iste."
+       },
+       {
+        "question": "Eski zeminin sökümü ve molozu dahil mi?",
+        "if_no": "Söküm sonradan ayrı kalem olarak gelir."
+       },
+       {
+        "question": "Kapı altı kesimi dahil mi?",
+        "if_no": "Kapılar kapanmayabilir, kesim ayrı ücretle yapılır."
+       },
+       {
+        "question": "Keşif ücreti işe sayılıyor mu?",
+        "if_no": "Keşif ücreti ayrıca ödenir, teklifleri karşılaştırırken bunu da ekle."
+       },
+       {
+        "question": "İşçilik garantisi kaç yıl, yazılı verir misin?",
+        "if_no": "Yaygın olan 1 yıl. Yazılı olmayan garanti yok sayılır."
+       }
+      ],
+      "surprise_margin": "%10–15",
+      "season_note": "Kışın ekipler daha boş, pazarlık payı yüksek.",
+      "handover_checklist": [
+       "Üzerinde yürüyünce gıcırtı ya da esneme olmasın.",
+       "Duvar kenarlarında genleşme payı bırakılmış olsun.",
+       "Süpürgelik duvara boşluksuz otursun, köşe birleşimleri düzgün olsun.",
+       "Parçalar arasında açıklık ya da kalkan birleşim olmasın.",
+       "Kapılar parkeye sürtmeden açılıp kapansın.",
+       "Eşik profilleri sağlam takılmış olsun."
+      ]
+     },
+     "asamalar": [
+      {
+       "asama": 1,
+       "metin": "İşi anlıyorum",
+       "sn": 0.1
+      },
+      {
+       "asama": 2,
+       "metin": "Fiyatları çıkarıyorum",
+       "sn": 4.9
+      },
+      {
+       "asama": 3,
+       "metin": "Soruları hazırlıyorum",
+       "sn": 5.7
+      }
+     ]
+    },
+    "teklif": {
+     "kod": 200,
+     "cevap": {
+      "offer": {
+       "is_offer": true,
+       "contractor": "Mert Usta",
+       "items": [],
+       "total": 17500.0,
+       "quantity": {
+        "value": 25.0,
+        "unit": "m2"
+       },
+       "price_basis": "malzeme_dahil",
+       "vat": "belirtilmemis",
+       "materials": [
+        "8 mm AC3 laminat",
+        "şilte"
+       ],
+       "materials_package": "ekonomik",
+       "payment_terms": "Kapora %40, kalanı iş bitince",
+       "warranty_years": null,
+       "duration_days": 2,
+       "scope": {
+        "eski_zemin_sokumu": "yazilmamis",
+        "supurgelik": "dahil",
+        "zemin_duzeltme": "yazilmamis",
+        "esik_profil": "yazilmamis",
+        "kapi_alti_kesim": "yazilmamis",
+        "kat_tasima": "yazilmamis"
+       }
+      },
+      "decision": {
+       "level": "normal",
+       "label": "Normal",
+       "text": "Toplam önerdiğimiz aralıkta."
+      },
+      "total": 17500,
+      "vat": "belirtilmemis",
+      "net_total": 17500,
+      "range": [
+       13800,
+       21200
+      ],
+      "range_extras": [],
+      "quantity": 25.0,
+      "unit_price": 700,
+      "unit_range": [
+       550,
+       850
+      ],
+      "scope": [
+       {
+        "key": "eski_zemin_sokumu",
+        "name": "Eski zemin sökümü",
+        "status": "yazilmamis",
+        "estimate": [
+         1200,
+         2500
+        ],
+        "optional": false
+       },
+       {
+        "key": "supurgelik",
+        "name": "Süpürgelik",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "zemin_duzeltme",
+        "name": "Zemin tesviyesi (self-leveling)",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": true
+       },
+       {
+        "key": "esik_profil",
+        "name": "Eşik ve geçiş profili",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "kapi_alti_kesim",
+        "name": "Kapı altı kesimi",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "kat_tasima",
+        "name": "Kat ve asansörsüz taşıma",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": true
+       }
+      ],
+      "warnings": [
+       "Garanti yazılmamış. En az 1 yıl yazılı işçilik garantisi iste.",
+       "KDV dahil mi yazılmamış, sor."
+      ],
+      "warranty": "Yazılmamış",
+      "duration": "2 gün",
+      "pool": {
+       "shown": true,
+       "sample": true,
+       "count": 7,
+       "count_agreements": 5,
+       "count_offers": 2,
+       "removed": 1,
+       "window_days": 90,
+       "region": "İstanbul",
+       "median_unit": 700,
+       "median_total": 17500,
+       "unit": "m²",
+       "text": "Örnek fiyatlar: 7 kayıt (5 anlaşma, 2 teklif), son 90 gün, İstanbul"
+      },
+      "priced": true,
+      "package": "ekonomik",
+      "package_note": null,
+      "report_package": null,
+      "payment_terms": "Kapora %40, kalanı iş bitince"
+     }
+    },
+    "ozet": {
+     "kod": 200,
+     "cevap": {
+      "title": "Anlaşma özeti: Laminat parke",
+      "parties": "Taraflar: Test – Mert Usta",
+      "items": [
+       "İş: Laminat parke, 25 m².",
+       "Paket: Ekonomik, 8 mm AC3 laminat, standart şilte. Marka ve model yazılı belirtilecek.",
+       "Fiyata dahil: işçilik, malzeme, süpürgelik.",
+       "Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: eski zemin sökümü, zemin tesviyesi (self-leveling), eşik ve geçiş profili, kapı altı kesimi, kat ve asansörsüz taşıma.",
+       "Başlangıç: ____, bitiş: ____.",
+       "Anlaşılan toplam: 17.500 TL.",
+       "Ödeme: Kapora %40, kalanı iş bitince.",
+       "Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.",
+       "İşçilik garantisi en az 1 yıl, yazılı olarak verilir.",
+       "Malzeme ve işçilik için fiş ya da fatura verilir."
+      ],
+      "payment": "Kapora %40, kalanı iş bitince",
+      "total_check": {
+       "level": "normal",
+       "text": "Toplam önerdiğimiz aralıkta."
+      },
+      "text": "Anlaşma özeti: Laminat parke\n\n0. Taraflar: Test – Mert Usta\n1. İş: Laminat parke, 25 m².\n2. Paket: Ekonomik, 8 mm AC3 laminat, standart şilte. Marka ve model yazılı belirtilecek.\n3. Fiyata dahil: işçilik, malzeme, süpürgelik.\n4. Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: eski zemin sökümü, zemin tesviyesi (self-leveling), eşik ve geçiş profili, kapı altı kesimi, kat ve asansörsüz taşıma.\n5. Başlangıç: ____, bitiş: ____.\n6. Anlaşılan toplam: 17.500 TL.\n7. Ödeme: Kapora %40, kalanı iş bitince.\n8. Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.\n9. İşçilik garantisi en az 1 yıl, yazılı olarak verilir.\n10. Malzeme ve işçilik için fiş ya da fatura verilir."
+     }
+    },
+    "havuz": {
+     "kod": 200,
+     "cevap": {
+      "ok": true,
+      "duplicate": false,
+      "message": "Havuza eklendi."
+     }
+    },
+    "havuz_gosterim": {
+     "kod": 200,
+     "cevap": {
+      "shown": false,
+      "sample": false,
+      "count": 1,
+      "count_agreements": 0,
+      "count_offers": 0,
+      "removed": 0,
+      "window_days": null,
+      "region": "İstanbul",
+      "median_unit": null,
+      "median_total": null,
+      "unit": "m²",
+      "text": "Ekonomik paket için henüz yeterli gerçek fiyat yok (1 kayıt, en az 5 gerekiyor). Tablodaki fiyat geçerli."
+     }
+    }
+   },
+   "sure_sn": 12.5,
+   "kontroller": {
+    "tl_yok": {
+     "gecti": true,
+     "ekrana_cikan": [],
+     "modelin_ham_cevabinda": []
+    },
+    "noktali_virgul_yok": {
+     "gecti": true,
+     "ekranda": [],
+     "modelin_ham_cevabinda": 0
+    },
+    "cikti_token": {
+     "gecti": true,
+     "cikti": 721,
+     "hedef": "~3000",
+     "metin_karakter": 1426,
+     "ilk_metin_sn": 4.3
+    },
+    "akis_asamalari": {
+     "gecti": true,
+     "gelen": [
+      {
+       "asama": 1,
+       "metin": "İşi anlıyorum",
+       "sn": 0.1
+      },
+      {
+       "asama": 2,
+       "metin": "Fiyatları çıkarıyorum",
+       "sn": 4.9
+      },
+      {
+       "asama": 3,
+       "metin": "Soruları hazırlıyorum",
+       "sn": 5.7
+      }
+     ]
+    },
+    "kiraciya_ekonomik": {
+     "gecti": true,
+     "model": "ekonomik",
+     "ekranda": "ekonomik"
+    },
+    "ev_bilgisi_varken_not": {
+     "bilgi": true,
+     "ekranda": "Kiracı olduğun için zemini değiştirmeden önce ev sahibinden izin almanı öneririm."
+    },
+    "ekler_sadece_yazilanlar": {
+     "gecti": true,
+     "model": [
+      "eski_zemin_sokumu"
+     ],
+     "ekranda": [
+      "eski_zemin_sokumu"
+     ],
+     "beklenen": [
+      "eski_zemin_sokumu"
+     ],
+     "fazla": [],
+     "not": "fazla kalem fotoğrafta görünüyorsa elle değerlendirilir"
+    },
+    "tavsiye_paketle_uyumlu": {
+     "gecti": null,
+     "elle": true,
+     "tavsiye": "Kiralık ev için 8 mm AC3 laminat yeterli.",
+     "paket": "ekonomik",
+     "paket_malzemeleri": [
+      "8 mm AC3 laminat",
+      "Standart şilte"
+     ]
+    },
+    "surpriz_payi": {
+     "gecti": true,
+     "ekranda": "%10–15",
+     "beklenen": "%10–15"
+    },
+    "mevsim_notu": {
+     "gecti": true,
+     "ekranda": "Kışın ekipler daha boş, pazarlık payı yüksek.",
+     "beklenen": "Kışın ekipler daha boş, pazarlık payı yüksek."
+    },
+    "rapor_dilimsiz": {
+     "gecti": true
+    },
+    "odeme_riski_yok": {
+     "gecti": true,
+     "hatalar": [],
+     "odeme_satirlari": [
+      "Kapora %40, kalanı iş bitince"
+     ]
+    },
+    "ozet_odeme_satiri": {
+     "gecti": true,
+     "teklifteki_sart": "Kapora %40, kalanı iş bitince",
+     "ozetteki_madde": "Ödeme: Kapora %40, kalanı iş bitince."
+    },
+    "teklif1": {
+     "karar": "Normal",
+     "havuz": "Örnek fiyatlar: 7 kayıt (5 anlaşma, 2 teklif), son 90 gün, İstanbul"
+    }
+   }
+  },
+  {
    "ad": "b",
    "baslik": "Ev sahibi, 25 yıldan eski bina, banyo fayans, fotoğraflı",
    "adimlar": {
@@ -12,7 +587,7 @@
       "needs_more_info": false,
       "questions": [],
       "job_name": null,
-      "scope": "Banyonun duvar ve zemininde eski fayansların kırılıp yerine yeni fayans döşenmesi.",
+      "scope": "Banyo duvar ve zemininin eski fayanslarının kırılıp yerine yeni fayans döşenmesi.",
       "quantity": {
        "value": 20.0,
        "unit": "m2"
@@ -21,13 +596,14 @@
       "material_options": [],
       "technical_details": [],
       "work_steps": [
-       "Sökümden önce su ve elektrik hatları kontrol edilir, lavabo ve klozet gibi eşyalar sökülür.",
-       "Eski fayanslar kırılır, moloz çıkarılır. Duvar ve zemin yüzeyi temizlenir.",
-       "Çatlak ve boşluklu sıva ya da şap onarılır, zeminde gidere doğru eğim verilir.",
-       "Zemine ve duvar diplerine su yalıtımı sürülür, köşelere yalıtım bandı konur. Yalıtım kurumadan fayansa geçilmez.",
-       "Fayanslar C2 yapıştırıcıyla tarak malayla döşenir, arkası boş kalmasın diye vurunca ses kontrol edilir.",
-       "Derz boşlukları eşit bırakılır, kuruduktan sonra su itici derz dolgusu uygulanır.",
-       "Köşelere ve eşyaların birleştiği yerlere silikon çekilir, eşyalar takılır, su kaçağı testi yapılır."
+       "Eski fayanslar kırılarak sökülür, moloz toplanır ve duvar zemin yüzeyi temizlenir.",
+       "Fotoğrafta görünen sifon ve su bağlantıları sökümden önce korunur veya geçici olarak çıkarılır.",
+       "Eski tesisat kontrol edilir, sızıntı ya da çürük boru varsa fayanstan önce değiştirilir.",
+       "Zemine gidere doğru eğim verilir, gerekirse şap düzeltilir.",
+       "Zemin ve duvar diplerine su yalıtımı sürülür, köşelere yalıtım bandı konur, kuruması beklenir.",
+       "Fayanslar tarak malayla C2 yapıştırıcıyla döşenir, boş kalan yer bırakılmaz.",
+       "Derz dolgusu su itici malzemeyle yapılır, köşelere silikon çekilir.",
+       "Sifon ve armatürler yeniden takılır, su kaçağı için test edilir."
       ],
       "questions_for_contractor": [
        "Su yalıtımı fiyata dahil mi?",
@@ -35,8 +611,8 @@
        "Derz dolgusu ve silikon dahil mi?",
        "Keşif ücreti işe sayılıyor mu?",
        "İşçilik garantisi kaç yıl, yazılı verir misin?",
-       "Fayanslar sökülünce eski su ve gider boruları da kontrol edilecek mi?",
-       "Zeminde gidere doğru eğim yeniden verilecek mi?"
+       "Fayans sökülünce eski su ve gider tesisatı kontrol edilecek mi?",
+       "Zemine gidere doğru eğim verilecek mi?"
       ],
       "red_flags": [
        "Yapıştırıcı sınıfı (C1, C2) yazılmamışsa.",
@@ -45,7 +621,7 @@
        "Malzeme miktarına fire payı eklenmemişse.",
        "Zeminde gidere doğru eğim verilmeyecekse."
       ],
-      "duration": "Söküm 1–2 gün, yalıtım ve kuruma 2–3 gün, döşeme ve derz 3–4 gün.",
+      "duration": "4–6 gün, yalıtım ve derz kuruma süreleri dahil.",
       "cost": {
        "min": 23000,
        "max": 41000,
@@ -59,30 +635,33 @@
        "price_date": "2026-11-21"
       },
       "assumptions": [
-       "Duvar ve zeminin toplam 20 m² olduğu kabul edildi.",
-       "Malzeme ve işçiliğin ustadan olacağı kabul edildi.",
-       "Eklenen fotoğraf lavabo sifonu ve su bağlantılarını gösteriyor, işin kapsamı için kullanılmadı."
+       "Malzemenin ustadan olacağı kabul edildi.",
+       "20 m² duvar ve zeminin toplam fayans alanı olduğu kabul edildi.",
+       "Fotoğraftaki lavabo sifonu banyonun mevcut tesisatı olarak değerlendirildi, ölçü fotoğraftan çıkarılmadı."
       ],
-      "safety_warning": "Bina 25 yıldan eski olduğu için eski fayans, sıva ya da yapıştırıcıda asbest şüphesi olabilir, kırmadan önce usta ile konuş ve toz maskesi kullan. Banyodaki prizler ve elektrik hatları su ile temas edebileceği için elektrik işini yetkili elektrikçi yapmalıdır.",
+      "safety_warning": "Bina 25 yıldan eski olduğu için eski sıva, yapıştırıcı ya da zemin malzemesinde asbest şüphesi olabilir, kırımdan önce usta ile konuşulmalı. Kırım sırasında toz maskesi ve gözlük kullanılmalı, prizler ve elektrik hattı ıslak alandan korunmalı.",
       "scope_items": [],
       "recommended_package": "orta",
-      "advice": "Islak zemin için porselen seramik 60x60 ve C2 yapıştırıcı sağlam ve dengeli bir seçim.",
+      "advice": "Banyo için 60x60 porselen seramik ve C2 yapıştırıcı dayanıklı ve ıslak zemine uygun bir seçim.",
       "extras": [
        "kirim_moloz"
       ],
-      "extras_evidence": {
-       "kirim_moloz": "eski fayanslar kırılacak"
-      },
-      "personal_note": "Bina 25 yıldan eski olduğu için fayanslar sökülünce eski gider ve su borularının durumuna da baktır, gerekirse bu aşamada değiştirmek en kolayıdır.",
+      "extras_evidence": [
+       {
+        "key": "kirim_moloz",
+        "quote": "eski fayanslar kırılacak"
+       }
+      ],
+      "personal_note": "Ev sahibi olduğun için kalıcı malzemeye yatırım mantıklı, bina 25 yıldan eski olduğundan fayanslar sökülünce eski tesisat boruları da kontrol edilmeli.",
       "price_date": "2026-11-21",
       "extra_questions": [
        {
-        "question": "Fayanslar sökülünce eski su ve gider boruları da kontrol edilecek mi?",
-        "if_no": "Yeni fayansın altında kalan eski boru sızdırırsa fayansı tekrar kırmak gerekir."
+        "question": "Fayans sökülünce eski su ve gider tesisatı kontrol edilecek mi?",
+        "if_no": "Yeni fayansın altında kalan eski boru sızdırırsa her şeyi yeniden kırmak gerekir."
        },
        {
-        "question": "Zeminde gidere doğru eğim yeniden verilecek mi?",
-        "if_no": "Zeminde su birikir ve derzlerde küf oluşur."
+        "question": "Zemine gidere doğru eğim verilecek mi?",
+        "if_no": "Banyo zemininde su birikir ve zamanla nem sorunu çıkar."
        }
       ],
       "packages": [
@@ -393,17 +972,17 @@
       {
        "asama": 1,
        "metin": "İşi anlıyorum",
-       "sn": 0.1
+       "sn": 0.0
       },
       {
        "asama": 2,
        "metin": "Fiyatları çıkarıyorum",
-       "sn": 1.9
+       "sn": 2.6
       },
       {
        "asama": 3,
        "metin": "Soruları hazırlıyorum",
-       "sn": 3.8
+       "sn": 4.0
       }
      ]
     },
@@ -423,8 +1002,7 @@
        "vat": "haric",
        "materials": [
         "60x120 porselen seramik",
-        "yapıştırıcı",
-        "derz"
+        "yapıştırıcı"
        ],
        "materials_package": "iyi",
        "payment_terms": "%30 kapora, kalanı iş bitince. Elden ödeme",
@@ -435,7 +1013,7 @@
         "su_yalitimi": "haric",
         "sap": "yazilmamis",
         "supurgelik_pah": "yazilmamis",
-        "derz_silikon": "yazilmamis"
+        "derz_silikon": "dahil"
        }
       },
       "decision": {
@@ -500,7 +1078,7 @@
        {
         "key": "derz_silikon",
         "name": "Derz dolgusu ve silikon",
-        "status": "yazilmamis",
+        "status": "dahil",
         "estimate": null,
         "optional": false
        }
@@ -568,9 +1146,9 @@
       "items": [
        "İş: Fayans ve seramik, 20 m².",
        "Paket: İyi, büyük ebat porselen 60x120, C2 S1 esnek yapıştırıcı. Marka ve model yazılı belirtilecek.",
-       "Fiyata dahil: işçilik, malzeme, eski fayans kırımı ve moloz.",
+       "Fiyata dahil: işçilik, malzeme, eski fayans kırımı ve moloz, derz dolgusu ve silikon.",
        "Fiyata dahil değil, gerekirse ayrıca yazılı fiyat verilecek: su yalıtımı.",
-       "Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: şap düzeltme, süpürgelik, pah kesim, köşe profili, derz dolgusu ve silikon.",
+       "Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: şap düzeltme, süpürgelik, pah kesim, köşe profili.",
        "Başlangıç: ____, bitiş: ____.",
        "Anlaşılan toplam: 38.000 TL (KDV hariç).",
        "Ödeme: %30 kapora, kalanı iş bitince. Elden ödeme.",
@@ -583,7 +1161,7 @@
        "level": "normal",
        "text": "Toplam önerdiğimiz aralıkta."
       },
-      "text": "Anlaşma özeti: Fayans ve seramik\n\n0. Taraflar: Test – Demir Yapı\n1. İş: Fayans ve seramik, 20 m².\n2. Paket: İyi, büyük ebat porselen 60x120, C2 S1 esnek yapıştırıcı. Marka ve model yazılı belirtilecek.\n3. Fiyata dahil: işçilik, malzeme, eski fayans kırımı ve moloz.\n4. Fiyata dahil değil, gerekirse ayrıca yazılı fiyat verilecek: su yalıtımı.\n5. Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: şap düzeltme, süpürgelik, pah kesim, köşe profili, derz dolgusu ve silikon.\n6. Başlangıç: ____, bitiş: ____.\n7. Anlaşılan toplam: 38.000 TL (KDV hariç).\n8. Ödeme: %30 kapora, kalanı iş bitince. Elden ödeme.\n9. Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.\n10. İşçilik garantisi en az 1 yıl, yazılı olarak verilir.\n11. Malzeme ve işçilik için fiş ya da fatura verilir."
+      "text": "Anlaşma özeti: Fayans ve seramik\n\n0. Taraflar: Test – Demir Yapı\n1. İş: Fayans ve seramik, 20 m².\n2. Paket: İyi, büyük ebat porselen 60x120, C2 S1 esnek yapıştırıcı. Marka ve model yazılı belirtilecek.\n3. Fiyata dahil: işçilik, malzeme, eski fayans kırımı ve moloz, derz dolgusu ve silikon.\n4. Fiyata dahil değil, gerekirse ayrıca yazılı fiyat verilecek: su yalıtımı.\n5. Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: şap düzeltme, süpürgelik, pah kesim, köşe profili.\n6. Başlangıç: ____, bitiş: ____.\n7. Anlaşılan toplam: 38.000 TL (KDV hariç).\n8. Ödeme: %30 kapora, kalanı iş bitince. Elden ödeme.\n9. Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.\n10. İşçilik garantisi en az 1 yıl, yazılı olarak verilir.\n11. Malzeme ve işçilik için fiş ya da fatura verilir."
      }
     },
     "havuz": {
@@ -612,7 +1190,7 @@
      }
     }
    },
-   "sure_sn": 17.8,
+   "sure_sn": 13.8,
    "kontroller": {
     "tl_yok": {
      "gecti": true,
@@ -626,10 +1204,10 @@
     },
     "cikti_token": {
      "gecti": true,
-     "cikti": 1224,
+     "cikti": 1125,
      "hedef": "~3000",
-     "metin_karakter": 2348,
-     "ilk_metin_sn": 1.4
+     "metin_karakter": 2190,
+     "ilk_metin_sn": 2.2
     },
     "akis_asamalari": {
      "gecti": true,
@@ -637,23 +1215,23 @@
       {
        "asama": 1,
        "metin": "İşi anlıyorum",
-       "sn": 0.1
+       "sn": 0.0
       },
       {
        "asama": 2,
        "metin": "Fiyatları çıkarıyorum",
-       "sn": 1.9
+       "sn": 2.6
       },
       {
        "asama": 3,
        "metin": "Soruları hazırlıyorum",
-       "sn": 3.8
+       "sn": 4.0
       }
      ]
     },
     "ev_bilgisi_varken_not": {
      "bilgi": true,
-     "ekranda": "Bina 25 yıldan eski olduğu için fayanslar sökülünce eski gider ve su borularının durumuna da baktır, gerekirse bu aşamada değiştirmek en kolayıdır."
+     "ekranda": "Ev sahibi olduğun için kalıcı malzemeye yatırım mantıklı, bina 25 yıldan eski olduğundan fayanslar sökülünce eski tesisat boruları da kontrol edilmeli."
     },
     "ekler_sadece_yazilanlar": {
      "gecti": true,
@@ -672,7 +1250,7 @@
     "tavsiye_paketle_uyumlu": {
      "gecti": null,
      "elle": true,
-     "tavsiye": "Islak zemin için porselen seramik 60x60 ve C2 yapıştırıcı sağlam ve dengeli bir seçim.",
+     "tavsiye": "Banyo için 60x60 porselen seramik ve C2 yapıştırıcı dayanıklı ve ıslak zemine uygun bir seçim.",
      "paket": "orta",
      "paket_malzemeleri": [
       "Porselen seramik 60x60",
@@ -709,32 +1287,1250 @@
      "havuz": "İyi paket için henüz yeterli örnek fiyat yok (0 kayıt, en az 5 gerekiyor). Tablodaki fiyat geçerli."
     }
    }
+  },
+  {
+   "ad": "c",
+   "baslik": "Ev bilgisi olmayan kullanıcı, mutfak dolabı 4 metre",
+   "adimlar": {
+    "rapor": {
+     "kod": 200,
+     "cevap": {
+      "job_type": "mutfak_dolabi",
+      "in_price_table": true,
+      "needs_more_info": false,
+      "questions": [],
+      "job_name": null,
+      "scope": "Mutfaktaki alt ve üst dolapların yenilenmesi, toplam 4 metre.",
+      "quantity": {
+       "value": 4.0,
+       "unit": "m"
+      },
+      "price_basis": "malzeme_dahil",
+      "material_options": [],
+      "technical_details": [],
+      "work_steps": [
+       "Ölçüyü usta yerinde alır, su, gider, priz ve ocak yerleri önceden işaretlenir.",
+       "Eski dolaplar sökülür, duvar ve zemin düzgünlüğü kontrol edilir.",
+       "Kapak türü, menteşe ve ray markası teklifte yazılı olarak netleştirilir.",
+       "Alt dolaplar terazide ayarlanır, böylece kapaklar ve tezgah düz oturur.",
+       "Üst dolaplar duvara uygun dübelle asılır, ağırlığı güvenle taşıması için.",
+       "Kapak ve çekmeceler ayarlanır, evye altı kenar bantları kontrol edilir."
+      ],
+      "questions_for_contractor": [
+       "Montaj, nakliye ve eski dolabın sökümü fiyata dahil mi?",
+       "Tezgah ve evye fiyata dahil mi, tezgah ne malzeme?",
+       "Menteşe ve raylar frenli mi, markası ne?",
+       "Keşif ücreti işe sayılıyor mu?",
+       "İşçilik garantisi kaç yıl, yazılı verir misin?",
+       "Ocak ve evye yanındaki kenarlar suya dayanıklı bantlanacak mı?",
+       "Tezgah ve evye montajı teklife dahil mi?"
+      ],
+      "red_flags": [
+       "Gövde malzemesi ve kalınlığı (örnek 18 mm suntalam) yazılmamışsa.",
+       "Kapak türü yazılmış ama markası ve kalınlığı yazılmamışsa.",
+       "Menteşe ve ray markası yazılmamışsa.",
+       "Tezgahın türü ve fiyata dahil olup olmadığı belli değilse.",
+       "Ölçü yerinde alınmadan kesin fiyat veriliyorsa."
+      ],
+      "duration": "Üretim 2–3 hafta, söküm ve montaj 1–2 gün.",
+      "cost": {
+       "min": 18000,
+       "max": 24000,
+       "unit_price": [
+        4500,
+        6000
+       ],
+       "unit": "m",
+       "price_basis": "malzeme_dahil",
+       "note": "Alt ve üst dolap birlikte, tül metre fiyatıdır. Tezgah, evye ve ankastre cihazlar hariç. Kaynaklar montajın dahil olup olmadığını açık yazmıyor.",
+       "price_date": "2026-11-24"
+      },
+      "assumptions": [
+       "Malzemenin usta tarafından getirileceği kabul edildi.",
+       "4 metre, alt ve üst dolap birlikte duvar boyunca uzunluk olarak alındı.",
+       "Kullanıcı bilgisinde ev bilgisi olmadığı için orta paket seçildi."
+      ],
+      "safety_warning": "Priz ve elektrik hattı değişimini yetkili elektrikçi yapmalıdır. Gaz hattına sadece yetkili firma dokunabilir.",
+      "scope_items": [],
+      "recommended_package": "orta",
+      "advice": "Mutfak için membran kapaklı, frenli menteşeli dolap fiyat ve dayanıklılık dengesi açısından iyi bir seçimdir.",
+      "extras": [],
+      "extras_evidence": [],
+      "personal_note": null,
+      "price_date": "2026-11-24",
+      "extra_questions": [
+       {
+        "question": "Ocak ve evye yanındaki kenarlar suya dayanıklı bantlanacak mı?",
+        "if_no": "Kenarlardan nem alır, gövde zamanla şişer."
+       },
+       {
+        "question": "Tezgah ve evye montajı teklife dahil mi?",
+        "if_no": "Dolap hazır olsa da tezgah ve evye için ayrıca iş ve ödeme çıkar."
+       }
+      ],
+      "packages": [
+       {
+        "key": "ekonomik",
+        "title": "Melamin kapak",
+        "for_whom": "Kiralık ev, bütçe öncelikli",
+        "materials": [
+         "Melamin (suntalam) kapak",
+         "Suntalam gövde"
+        ],
+        "difference": null,
+        "rows": [
+         {
+          "who": null,
+          "unit_price": [
+           3500,
+           4500
+          ],
+          "unit": "m",
+          "cost": {
+           "min": 14000,
+           "max": 18000,
+           "unit_price": [
+            3500,
+            4500
+           ],
+           "unit": "m",
+           "price_basis": "malzeme_dahil",
+           "note": "Alt ve üst dolap birlikte, tül metre fiyatıdır. Tezgah, evye ve ankastre cihazlar hariç. Kaynaklar montajın dahil olup olmadığını açık yazmıyor.",
+           "price_date": "2026-11-24"
+          },
+          "source_count": 1,
+          "wide": false,
+          "limited": true,
+          "sources": [
+           {
+            "name": "yaptirtr",
+            "url": "https://yaptirtr.com/blog/mutfak-dolabi-yaptirma-maliyeti-2026",
+            "date": "2026-05-24",
+            "value": "3.500–4.500 (suntalam ve melamin)"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "key": "orta",
+        "title": "Membran kapak",
+        "for_whom": "Çoğu ev, kolay silinen yüzey",
+        "materials": [
+         "Membran kapak",
+         "Suntalam gövde",
+         "Frenli menteşe"
+        ],
+        "difference": "MDF üzerine membran kaplama, kapak kenarında bant yok",
+        "rows": [
+         {
+          "who": null,
+          "unit_price": [
+           4500,
+           6000
+          ],
+          "unit": "m",
+          "cost": {
+           "min": 18000,
+           "max": 24000,
+           "unit_price": [
+            4500,
+            6000
+           ],
+           "unit": "m",
+           "price_basis": "malzeme_dahil",
+           "note": "Alt ve üst dolap birlikte, tül metre fiyatıdır. Tezgah, evye ve ankastre cihazlar hariç. Kaynaklar montajın dahil olup olmadığını açık yazmıyor.",
+           "price_date": "2026-11-24"
+          },
+          "source_count": 1,
+          "wide": false,
+          "limited": true,
+          "sources": [
+           {
+            "name": "yaptirtr",
+            "url": "https://yaptirtr.com/blog/mutfak-dolabi-yaptirma-maliyeti-2026",
+            "date": "2026-05-24",
+            "value": "4.500–6.000 (membran kapak)"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "key": "iyi",
+        "title": "Akrilik ya da lake kapak",
+        "for_whom": "Parlak ya da düz boyalı görünüm isteyenler",
+        "materials": [
+         "Akrilik ya da lake kapak",
+         "Suntalam gövde",
+         "Frenli menteşe ve ray"
+        ],
+        "difference": "parlak akrilik ya da boyalı lake yüzey, daha uzun ömürlü",
+        "rows": [
+         {
+          "who": null,
+          "unit_price": [
+           6000,
+           18500
+          ],
+          "unit": "m",
+          "cost": {
+           "min": 24000,
+           "max": 74000,
+           "unit_price": [
+            6000,
+            18500
+           ],
+           "unit": "m",
+           "price_basis": "malzeme_dahil",
+           "note": "Alt ve üst dolap birlikte, tül metre fiyatıdır. Tezgah, evye ve ankastre cihazlar hariç. Kaynaklar montajın dahil olup olmadığını açık yazmıyor.",
+           "price_date": "2026-11-24"
+          },
+          "source_count": 2,
+          "wide": true,
+          "limited": true,
+          "sources": [
+           {
+            "name": "yaptirtr",
+            "url": "https://yaptirtr.com/blog/mutfak-dolabi-yaptirma-maliyeti-2026",
+            "date": "2026-05-24",
+            "value": "akrilik 6.000–8.500, lake 9.500–15.000"
+           },
+           {
+            "name": "maliyethesapla",
+            "url": "https://www.maliyethesapla.com.tr/blog/mutfak-dolabi-metretul-fiyatlari-2026",
+            "date": "2026-08-23",
+            "value": "akrilik 14.000–18.500 (MDF lam gövde, frenli donanım dahil)"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "extra_items": [],
+      "contractor_questions": [
+       {
+        "question": "Montaj, nakliye ve eski dolabın sökümü fiyata dahil mi?",
+        "if_no": "Söküm ve montaj ayrıca ücretlendirilir, toplamı yazılı sor."
+       },
+       {
+        "question": "Tezgah ve evye fiyata dahil mi, tezgah ne malzeme?",
+        "if_no": "Tezgahı ayrıca aldırman gerekir, toplam belirgin artar."
+       },
+       {
+        "question": "Menteşe ve raylar frenli mi, markası ne?",
+        "if_no": "Ucuz donanım kısa sürede sarkar, kapaklar düzgün kapanmaz."
+       },
+       {
+        "question": "Keşif ücreti işe sayılıyor mu?",
+        "if_no": "Keşif ücreti ayrıca ödenir, teklifleri karşılaştırırken bunu da ekle."
+       },
+       {
+        "question": "İşçilik garantisi kaç yıl, yazılı verir misin?",
+        "if_no": "Yaygın olan 1 yıl. Yazılı olmayan garanti yok sayılır."
+       }
+      ],
+      "surprise_margin": "%10–15",
+      "season_note": "Kışın ekipler daha boş, pazarlık payı yüksek.",
+      "handover_checklist": [
+       "Kapaklar düz dursun, aralarındaki boşluk eşit olsun.",
+       "Kapak ve çekmeceler sessiz ve yavaş kapansın.",
+       "Üst dolaplar duvara sağlam bağlansın, sallanmasın.",
+       "Evye ve tezgah kenarında silikon boşluksuz olsun, su sızdırmasın.",
+       "Kenar bantlarında açılma, kapakta çizik ya da kabarma olmasın."
+      ]
+     },
+     "asamalar": [
+      {
+       "asama": 1,
+       "metin": "İşi anlıyorum",
+       "sn": 0.0
+      },
+      {
+       "asama": 2,
+       "metin": "Fiyatları çıkarıyorum",
+       "sn": 1.8
+      },
+      {
+       "asama": 3,
+       "metin": "Soruları hazırlıyorum",
+       "sn": 2.2
+      }
+     ]
+    },
+    "teklif": {
+     "kod": 200,
+     "cevap": {
+      "offer": {
+       "is_offer": true,
+       "contractor": "Usta Mobilya",
+       "items": [],
+       "total": 60000.0,
+       "quantity": {
+        "value": 4.0,
+        "unit": "m"
+       },
+       "price_basis": null,
+       "vat": "belirtilmemis",
+       "materials": [
+        "MDF lake kapak"
+       ],
+       "materials_package": "iyi",
+       "payment_terms": "Kapora %50",
+       "warranty_years": null,
+       "duration_days": 15,
+       "scope": {
+        "eski_dolap_sokumu": "yazilmamis",
+        "tezgah": "yazilmamis",
+        "tas_tezgah": "yazilmamis",
+        "evye_batarya": "yazilmamis",
+        "ankastre_montaji": "yazilmamis",
+        "tesisat_tasima": "yazilmamis",
+        "montaj_nakliye": "dahil",
+        "frenli_donanim": "yazilmamis"
+       }
+      },
+      "decision": {
+       "level": "normal",
+       "label": "Normal",
+       "text": "Toplam önerdiğimiz aralıkta."
+      },
+      "total": 60000,
+      "vat": "belirtilmemis",
+      "net_total": 60000,
+      "range": [
+       24000,
+       74000
+      ],
+      "range_extras": [],
+      "quantity": 4.0,
+      "unit_price": 15000,
+      "unit_range": [
+       6000,
+       18500
+      ],
+      "scope": [
+       {
+        "key": "eski_dolap_sokumu",
+        "name": "Eski dolabın sökümü ve atılması",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "tezgah",
+        "name": "Laminat tezgah",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "tas_tezgah",
+        "name": "Granit veya kuvars tezgah",
+        "status": "yazilmamis",
+        "estimate": [
+         28000,
+         56000
+        ],
+        "optional": false
+       },
+       {
+        "key": "evye_batarya",
+        "name": "Evye ve batarya montajı",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "ankastre_montaji",
+        "name": "Ankastre cihaz montajı",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "tesisat_tasima",
+        "name": "Tesisat ve priz yeri değişimi",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": true
+       },
+       {
+        "key": "montaj_nakliye",
+        "name": "Montaj ve nakliye",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "frenli_donanim",
+        "name": "Frenli menteşe ve ray",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       }
+      ],
+      "warnings": [
+       "Garanti yazılmamış. En az 1 yıl yazılı işçilik garantisi iste.",
+       "KDV dahil mi yazılmamış, sor."
+      ],
+      "warranty": "Yazılmamış",
+      "duration": "15 gün",
+      "pool": {
+       "shown": false,
+       "sample": false,
+       "count": 0,
+       "count_agreements": 0,
+       "count_offers": 0,
+       "removed": 0,
+       "window_days": null,
+       "region": "İstanbul",
+       "median_unit": null,
+       "median_total": null,
+       "unit": "metre",
+       "text": "İyi paket için henüz yeterli gerçek fiyat yok (0 kayıt, en az 5 gerekiyor). Tablodaki fiyat geçerli."
+      },
+      "priced": true,
+      "package": "iyi",
+      "package_note": "Teklifte MDF lake kapak var, İyi paketle kıyasladık.",
+      "report_package": {
+       "package": "orta",
+       "decision": {
+        "level": "pahali",
+        "label": "Pahalı",
+        "text": "Önerdiğimiz aralığın %150 üstünde. Fiyata dahil olanları tekrar sor."
+       },
+       "range": [
+        18000,
+        24000
+       ],
+       "unit_range": [
+        4500,
+        6000
+       ],
+       "pool": {
+        "shown": false,
+        "sample": false,
+        "count": 0,
+        "count_agreements": 0,
+        "count_offers": 0,
+        "removed": 0,
+        "window_days": null,
+        "region": "İstanbul",
+        "median_unit": null,
+        "median_total": null,
+        "unit": "metre",
+        "text": "Orta paket için henüz yeterli gerçek fiyat yok (0 kayıt, en az 5 gerekiyor). Tablodaki fiyat geçerli."
+       }
+      },
+      "payment_terms": "Kapora %50"
+     }
+    },
+    "ozet": {
+     "kod": 200,
+     "cevap": {
+      "title": "Anlaşma özeti: Mutfak dolabı",
+      "parties": "Taraflar: Test – Usta Mobilya",
+      "items": [
+       "İş: Mutfak dolabı, 4 metre.",
+       "Paket: İyi, akrilik ya da lake kapak, suntalam gövde, frenli menteşe ve ray. Marka ve model yazılı belirtilecek.",
+       "Fiyata dahil: işçilik, malzeme, montaj ve nakliye.",
+       "Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: eski dolabın sökümü ve atılması, laminat tezgah, granit veya kuvars tezgah, evye ve batarya montajı, ankastre cihaz montajı, tesisat ve priz yeri değişimi, frenli menteşe ve ray.",
+       "Başlangıç: ____, bitiş: ____.",
+       "Anlaşılan toplam: 60.000 TL.",
+       "Ödeme: Kapora %50.",
+       "Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.",
+       "İşçilik garantisi en az 1 yıl, yazılı olarak verilir.",
+       "Malzeme ve işçilik için fiş ya da fatura verilir."
+      ],
+      "payment": "Kapora %50",
+      "total_check": {
+       "level": "normal",
+       "text": "Toplam önerdiğimiz aralıkta."
+      },
+      "text": "Anlaşma özeti: Mutfak dolabı\n\n0. Taraflar: Test – Usta Mobilya\n1. İş: Mutfak dolabı, 4 metre.\n2. Paket: İyi, akrilik ya da lake kapak, suntalam gövde, frenli menteşe ve ray. Marka ve model yazılı belirtilecek.\n3. Fiyata dahil: işçilik, malzeme, montaj ve nakliye.\n4. Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: eski dolabın sökümü ve atılması, laminat tezgah, granit veya kuvars tezgah, evye ve batarya montajı, ankastre cihaz montajı, tesisat ve priz yeri değişimi, frenli menteşe ve ray.\n5. Başlangıç: ____, bitiş: ____.\n6. Anlaşılan toplam: 60.000 TL.\n7. Ödeme: Kapora %50.\n8. Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.\n9. İşçilik garantisi en az 1 yıl, yazılı olarak verilir.\n10. Malzeme ve işçilik için fiş ya da fatura verilir."
+     }
+    },
+    "havuz": {
+     "kod": 200,
+     "cevap": {
+      "ok": true,
+      "duplicate": false,
+      "message": "Havuza eklendi."
+     }
+    },
+    "havuz_gosterim": {
+     "kod": 200,
+     "cevap": {
+      "shown": false,
+      "sample": false,
+      "count": 1,
+      "count_agreements": 0,
+      "count_offers": 0,
+      "removed": 0,
+      "window_days": null,
+      "region": "İstanbul",
+      "median_unit": null,
+      "median_total": null,
+      "unit": "metre",
+      "text": "İyi paket için henüz yeterli gerçek fiyat yok (1 kayıt, en az 5 gerekiyor). Tablodaki fiyat geçerli."
+     }
+    }
+   },
+   "sure_sn": 10.0,
+   "kontroller": {
+    "tl_yok": {
+     "gecti": true,
+     "ekrana_cikan": [],
+     "modelin_ham_cevabinda": []
+    },
+    "noktali_virgul_yok": {
+     "gecti": true,
+     "ekranda": [],
+     "modelin_ham_cevabinda": 0
+    },
+    "is_turu": {
+     "gecti": true,
+     "ekranda": "mutfak_dolabi",
+     "beklenen": "mutfak_dolabi"
+    },
+    "miktar": {
+     "gecti": true,
+     "ekranda": {
+      "value": 4.0,
+      "unit": "m"
+     },
+     "beklenen": {
+      "value": 4,
+      "unit": "m"
+     }
+    },
+    "malzeme_paketi": {
+     "gecti": true,
+     "model": "iyi",
+     "kiyas": "iyi",
+     "paket_notu": "Teklifte MDF lake kapak var, İyi paketle kıyasladık.",
+     "karar": "Normal: Toplam önerdiğimiz aralıkta.",
+     "onerilenle": "orta: Pahalı: Önerdiğimiz aralığın %150 üstünde. Fiyata dahil olanları tekrar sor."
+    },
+    "cikti_token": {
+     "gecti": true,
+     "cikti": 814,
+     "hedef": "~3000",
+     "metin_karakter": 1585,
+     "ilk_metin_sn": 1.1
+    },
+    "akis_asamalari": {
+     "gecti": true,
+     "gelen": [
+      {
+       "asama": 1,
+       "metin": "İşi anlıyorum",
+       "sn": 0.0
+      },
+      {
+       "asama": 2,
+       "metin": "Fiyatları çıkarıyorum",
+       "sn": 1.8
+      },
+      {
+       "asama": 3,
+       "metin": "Soruları hazırlıyorum",
+       "sn": 2.2
+      }
+     ]
+    },
+    "ev_bilgisi_yokken_not_bos": {
+     "gecti": true,
+     "model": null,
+     "ekranda": null
+    },
+    "ekler_sadece_yazilanlar": {
+     "gecti": true,
+     "model": [],
+     "ekranda": [],
+     "beklenen": [
+      "eski_dolap_sokumu"
+     ],
+     "fazla": [],
+     "not": "fazla kalem fotoğrafta görünüyorsa elle değerlendirilir"
+    },
+    "tavsiye_paketle_uyumlu": {
+     "gecti": null,
+     "elle": true,
+     "tavsiye": "Mutfak için membran kapaklı, frenli menteşeli dolap fiyat ve dayanıklılık dengesi açısından iyi bir seçimdir.",
+     "paket": "orta",
+     "paket_malzemeleri": [
+      "Membran kapak",
+      "Suntalam gövde",
+      "Frenli menteşe"
+     ]
+    },
+    "surpriz_payi": {
+     "gecti": true,
+     "ekranda": "%10–15",
+     "beklenen": "%10–15"
+    },
+    "mevsim_notu": {
+     "gecti": true,
+     "ekranda": "Kışın ekipler daha boş, pazarlık payı yüksek.",
+     "beklenen": "Kışın ekipler daha boş, pazarlık payı yüksek."
+    },
+    "rapor_dilimsiz": {
+     "gecti": true
+    },
+    "odeme_riski_yok": {
+     "gecti": true,
+     "hatalar": [],
+     "odeme_satirlari": [
+      "Kapora %50"
+     ]
+    },
+    "ozet_odeme_satiri": {
+     "gecti": true,
+     "teklifteki_sart": "Kapora %50",
+     "ozetteki_madde": "Ödeme: Kapora %50."
+    },
+    "teklif1": {
+     "karar": "Normal",
+     "havuz": "İyi paket için henüz yeterli gerçek fiyat yok (0 kayıt, en az 5 gerekiyor). Tablodaki fiyat geçerli."
+    }
+   }
+  },
+  {
+   "ad": "d",
+   "baslik": "Ev sahibi, tabloda olmayan iş (duşakabin değişimi), iki teklif",
+   "adimlar": {
+    "rapor": {
+     "kod": 200,
+     "cevap": {
+      "job_type": "diger",
+      "in_price_table": false,
+      "needs_more_info": false,
+      "questions": [],
+      "job_name": "Duşakabin değişimi",
+      "scope": "Banyodaki eski duşakabinin sökülüp yerine 90x90 köşe tipi yeni duşakabin takılması.",
+      "quantity": {
+       "value": 1.0,
+       "unit": "adet"
+      },
+      "price_basis": "malzeme_dahil",
+      "material_options": [],
+      "technical_details": [],
+      "work_steps": [
+       "Eski kabin camları önce çıkarılır, sonra profiller sökülür, böylece cam kırılma riski azalır.",
+       "Duvar ve tekne kenarı temizlenir, eski silikon ve kireç tamamen kazınır.",
+       "Duvarın ve teknenin düzgünlüğü terazi ile kontrol edilir, kabin eğri durmasın diye ayak ayarı yapılır.",
+       "Alt ve yan profiller işaretlenip dübelle sabitlenir, delikler silikonla kapatılır.",
+       "Cam paneller ve kapı takılır, kapının sürtmeden ve kendiliğinden açılmadan çalıştığı kontrol edilir.",
+       "Köşelere ve profil kenarlarına silikon çekilir, silikon kuruduktan sonra su testi yapılır."
+      ],
+      "questions_for_contractor": [
+       "Duş teknesi (tabanı) de yenilenecek mi, yoksa mevcut tekne kalacak mı?",
+       "Duş teknesinin gideri ve bataryası yerinde kalacak mı?",
+       "Keşif ücreti işe sayılıyor mu?",
+       "İşçilik garantisi kaç yıl, yazılı verir misin?"
+      ],
+      "red_flags": [
+       "Teklif yazılı olsun, kalemler tek tek ayrı yazılsın.",
+       "Kullanılacak malzemenin markası ve modeli teklifte yazılsın.",
+       "İşin başlangıç ve bitiş tarihi yazılsın.",
+       "Garanti süresi ve neyi kapsadığı yazılsın."
+      ],
+      "duration": "Sipariş 3–7 gün, söküm ve montaj yarım gün ile 1 gün arası.",
+      "cost": null,
+      "assumptions": [
+       "Kabinin ustadan, montajla birlikte alınacağı kabul edildi.",
+       "Mevcut duş teknesi ve tesisat yerinde kalacak kabul edildi.",
+       "Duşakabin tek adet sayıldı."
+      ],
+      "safety_warning": "Söküm sırasında cam kırılabilir, eldiven ve gözlük kullanılmalıdır. Bina 25 yıldan eskiyse banyo tesisatına ve eski malzemeye dikkat edilmelidir.",
+      "scope_items": [
+       "Eski kabinin sökümü",
+       "Duvar ve zemin ölçüsü kontrolü",
+       "Kabin profillerinin montajı",
+       "Cam ve kapıların takılması",
+       "Silikon ve su testi",
+       "Moloz ve ambalajın götürülmesi"
+      ],
+      "recommended_package": null,
+      "advice": "Temperli camlı, paslanmaz ya da alüminyum profilli ve ayarlanabilir ayaklı bir model seçmek uzun ömür için yeterli olur.",
+      "extras": [],
+      "extras_evidence": [],
+      "personal_note": "Ev sahibi olduğun için duşakabine ve su geçirmez montaja yatırım yapmak, uzun vadede sızıntı ve tamir masrafını azaltır.",
+      "price_date": null,
+      "extra_questions": [
+       {
+        "question": "Duş teknesi (tabanı) de yenilenecek mi, yoksa mevcut tekne kalacak mı?",
+        "if_no": "Eski teknenin ölçüsü 90x90 değilse yeni kabin tam oturmaz."
+       },
+       {
+        "question": "Duş teknesinin gideri ve bataryası yerinde kalacak mı?",
+        "if_no": "Yer değişirse tesisat işi ayrıca konuşulmalıdır."
+       }
+      ],
+      "packages": [],
+      "extra_items": [],
+      "contractor_questions": [
+       {
+        "question": "Keşif ücreti işe sayılıyor mu?",
+        "if_no": "Keşif ücreti ayrıca ödenir, teklifleri karşılaştırırken bunu da ekle."
+       },
+       {
+        "question": "İşçilik garantisi kaç yıl, yazılı verir misin?",
+        "if_no": "Yaygın olan 1 yıl. Yazılı olmayan garanti yok sayılır."
+       }
+      ],
+      "surprise_margin": null,
+      "season_note": null,
+      "handover_checklist": []
+     },
+     "asamalar": [
+      {
+       "asama": 1,
+       "metin": "İşi anlıyorum",
+       "sn": 0.0
+      },
+      {
+       "asama": 2,
+       "metin": "Fiyatları çıkarıyorum",
+       "sn": 1.4
+      },
+      {
+       "asama": 3,
+       "metin": "Soruları hazırlıyorum",
+       "sn": 3.0
+      }
+     ]
+    },
+    "teklif": {
+     "kod": 200,
+     "cevap": {
+      "offer": {
+       "is_offer": true,
+       "contractor": "Banyo Market",
+       "items": [],
+       "total": 9500.0,
+       "quantity": {
+        "value": 1.0,
+        "unit": "adet"
+       },
+       "price_basis": "malzeme_dahil",
+       "vat": "belirtilmemis",
+       "materials": [
+        "90x90 köşe duşakabin",
+        "6 mm temperli cam",
+        "alüminyum profil"
+       ],
+       "materials_package": null,
+       "payment_terms": "Kapora %50, elden",
+       "warranty_years": 2.0,
+       "duration_days": null,
+       "scope": {
+        "k1": "haric",
+        "k2": "yazilmamis",
+        "k3": "dahil",
+        "k4": "dahil",
+        "k5": "dahil",
+        "k6": "yazilmamis"
+       }
+      },
+      "decision": {
+       "level": "belirsiz",
+       "label": "Fiyat yorumlanmadı",
+       "text": "Bu iş için fiyat verimiz yok, fiyatı yorumlamıyoruz."
+      },
+      "total": 9500,
+      "vat": "belirtilmemis",
+      "net_total": 9500,
+      "range": null,
+      "range_extras": [],
+      "quantity": 1.0,
+      "unit_price": null,
+      "unit_range": null,
+      "scope": [
+       {
+        "key": "k1",
+        "name": "Eski kabinin sökümü",
+        "status": "haric",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k2",
+        "name": "Duvar ve zemin ölçüsü kontrolü",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k3",
+        "name": "Kabin profillerinin montajı",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k4",
+        "name": "Cam ve kapıların takılması",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k5",
+        "name": "Silikon ve su testi",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k6",
+        "name": "Moloz ve ambalajın götürülmesi",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       }
+      ],
+      "warnings": [
+       "KDV dahil mi yazılmamış, sor."
+      ],
+      "warranty": "2 yıl",
+      "duration": null,
+      "pool": null,
+      "priced": false,
+      "package": null,
+      "package_note": null,
+      "report_package": null,
+      "payment_terms": "Kapora %50, elden"
+     }
+    },
+    "teklif2": {
+     "kod": 200,
+     "cevap": {
+      "offer": {
+       "is_offer": true,
+       "contractor": "Usta Kemal",
+       "items": [],
+       "total": 11000.0,
+       "quantity": {
+        "value": 1.0,
+        "unit": "adet"
+       },
+       "price_basis": "malzeme_dahil",
+       "vat": "haric",
+       "materials": [
+        "90x90 köşe kabin",
+        "8 mm temperli cam"
+       ],
+       "materials_package": null,
+       "payment_terms": "Kapora %20, kalan iş bitince EFT",
+       "warranty_years": 1.0,
+       "duration_days": 1,
+       "scope": {
+        "k1": "dahil",
+        "k2": "yazilmamis",
+        "k3": "dahil",
+        "k4": "yazilmamis",
+        "k5": "dahil",
+        "k6": "dahil"
+       }
+      },
+      "decision": {
+       "level": "belirsiz",
+       "label": "Fiyat yorumlanmadı",
+       "text": "Bu iş için fiyat verimiz yok, fiyatı yorumlamıyoruz."
+      },
+      "total": 11000,
+      "vat": "haric",
+      "net_total": 11000,
+      "range": null,
+      "range_extras": [],
+      "quantity": 1.0,
+      "unit_price": null,
+      "unit_range": null,
+      "scope": [
+       {
+        "key": "k1",
+        "name": "Eski kabinin sökümü",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k2",
+        "name": "Duvar ve zemin ölçüsü kontrolü",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k3",
+        "name": "Kabin profillerinin montajı",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k4",
+        "name": "Cam ve kapıların takılması",
+        "status": "yazilmamis",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k5",
+        "name": "Silikon ve su testi",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       },
+       {
+        "key": "k6",
+        "name": "Moloz ve ambalajın götürülmesi",
+        "status": "dahil",
+        "estimate": null,
+        "optional": false
+       }
+      ],
+      "warnings": [
+       "Fiyat KDV hariç yazılmış. Fatura istersen toplama %20 KDV eklenir."
+      ],
+      "warranty": "1 yıl",
+      "duration": "1 gün",
+      "pool": null,
+      "priced": false,
+      "package": null,
+      "package_note": null,
+      "report_package": null,
+      "payment_terms": "Kapora %20, kalan iş bitince EFT"
+     }
+    },
+    "karsilastirma": {
+     "kod": 200,
+     "cevap": {
+      "offers": [
+       {
+        "name": "A",
+        "contractor": "Banyo Market",
+        "total": 9500,
+        "vat": "belirtilmemis",
+        "net_total": 9500,
+        "adjusted_total": null,
+        "added": [],
+        "ask": [],
+        "duration": null,
+        "payment": "Kapora %50, elden",
+        "warranty": "2 yıl",
+        "decision": {
+         "level": "belirsiz",
+         "label": "Fiyat yorumlanmadı",
+         "text": "Bu iş için fiyat verimiz yok, fiyatı yorumlamıyoruz."
+        },
+        "material": "90x90 köşe duşakabin",
+        "package": null
+       },
+       {
+        "name": "B",
+        "contractor": "Usta Kemal",
+        "total": 11000,
+        "vat": "haric",
+        "net_total": 11000,
+        "adjusted_total": null,
+        "added": [],
+        "ask": [],
+        "duration": "1 gün",
+        "payment": "Kapora %20, kalan iş bitince EFT",
+        "warranty": "1 yıl",
+        "decision": {
+         "level": "belirsiz",
+         "label": "Fiyat yorumlanmadı",
+         "text": "Bu iş için fiyat verimiz yok, fiyatı yorumlamıyoruz."
+        },
+        "material": "90x90 köşe kabin",
+        "package": null
+       }
+      ],
+      "recommendation": "B'yi seç, çünkü daha çok kalem dahil. Fiyat kıyası yapılmadı.",
+      "priced": false
+     }
+    },
+    "ozet": {
+     "kod": 200,
+     "cevap": {
+      "title": "Anlaşma özeti: Duşakabin değişimi",
+      "parties": "Taraflar: Test – Usta Kemal",
+      "items": [
+       "İş: Duşakabin değişimi, 1 adet.",
+       "Malzeme: marka ve model yazılı belirtilecek.",
+       "Fiyata dahil: işçilik, malzeme, eski kabinin sökümü, kabin profillerinin montajı, silikon ve su testi, moloz ve ambalajın götürülmesi.",
+       "Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: duvar ve zemin ölçüsü kontrolü, cam ve kapıların takılması.",
+       "Başlangıç: ____, bitiş: ____.",
+       "Anlaşılan toplam: 11.000 TL (KDV hariç).",
+       "Ödeme: Kapora %20, kalan iş bitince EFT.",
+       "Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.",
+       "İşçilik garantisi en az 1 yıl, yazılı olarak verilir.",
+       "Malzeme ve işçilik için fiş ya da fatura verilir."
+      ],
+      "payment": "Kapora %20, kalan iş bitince EFT",
+      "total_check": null,
+      "text": "Anlaşma özeti: Duşakabin değişimi\n\n0. Taraflar: Test – Usta Kemal\n1. İş: Duşakabin değişimi, 1 adet.\n2. Malzeme: marka ve model yazılı belirtilecek.\n3. Fiyata dahil: işçilik, malzeme, eski kabinin sökümü, kabin profillerinin montajı, silikon ve su testi, moloz ve ambalajın götürülmesi.\n4. Teklifte yazılmayan, anlaşmadan önce yazılı netleşecek: duvar ve zemin ölçüsü kontrolü, cam ve kapıların takılması.\n5. Başlangıç: ____, bitiş: ____.\n6. Anlaşılan toplam: 11.000 TL (KDV hariç).\n7. Ödeme: Kapora %20, kalan iş bitince EFT.\n8. Ek iş ve malzeme değişikliği sadece yazılı onayla yapılır.\n9. İşçilik garantisi en az 1 yıl, yazılı olarak verilir.\n10. Malzeme ve işçilik için fiş ya da fatura verilir."
+     }
+    },
+    "havuz": {
+     "kod": null,
+     "not": "uygulanamaz: tablo dışı iş, havuz yok"
+    }
+   },
+   "sure_sn": 15.7,
+   "kontroller": {
+    "tl_yok": {
+     "gecti": true,
+     "ekrana_cikan": [],
+     "modelin_ham_cevabinda": []
+    },
+    "noktali_virgul_yok": {
+     "gecti": true,
+     "ekranda": [],
+     "modelin_ham_cevabinda": 0
+    },
+    "is_turu": {
+     "gecti": true,
+     "ekranda": "diger",
+     "beklenen": "diger"
+    },
+    "cikti_token": {
+     "gecti": true,
+     "cikti": 1050,
+     "hedef": "~3000",
+     "metin_karakter": 2051,
+     "ilk_metin_sn": 1.0
+    },
+    "akis_asamalari": {
+     "gecti": true,
+     "gelen": [
+      {
+       "asama": 1,
+       "metin": "İşi anlıyorum",
+       "sn": 0.0
+      },
+      {
+       "asama": 2,
+       "metin": "Fiyatları çıkarıyorum",
+       "sn": 1.4
+      },
+      {
+       "asama": 3,
+       "metin": "Soruları hazırlıyorum",
+       "sn": 3.0
+      }
+     ]
+    },
+    "ev_bilgisi_varken_not": {
+     "bilgi": true,
+     "ekranda": "Ev sahibi olduğun için duşakabine ve su geçirmez montaja yatırım yapmak, uzun vadede sızıntı ve tamir masrafını azaltır."
+    },
+    "ekler_sadece_yazilanlar": {
+     "gecti": true,
+     "model": [],
+     "ekranda": [],
+     "beklenen": [],
+     "fazla": [],
+     "not": "fazla kalem fotoğrafta görünüyorsa elle değerlendirilir"
+    },
+    "tavsiye_paketle_uyumlu": {
+     "gecti": null,
+     "elle": true,
+     "tavsiye": "Temperli camlı, paslanmaz ya da alüminyum profilli ve ayarlanabilir ayaklı bir model seçmek uzun ömür için yeterli olur.",
+     "paket": null,
+     "paket_malzemeleri": null
+    },
+    "surpriz_payi": {
+     "gecti": true,
+     "ekranda": null,
+     "beklenen": null
+    },
+    "mevsim_notu": {
+     "gecti": true,
+     "ekranda": null,
+     "beklenen": null
+    },
+    "kapsam_kalemleri": {
+     "gecti": true,
+     "is_adi": "Duşakabin değişimi",
+     "kalemler": [
+      "Eski kabinin sökümü",
+      "Duvar ve zemin ölçüsü kontrolü",
+      "Kabin profillerinin montajı",
+      "Cam ve kapıların takılması",
+      "Silikon ve su testi",
+      "Moloz ve ambalajın götürülmesi"
+     ]
+    },
+    "fiyatsiz_teklif": {
+     "gecti": true,
+     "hatalar": [],
+     "kararlar": [
+      "Fiyat yorumlanmadı: Bu iş için fiyat verimiz yok, fiyatı yorumlamıyoruz.",
+      "Fiyat yorumlanmadı: Bu iş için fiyat verimiz yok, fiyatı yorumlamıyoruz."
+     ],
+     "uyarilar": [
+      [
+       "KDV dahil mi yazılmamış, sor."
+      ],
+      [
+       "Fiyat KDV hariç yazılmış. Fatura istersen toplama %20 KDV eklenir."
+      ]
+     ]
+    },
+    "fiyatsiz_karsilastirma": {
+     "gecti": true,
+     "oneri": "B'yi seç, çünkü daha çok kalem dahil. Fiyat kıyası yapılmadı."
+    },
+    "fiyatsiz_ozet": {
+     "gecti": true,
+     "total_check": null,
+     "maddeler": [
+      "İş: Duşakabin değişimi, 1 adet.",
+      "Malzeme: marka ve model yazılı belirtilecek.",
+      "Fiyata dahil: işçilik, malzeme, eski kabinin sökümü, kabin profillerinin montajı, silikon ve su testi, moloz ve ambalajın götürülmesi."
+     ]
+    },
+    "rapor_dilimsiz": {
+     "gecti": true
+    },
+    "odeme_riski_yok": {
+     "gecti": true,
+     "hatalar": [],
+     "odeme_satirlari": [
+      "Kapora %50, elden",
+      "Kapora %20, kalan iş bitince EFT"
+     ]
+    },
+    "ozet_odeme_satiri": {
+     "gecti": true,
+     "teklifteki_sart": "Kapora %20, kalan iş bitince EFT",
+     "ozetteki_madde": "Ödeme: Kapora %20, kalan iş bitince EFT."
+    },
+    "teklif1": {
+     "karar": "Fiyat yorumlanmadı",
+     "havuz": null
+    },
+    "teklif2": {
+     "karar": "Fiyat yorumlanmadı",
+     "havuz": null
+    }
+   }
   }
  ],
  "cagrilar": [
   {
+   "senaryo": "a",
+   "adim": "rapor",
+   "model": "claude-sonnet-5-5",
+   "sure_sn": 9.0,
+   "ilk_metin_sn": 4.3,
+   "girdi": 77,
+   "cikti": 721,
+   "onbellek_okuma": 0,
+   "onbellek_yazma": 13881,
+   "ham": "{\"job_type\":\"laminat_parke\",\"needs_more_info\":false,\"questions\":[],\"job_name\":null,\"scope\":\"Salondaki eski parkenin söktürülüp 25 m² alana laminat parke döşenmesi.\",\"quantity\":{\"value\":25,\"unit\":\"m2\"},\"price_basis\":\"malzeme_dahil\",\"recommended_package\":\"ekonomik\",\"extras\":[\"eski_zemin_sokumu\"],\"extras_evidence\":[{\"key\":\"eski_zemin_sokumu\",\"quote\":\"eski parkesini söktürüp\"}],\"advice\":\"Kiralık ev için 8 mm AC3 laminat yeterli.\",\"personal_note\":\"Kiracı olduğun için zemini değiştirmeden önce ev sahibinden izin almanı öneririm.\",\"extra_questions\":[{\"question\":\"Eski parke söküldükten sonra zemin düzgünlüğü kontrol edilecek mi?\",\"if_no\":\"Zemin eğriyse laminat zamanla oynar ve kenarlarından ses çıkarır.\"},{\"question\":\"Süpürgelik ve eşik profili teklife dahil mi?\",\"if_no\":\"Bunlar ayrı kalem olarak sonradan teklife eklenebilir.\"}],\"scope_items\":[],\"work_steps\":[\"Eski parke sökülür, zemin süpürülür ve toz alınır.\",\"Zemin düzgünlüğü kontrol edilir, eğrilik varsa tesviye yapılır.\",\"Zemine şilte serilir, beton zeminde nem bariyerli şilte tercih edilir.\",\"Laminat paketleri döşemeden önce 24–48 saat odada bekletilir.\",\"Duvar kenarlarında 8–10 mm genleşme payı bırakılarak döşeme yapılır.\",\"Süpürgelik takılır, kapı altı kesimi ve geçiş profilleri tamamlanır.\"],\"duration\":\"1–2 gün\",\"assumptions\":[\"Malzemenin ustadan olacağı kabul edildi.\",\"Zeminin laminat için yeterince düzgün olduğu kabul edildi.\"],\"safety_warning\":null}"
+  },
+  {
+   "senaryo": "a",
+   "adim": "teklif",
+   "model": "claude-sonnet-5-5",
+   "sure_sn": 3.4,
+   "ilk_metin_sn": null,
+   "girdi": 474,
+   "cikti": 261,
+   "onbellek_okuma": 0,
+   "onbellek_yazma": 3742,
+   "ham": "{\"is_offer\":true,\"contractor\":\"Mert Usta\",\"items\":[],\"total\":17500,\"quantity\":{\"value\":25,\"unit\":\"m2\"},\"price_basis\":\"malzeme_dahil\",\"vat\":\"belirtilmemis\",\"materials\":[\"8 mm AC3 laminat\",\"şilte\"],\"materials_package\":\"ekonomik\",\"payment_terms\":\"Kapora %40, kalanı iş bitince\",\"warranty_years\":null,\"duration_days\":2,\"scope\":{\"eski_zemin_sokumu\":\"yazilmamis\",\"supurgelik\":\"dahil\",\"zemin_duzeltme\":\"yazilmamis\",\"esik_profil\":\"yazilmamis\",\"kapi_alti_kesim\":\"yazilmamis\",\"kat_tasima\":\"yazilmamis\"}}"
+  },
+  {
    "senaryo": "b",
    "adim": "rapor",
    "model": "claude-sonnet-5-5",
-   "sure_sn": 10.5,
-   "ilk_metin_sn": 1.4,
-   "girdi": 12614,
-   "cikti": 1224,
-   "onbellek_okuma": 0,
+   "sure_sn": 10.2,
+   "ilk_metin_sn": 2.2,
+   "girdi": 650,
+   "cikti": 1125,
+   "onbellek_okuma": 13881,
    "onbellek_yazma": 0,
-   "ham": "{\n  \"job_type\": \"fayans\",\n  \"needs_more_info\": false,\n  \"questions\": [],\n  \"job_name\": null,\n  \"scope\": \"Banyonun duvar ve zemininde eski fayansların kırılıp yerine yeni fayans döşenmesi.\",\n  \"quantity\": {\"value\": 20, \"unit\": \"m2\"},\n  \"price_basis\": \"malzeme_dahil\",\n  \"recommended_package\": \"orta\",\n  \"extras\": [\"kirim_moloz\"],\n  \"extras_evidence\": {\"kirim_moloz\": \"eski fayanslar kırılacak\"},\n  \"advice\": \"Islak zemin için porselen seramik 60x60 ve C2 yapıştırıcı sağlam ve dengeli bir seçim.\",\n  \"personal_note\": \"Bina 25 yıldan eski olduğu için fayanslar sökülünce eski gider ve su borularının durumuna da baktır, gerekirse bu aşamada değiştirmek en kolayıdır.\",\n  \"extra_questions\": [\n    {\"question\": \"Fayanslar sökülünce eski su ve gider boruları da kontrol edilecek mi?\", \"if_no\": \"Yeni fayansın altında kalan eski boru sızdırırsa fayansı tekrar kırmak gerekir.\"},\n    {\"question\": \"Zeminde gidere doğru eğim yeniden verilecek mi?\", \"if_no\": \"Zeminde su birikir ve derzlerde küf oluşur.\"}\n  ],\n  \"scope_items\": [],\n  \"work_steps\": [\n    \"Sökümden önce su ve elektrik hatları kontrol edilir, lavabo ve klozet gibi eşyalar sökülür.\",\n    \"Eski fayanslar kırılır, moloz çıkarılır. Duvar ve zemin yüzeyi temizlenir.\",\n    \"Çatlak ve boşluklu sıva ya da şap onarılır, zeminde gidere doğru eğim verilir.\",\n    \"Zemine ve duvar diplerine su yalıtımı sürülür, köşelere yalıtım bandı konur. Yalıtım kurumadan fayansa geçilmez.\",\n    \"Fayanslar C2 yapıştırıcıyla tarak malayla döşenir, arkası boş kalmasın diye vurunca ses kontrol edilir.\",\n    \"Derz boşlukları eşit bırakılır, kuruduktan sonra su itici derz dolgusu uygulanır.\",\n    \"Köşelere ve eşyaların birleştiği yerlere silikon çekilir, eşyalar takılır, su kaçağı testi yapılır.\"\n  ],\n  \"duration\": \"Söküm 1–2 gün, yalıtım ve kuruma 2–3 gün, döşeme ve derz 3–4 gün.\",\n  \"assumptions\": [\n    \"Duvar ve zeminin toplam 20 m² olduğu kabul edildi.\",\n    \"Malzeme ve işçiliğin ustadan olacağı kabul edildi.\",\n    \"Eklenen fotoğraf lavabo sifonu ve su bağlantılarını gösteriyor, işin kapsamı için kullanılmadı.\"\n  ],\n  \"safety_warning\": \"Bina 25 yıldan eski olduğu için eski fayans, sıva ya da yapıştırıcıda asbest şüphesi olabilir, kırmadan önce usta ile konuş ve toz maskesi kullan. Banyodaki prizler ve elektrik hatları su ile temas edebileceği için elektrik işini yetkili elektrikçi yapmalıdır.\"\n}"
+   "ham": "{\"job_type\":\"fayans\",\"needs_more_info\":false,\"questions\":[],\"job_name\":null,\"scope\":\"Banyo duvar ve zemininin eski fayanslarının kırılıp yerine yeni fayans döşenmesi.\",\"quantity\":{\"value\":20,\"unit\":\"m2\"},\"price_basis\":\"malzeme_dahil\",\"recommended_package\":\"orta\",\"extras\":[\"kirim_moloz\"],\"extras_evidence\":[{\"key\":\"kirim_moloz\",\"quote\":\"eski fayanslar kırılacak\"}],\"advice\":\"Banyo için 60x60 porselen seramik ve C2 yapıştırıcı dayanıklı ve ıslak zemine uygun bir seçim.\",\"personal_note\":\"Ev sahibi olduğun için kalıcı malzemeye yatırım mantıklı, bina 25 yıldan eski olduğundan fayanslar sökülünce eski tesisat boruları da kontrol edilmeli.\",\"extra_questions\":[{\"question\":\"Fayans sökülünce eski su ve gider tesisatı kontrol edilecek mi?\",\"if_no\":\"Yeni fayansın altında kalan eski boru sızdırırsa her şeyi yeniden kırmak gerekir.\"},{\"question\":\"Zemine gidere doğru eğim verilecek mi?\",\"if_no\":\"Banyo zemininde su birikir ve zamanla nem sorunu çıkar.\"}],\"scope_items\":[],\"work_steps\":[\"Eski fayanslar kırılarak sökülür, moloz toplanır ve duvar zemin yüzeyi temizlenir.\",\"Fotoğrafta görünen sifon ve su bağlantıları sökümden önce korunur veya geçici olarak çıkarılır.\",\"Eski tesisat kontrol edilir, sızıntı ya da çürük boru varsa fayanstan önce değiştirilir.\",\"Zemine gidere doğru eğim verilir, gerekirse şap düzeltilir.\",\"Zemin ve duvar diplerine su yalıtımı sürülür, köşelere yalıtım bandı konur, kuruması beklenir.\",\"Fayanslar tarak malayla C2 yapıştırıcıyla döşenir, boş kalan yer bırakılmaz.\",\"Derz dolgusu su itici malzemeyle yapılır, köşelere silikon çekilir.\",\"Sifon ve armatürler yeniden takılır, su kaçağı için test edilir.\"],\"duration\":\"4–6 gün, yalıtım ve derz kuruma süreleri dahil.\",\"assumptions\":[\"Malzemenin ustadan olacağı kabul edildi.\",\"20 m² duvar ve zeminin toplam fayans alanı olduğu kabul edildi.\",\"Fotoğraftaki lavabo sifonu banyonun mevcut tesisatı olarak değerlendirildi, ölçü fotoğraftan çıkarılmadı.\"],\"safety_warning\":\"Bina 25 yıldan eski olduğu için eski sıva, yapıştırıcı ya da zemin malzemesinde asbest şüphesi olabilir, kırımdan önce usta ile konuşulmalı. Kırım sırasında toz maskesi ve gözlük kullanılmalı, prizler ve elektrik hattı ıslak alandan korunmalı.\"}"
   },
   {
    "senaryo": "b",
    "adim": "teklif",
    "model": "claude-sonnet-5-5",
-   "sure_sn": 7.2,
+   "sure_sn": 3.5,
    "ilk_metin_sn": null,
-   "girdi": 2285,
-   "cikti": 931,
+   "girdi": 521,
+   "cikti": 236,
    "onbellek_okuma": 0,
+   "onbellek_yazma": 3656,
+   "ham": "{\"is_offer\":true,\"contractor\":\"Demir Yapı\",\"items\":[],\"total\":38000,\"quantity\":{\"value\":20,\"unit\":\"m2\"},\"price_basis\":\"malzeme_dahil\",\"vat\":\"haric\",\"materials\":[\"60x120 porselen seramik\",\"yapıştırıcı\"],\"materials_package\":\"iyi\",\"payment_terms\":\"%30 kapora, kalanı iş bitince. Elden ödeme.\",\"warranty_years\":1,\"duration_days\":5,\"scope\":{\"kirim_moloz\":\"dahil\",\"su_yalitimi\":\"haric\",\"sap\":\"yazilmamis\",\"supurgelik_pah\":\"yazilmamis\",\"derz_silikon\":\"dahil\"}}"
+  },
+  {
+   "senaryo": "c",
+   "adim": "rapor",
+   "model": "claude-sonnet-5-5",
+   "sure_sn": 6.3,
+   "ilk_metin_sn": 1.1,
+   "girdi": 97,
+   "cikti": 814,
+   "onbellek_okuma": 13881,
    "onbellek_yazma": 0,
-   "ham": "```json\n{\n  \"is_offer\": true,\n  \"contractor\": \"Demir Yapı\",\n  \"items\": [],\n  \"total\": 38000,\n  \"quantity\": {\"value\": 20, \"unit\": \"m2\"},\n  \"price_basis\": \"malzeme_dahil\",\n  \"vat\": \"haric\",\n  \"materials\": [\"60x120 porselen seramik\", \"yapıştırıcı\", \"derz\"],\n  \"materials_package\": \"iyi\",\n  \"payment_terms\": \"%30 kapora, kalanı iş bitince. Elden ödeme.\",\n  \"warranty_years\": 1,\n  \"duration_days\": 5,\n  \"scope\": {\n    \"kirim_moloz\": \"dahil\",\n    \"su_yalitimi\": \"haric\",\n    \"sap\": \"yazilmamis\",\n    \"supurgelik_pah\": \"yazilmamis\",\n    \"derz_silikon\": \"yazilmamis\"\n  }\n}\n```"
+   "ham": "{\"job_type\":\"mutfak_dolabi\",\"needs_more_info\":false,\"questions\":[],\"job_name\":null,\"scope\":\"Mutfaktaki alt ve üst dolapların yenilenmesi, toplam 4 metre.\",\"quantity\":{\"value\":4,\"unit\":\"m\"},\"price_basis\":\"malzeme_dahil\",\"recommended_package\":\"orta\",\"extras\":[],\"extras_evidence\":[],\"advice\":\"Mutfak için membran kapaklı, frenli menteşeli dolap fiyat ve dayanıklılık dengesi açısından iyi bir seçimdir.\",\"personal_note\":null,\"extra_questions\":[{\"question\":\"Ocak ve evye yanındaki kenarlar suya dayanıklı bantlanacak mı?\",\"if_no\":\"Kenarlardan nem alır, gövde zamanla şişer.\"},{\"question\":\"Tezgah ve evye montajı teklife dahil mi?\",\"if_no\":\"Dolap hazır olsa da tezgah ve evye için ayrıca iş ve ödeme çıkar.\"}],\"scope_items\":[],\"work_steps\":[\"Ölçüyü usta yerinde alır, su, gider, priz ve ocak yerleri önceden işaretlenir.\",\"Eski dolaplar sökülür, duvar ve zemin düzgünlüğü kontrol edilir.\",\"Kapak türü, menteşe ve ray markası teklifte yazılı olarak netleştirilir.\",\"Alt dolaplar terazide ayarlanır, böylece kapaklar ve tezgah düz oturur.\",\"Üst dolaplar duvara uygun dübelle asılır, ağırlığı güvenle taşıması için.\",\"Kapak ve çekmeceler ayarlanır, evye altı kenar bantları kontrol edilir.\"],\"duration\":\"Üretim 2–3 hafta, söküm ve montaj 1–2 gün.\",\"assumptions\":[\"Malzemenin usta tarafından getirileceği kabul edildi.\",\"4 metre, alt ve üst dolap birlikte duvar boyunca uzunluk olarak alındı.\",\"Kullanıcı bilgisinde ev bilgisi olmadığı için orta paket seçildi.\"],\"safety_warning\":\"Priz ve elektrik hattı değişimini yetkili elektrikçi yapmalıdır. Gaz hattına sadece yetkili firma dokunabilir.\"}"
+  },
+  {
+   "senaryo": "c",
+   "adim": "teklif",
+   "model": "claude-sonnet-5-5",
+   "sure_sn": 3.6,
+   "ilk_metin_sn": null,
+   "girdi": 495,
+   "cikti": 268,
+   "onbellek_okuma": 0,
+   "onbellek_yazma": 3876,
+   "ham": "{\"is_offer\":true,\"contractor\":\"Usta Mobilya\",\"items\":[],\"total\":60000,\"quantity\":{\"value\":4,\"unit\":\"m\"},\"price_basis\":null,\"vat\":\"belirtilmemis\",\"materials\":[\"MDF lake kapak\"],\"materials_package\":\"iyi\",\"payment_terms\":\"Kapora %50.\",\"warranty_years\":null,\"duration_days\":15,\"scope\":{\"eski_dolap_sokumu\":\"yazilmamis\",\"tezgah\":\"yazilmamis\",\"tas_tezgah\":\"yazilmamis\",\"evye_batarya\":\"yazilmamis\",\"ankastre_montaji\":\"yazilmamis\",\"tesisat_tasima\":\"yazilmamis\",\"montaj_nakliye\":\"dahil\",\"frenli_donanim\":\"yazilmamis\"}}"
+  },
+  {
+   "senaryo": "d",
+   "adim": "rapor",
+   "model": "claude-sonnet-5-5",
+   "sure_sn": 9.2,
+   "ilk_metin_sn": 1.0,
+   "girdi": 95,
+   "cikti": 1050,
+   "onbellek_okuma": 13881,
+   "onbellek_yazma": 0,
+   "ham": "{\"job_type\":\"diger\",\"needs_more_info\":false,\"questions\":[],\"job_name\":\"Duşakabin değişimi\",\"scope\":\"Banyodaki eski duşakabinin sökülüp yerine 90x90 köşe tipi yeni duşakabin takılması.\",\"quantity\":{\"value\":1,\"unit\":\"adet\"},\"price_basis\":\"malzeme_dahil\",\"recommended_package\":null,\"extras\":[],\"extras_evidence\":[],\"advice\":\"Temperli camlı, paslanmaz ya da alüminyum profilli ve ayarlanabilir ayaklı bir model seçmek uzun ömür için yeterli olur.\",\"personal_note\":\"Ev sahibi olduğun için duşakabine ve su geçirmez montaja yatırım yapmak, uzun vadede sızıntı ve tamir masrafını azaltır.\",\"extra_questions\":[{\"question\":\"Duş teknesi (tabanı) de yenilenecek mi, yoksa mevcut tekne kalacak mı?\",\"if_no\":\"Eski teknenin ölçüsü 90x90 değilse yeni kabin tam oturmaz.\"},{\"question\":\"Duş teknesinin gideri ve bataryası yerinde kalacak mı?\",\"if_no\":\"Yer değişirse tesisat işi ayrıca konuşulmalıdır.\"}],\"scope_items\":[\"Eski kabinin sökümü\",\"Duvar ve zemin ölçüsü kontrolü\",\"Kabin profillerinin montajı\",\"Cam ve kapıların takılması\",\"Silikon ve su testi\",\"Moloz ve ambalajın götürülmesi\"],\"work_steps\":[\"Eski kabin camları önce çıkarılır, sonra profiller sökülür, böylece cam kırılma riski azalır.\",\"Duvar ve tekne kenarı temizlenir, eski silikon ve kireç tamamen kazınır.\",\"Duvarın ve teknenin düzgünlüğü terazi ile kontrol edilir, kabin eğri durmasın diye ayak ayarı yapılır.\",\"Alt ve yan profiller işaretlenip dübelle sabitlenir, delikler silikonla kapatılır.\",\"Cam paneller ve kapı takılır, kapının sürtmeden ve kendiliğinden açılmadan çalıştığı kontrol edilir.\",\"Köşelere ve profil kenarlarına silikon çekilir, silikon kuruduktan sonra su testi yapılır.\"],\"duration\":\"Sipariş 3–7 gün, söküm ve montaj yarım gün ile 1 gün arası.\",\"assumptions\":[\"Kabinin ustadan, montajla birlikte alınacağı kabul edildi.\",\"Mevcut duş teknesi ve tesisat yerinde kalacak kabul edildi.\",\"Duşakabin tek adet sayıldı.\"],\"safety_warning\":\"Söküm sırasında cam kırılabilir, eldiven ve gözlük kullanılmalıdır. Bina 25 yıldan eskiyse banyo tesisatına ve eski malzemeye dikkat edilmelidir.\"}"
+  },
+  {
+   "senaryo": "d",
+   "adim": "teklif",
+   "model": "claude-sonnet-5-5",
+   "sure_sn": 3.8,
+   "ilk_metin_sn": null,
+   "girdi": 339,
+   "cikti": 222,
+   "onbellek_okuma": 0,
+   "onbellek_yazma": 3674,
+   "ham": "{\"is_offer\":true,\"contractor\":\"Banyo Market\",\"items\":[],\"total\":9500,\"quantity\":{\"value\":1,\"unit\":\"adet\"},\"price_basis\":\"malzeme_dahil\",\"vat\":\"belirtilmemis\",\"materials\":[\"90x90 köşe duşakabin\",\"6 mm temperli cam\",\"alüminyum profil\"],\"materials_package\":null,\"payment_terms\":\"Kapora %50, elden.\",\"warranty_years\":2,\"duration_days\":null,\"scope\":{\"k1\":\"haric\",\"k2\":\"yazilmamis\",\"k3\":\"dahil\",\"k4\":\"dahil\",\"k5\":\"dahil\",\"k6\":\"yazilmamis\"}}"
+  },
+  {
+   "senaryo": "d",
+   "adim": "teklif2",
+   "model": "claude-sonnet-5-5",
+   "sure_sn": 2.7,
+   "ilk_metin_sn": null,
+   "girdi": 340,
+   "cikti": 217,
+   "onbellek_okuma": 3674,
+   "onbellek_yazma": 0,
+   "ham": "{\"is_offer\":true,\"contractor\":\"Usta Kemal\",\"items\":[],\"total\":11000,\"quantity\":{\"value\":1,\"unit\":\"adet\"},\"price_basis\":\"malzeme_dahil\",\"vat\":\"haric\",\"materials\":[\"90x90 köşe kabin\",\"8 mm temperli cam\"],\"materials_package\":null,\"payment_terms\":\"Kapora %20, kalan iş bitince EFT\",\"warranty_years\":1,\"duration_days\":1,\"scope\":{\"k1\":\"dahil\",\"k2\":\"yazilmamis\",\"k3\":\"dahil\",\"k4\":\"yazilmamis\",\"k5\":\"dahil\",\"k6\":\"dahil\"}}"
   }
  ]
 }
