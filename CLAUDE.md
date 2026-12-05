@@ -82,7 +82,15 @@ Backend her cevabı bu şemaya göre doğrular. Şemaya uymayan cevap kullanıc�
 
 ## Backend
 
-`main.py` (FastAPI). Model `MODEL` sabitinde tanımlı. React arayüzü `/` adresinden sunulur.
+`main.py` (FastAPI) sadece uygulamayı kurar: bölümlerin router'larını ekler, React arayüzünü `/` adresinden sunar. Çalıştırma `uvicorn main:app`. Kod `koz/` paketinde:
+- `ayarlar.py`: proje kökü (`KOK`), `.env`, fiyat tabloları, dosya sınırları
+- `veritabani.py`: `baglan()` (pyodbc, `DB_BAGLANTI`)
+- `model.py`: Claude çağrısı (`MODEL` sabiti, structured outputs şeması, prompt caching, akış)
+- `metin.py`: kullanıcıya dönük metin temizleme ve yazım yardımcıları
+- `fiyat.py`: `fiyatlar.json`'dan aralık, KDV ve toplam hesapları (yeni iş, teklif, anlaşma, ek iş, havuz ortak kullanır)
+- Bölümler, her biri kendi `router`'ı ile: `ariza.py`, `yeni_is.py`, `teklif.py`, `anlasma.py` (anlaşma özeti ve kayıtlı anlaşmalar), `ek_is.py`, `havuz.py`, `hesap.py` (hesap, oturum, geçmiş, deneme sınırları)
+
+Uç adresleri:
 
 - Arıza: `POST /analiz`. `aciklama`, isteğe bağlı `foto` (jpg/png/webp, en fazla 5 MB). Soru turu durumsuz: model soru sorarsa istemci aynı açıklama ve fotoğrafı, `sorular` ve `cevaplar` listeleriyle tekrar gönderir. Model ikinci kez soru sorarsa hata döner.
 - Yeni iş: `POST /yeni-islem`, akışlı sürümü `POST /yeni-islem/akis`.
@@ -106,6 +114,8 @@ API anahtarları koda gömülmez, ortam değişkeninden okunur. `.env` dosyası 
 ## Ölçüm
 
 Arıza bölümü `test/test_seti.json` (66 örnek, 11'i fotoğraflı, 17'si acil) ile `olcum.py` üzerinden ölçülür. Sonuçlar `test/sonuclar/`, HTML raporu `rapor.py` üretir. En önemli metrik acil durumları kaçırmamak. Güncel sonuçlar README'de.
+
+Birim testleri `test/birim/` altında: fiyat hesabı, teklif kararı, anlaşma özeti, ek iş ve fiyat havuzu kuralları. Model ve veritabanı çağrılmaz, para harcamaz. Çalıştırma: `python -m pytest test/birim`. GitHub Actions (`.github/workflows/testler.yml`) her push'ta bu testleri çalıştırır ve arayüzü derler. Bu kurallarda değişiklik yapınca testleri çalıştır.
 
 ## Durum
 
