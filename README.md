@@ -14,7 +14,7 @@ Amaç ustanın yerini almak değil, doğru kararı vermeni sağlamak. Arızada b
 
 ## Durum
 
-İki bölüm de çalışıyor ve yerelde kurulabiliyor. Yeni iş bölümüne bağlı özellikler (teklif kontrolü, teklif karşılaştırma, anlaşma özeti, ek iş kontrolü, fiyat havuzu) eklendi ve uçtan uca testten geçti. Şu sıralar bu özellikler gerçek tekliflerle deneniyor ve backend modüllere bölünüyor.
+İki bölüm de çalışıyor ve yerelde kurulabiliyor. Yeni iş bölümüne bağlı özellikler (teklif kontrolü, teklif karşılaştırma, anlaşma özeti, ek iş kontrolü, fiyat havuzu) eklendi ve uçtan uca testten geçti. Backend modüllere bölündü. Şu sıralar bu özellikler gerçek tekliflerle deneniyor.
 
 Sıradaki işler:
 
@@ -134,7 +134,20 @@ GitHub Actions (`.github/workflows/testler.yml`) her push ve pull request'te bu 
 ## Klasör yapısı
 
 ```
-main.py        FastAPI backend (arıza, yeni iş, teklif, anlaşma, ek iş, fiyat havuzu, hesap)
+main.py        Uygulamayı kurar, router'ları ve arayüzü bağlar
+koz/           Backend modülleri
+  ayarlar.py     Proje yolları, .env, fiyat tabloları, dosya sınırları
+  veritabani.py  MSSQL bağlantısı (pyodbc)
+  model.py       Claude çağrısı (structured outputs, prompt caching, akış)
+  metin.py       Metin temizleme ve yazım yardımcıları
+  fiyat.py       Fiyat aralığı, KDV ve toplam hesapları
+  ariza.py       /analiz
+  yeni_is.py     /yeni-islem
+  teklif.py      /teklif-kontrol, /teklif-karsilastir
+  anlasma.py     /anlasma-ozeti, /anlasmalar
+  ek_is.py       /ek-is-kontrol
+  havuz.py       /fiyat-havuzu
+  hesap.py       Kayıt, giriş, profil, geçmiş
 deneme.py      Prompt'u API'ye gönderip sonucu ekrana yazan deneme betiği
 olcum.py       Test setiyle doğruluk ölçümü
 rapor.py       Ölçüm sonucunu HTML rapora çevirir
@@ -145,6 +158,7 @@ veritabani/    SQL tablo betikleri
 frontend/      React arayüz
 gorseller/     Ekran görüntüleri
 arsiv/         Eski arayüz ve deneme dosyaları
+.github/       GitHub Actions iş akışı (birim testleri, arayüz derleme)
 ```
 
 ## Kurulum ve çalıştırma
