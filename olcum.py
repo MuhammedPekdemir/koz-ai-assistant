@@ -22,7 +22,8 @@ import anthropic
 from pydantic import ValidationError
 
 from deneme import analiz_et
-from main import SYSTEM_PROMPT, ArizaRaporu, client
+from koz.ariza import SYSTEM_PROMPT, ArizaRaporu
+from koz.model import client
 
 KLASOR = Path(__file__).parent
 TEST_SETI = KLASOR / "test" / "test_seti.json"

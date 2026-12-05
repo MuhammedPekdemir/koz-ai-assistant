@@ -8,11 +8,19 @@ Tablo değişirse bu sabitleri güncelle.
 from datetime import date, timedelta
 
 import pytest
+from fastapi import HTTPException
 
-import main
-from main import (
-    AnlasmaGirdisi, EkIsKalemiOkuma, EkIsOkuma, Miktar, TeklifOkuma, UstayaSoru, YeniIslemRaporu,
+from koz.anlasma import AnlasmaGirdisi, anlasma_girdisini_temizle, anlasma_ozeti_hazirla
+from koz.ayarlar import FIYATLAR, HAVUZ, IS_FIYATLARI
+from koz.ek_is import EkIsKalemiOkuma, EkIsOkuma, ek_isi_degerlendir, tutar_metinde_var
+from koz.fiyat import beklenen_aralik, kapsam_konulari, kdv_haric, toplam_kontrolu, yuz_yuvarla
+from koz.havuz import HavuzKaydi, havuz_birim_fiyati, havuz_ozeti, uc_degerleri_at
+from koz.metin import fiyat_cumlelerini_sil, ilk_harf_kucuk, kucuk_harf, noktali_virgulsuz
+from koz.teklif import (
+    TeklifKalemi, TeklifOkuma, rakamlar_metinde_var, teklif_karari, teklif_metnini_temizle, teklif_toplami,
+    teklif_uyarilari, teklifi_degerlendir,
 )
+from koz.yeni_is import Miktar, UstayaSoru, YeniIslemRaporu, paketleri_hesapla, satir_maliyeti
 
 LAMINAT_EKO = (550, 850)
 LAMINAT_EKO_ISCILIK = (150, 250)
@@ -48,24 +56,24 @@ def ek_kalem(**alanlar) -> EkIsKalemiOkuma:
 
 def test_fiyat_gecen_cumle_silinir():
     metin = "Laminat iyi bir seçim. Yaklaşık 5.000 TL tutar. Süpürgelik de değişmeli."
-    assert main.fiyat_cumlelerini_sil(metin) == "Laminat iyi bir seçim. Süpürgelik de değişmeli."
+    assert fiyat_cumlelerini_sil(metin) == "Laminat iyi bir seçim. Süpürgelik de değişmeli."
 
 
 @pytest.mark.parametrize("cumle", ["Bu iş 5 bin lira.", "Fiyatı 3000₺ civarı.", "Toplam 12.000 tl olur."])
 def test_sadece_fiyat_varsa_hicbir_sey_kalmaz(cumle):
-    assert main.fiyat_cumlelerini_sil(cumle) is None
+    assert fiyat_cumlelerini_sil(cumle) is None
 
 
 def test_tl_harfleri_kelime_icinde_fiyat_sayilmaz():
-    assert main.fiyat_cumlelerini_sil("Kartal'da ATLAS marka ürün var.") == "Kartal'da ATLAS marka ürün var."
+    assert fiyat_cumlelerini_sil("Kartal'da ATLAS marka ürün var.") == "Kartal'da ATLAS marka ürün var."
 
 
 def test_noktali_virgul_virgule_cevrilir():
-    assert main.noktali_virgulsuz("Önce zemin; sonra laminat;") == "Önce zemin, sonra laminat"
+    assert noktali_virgulsuz("Önce zemin; sonra laminat;") == "Önce zemin, sonra laminat"
 
 
 def test_turkce_kucuk_harf():
-    assert main.kucuk_harf("İŞÇİLİK IŞIK") == "işçilik ışık"
+    assert kucuk_harf("İŞÇİLİK IŞIK") == "işçilik ışık"
 
 
 @pytest.mark.parametrize("girdi, beklenen", [
@@ -74,53 +82,53 @@ def test_turkce_kucuk_harf():
     ("Amerikan kapı", "Amerikan kapı"),
 ])
 def test_ilk_harf_kucuk(girdi, beklenen):
-    assert main.ilk_harf_kucuk(girdi) == beklenen
+    assert ilk_harf_kucuk(girdi) == beklenen
 
 
 # ---------------------------------------------------------------- sayılar
 
 def test_kdv_dahil_tutar_kdv_harice_cevrilir():
-    assert main.kdv_haric(12_000, "dahil") == 10_000
-    assert main.kdv_haric(12_000, "haric") == 12_000
-    assert main.kdv_haric(12_000, "belirtilmemis") == 12_000
+    assert kdv_haric(12_000, "dahil") == 10_000
+    assert kdv_haric(12_000, "haric") == 12_000
+    assert kdv_haric(12_000, "belirtilmemis") == 12_000
 
 
 def test_yuz_yuvarla_yarimi_yukari_yuvarlar():
-    assert main.yuz_yuvarla(1_850) == 1_900
-    assert main.yuz_yuvarla(1_849) == 1_800
+    assert yuz_yuvarla(1_850) == 1_900
+    assert yuz_yuvarla(1_849) == 1_800
 
 
 # ---------------------------------------------------------------- paket ve aralık hesabı
 
 def test_paket_toplam_fiyati_miktarla_carpilir():
-    is_ = main.IS_FIYATLARI["laminat_parke"]
+    is_ = IS_FIYATLARI["laminat_parke"]
     satir = is_["paketler"]["ekonomik"]["satirlar"][0]
-    m = main.satir_maliyeti(satir, is_, Miktar(value=20, unit="m2"), "malzeme_dahil")
+    m = satir_maliyeti(satir, is_, Miktar(value=20, unit="m2"), "malzeme_dahil")
     assert (m.min, m.max) == (LAMINAT_EKO[0] * 20, LAMINAT_EKO[1] * 20)
 
 
 def test_birim_uymazsa_toplam_hesaplanmaz():
-    is_ = main.IS_FIYATLARI["laminat_parke"]
+    is_ = IS_FIYATLARI["laminat_parke"]
     satir = is_["paketler"]["ekonomik"]["satirlar"][0]
-    assert main.satir_maliyeti(satir, is_, Miktar(value=3, unit="adet"), "malzeme_dahil") is None
-    assert main.satir_maliyeti(satir, is_, Miktar(value=None, unit=None), "malzeme_dahil") is None
+    assert satir_maliyeti(satir, is_, Miktar(value=3, unit="adet"), "malzeme_dahil") is None
+    assert satir_maliyeti(satir, is_, Miktar(value=None, unit=None), "malzeme_dahil") is None
 
 
 def test_beklenen_araliga_dahil_ek_kalem_eklenir():
-    is_ = main.IS_FIYATLARI["laminat_parke"]
-    aralik = main.beklenen_aralik(is_, "ekonomik", 20, "malzeme_dahil", ["eski_zemin_sokumu"])
+    is_ = IS_FIYATLARI["laminat_parke"]
+    aralik = beklenen_aralik(is_, "ekonomik", 20, "malzeme_dahil", ["eski_zemin_sokumu"])
     assert aralik == [(LAMINAT_EKO[0] + SOKUM[0]) * 20, (LAMINAT_EKO[1] + SOKUM[1]) * 20]
 
 
 def test_miktar_yoksa_aralik_yok():
-    is_ = main.IS_FIYATLARI["laminat_parke"]
-    assert main.beklenen_aralik(is_, "ekonomik", None, "malzeme_dahil", []) is None
+    is_ = IS_FIYATLARI["laminat_parke"]
+    assert beklenen_aralik(is_, "ekonomik", None, "malzeme_dahil", []) is None
 
 
 def test_fiyati_olmayan_ek_kalem_araliga_eklenmez():
-    is_ = main.IS_FIYATLARI["laminat_parke"]
+    is_ = IS_FIYATLARI["laminat_parke"]
     # zemin_duzeltme tabloda fiyatsız (gerekirse kalemi)
-    assert main.beklenen_aralik(is_, "ekonomik", 20, "malzeme_dahil", ["zemin_duzeltme"]) == [
+    assert beklenen_aralik(is_, "ekonomik", 20, "malzeme_dahil", ["zemin_duzeltme"]) == [
         LAMINAT_EKO[0] * 20, LAMINAT_EKO[1] * 20,
     ]
 
@@ -129,15 +137,15 @@ def test_fiyati_olmayan_ek_kalem_araliga_eklenmez():
 
 def test_gecersiz_paket_tablodaki_onerilenle_degisir():
     r = yeni_rapor(recommended_package="lux")
-    main.paketleri_hesapla(r, ay=6)
-    assert r.recommended_package == main.IS_FIYATLARI["laminat_parke"]["onerilen_paket"]
+    paketleri_hesapla(r, ay=6)
+    assert r.recommended_package == IS_FIYATLARI["laminat_parke"]["onerilen_paket"]
     assert [p.key for p in r.packages] == ["ekonomik", "orta", "iyi"]
     assert r.in_price_table is True
 
 
 def test_uydurma_ek_kalem_atilir():
     r = yeni_rapor(extras=["eski_zemin_sokumu", "uydurma_kalem", "eski_zemin_sokumu"])
-    main.paketleri_hesapla(r, ay=6)
+    paketleri_hesapla(r, ay=6)
     assert r.extras == ["eski_zemin_sokumu"]
     assert [e.key for e in r.extra_items] == ["eski_zemin_sokumu"]
 
@@ -150,7 +158,7 @@ def test_modelin_yazdigi_fiyat_ve_noktali_virgul_temizlenir():
             UstayaSoru(question="Toplam 5000 TL mi?", if_no="Sor."),
         ],
     )
-    main.paketleri_hesapla(r, ay=6)
+    paketleri_hesapla(r, ay=6)
     assert r.advice == "8 mm laminat yeterli."
     # Fiyat geçen soru atılır, noktalı virgül virgül olur
     assert [q.question for q in r.extra_questions] == ["Süpürgelik dahil mi, değil mi?"]
@@ -158,22 +166,22 @@ def test_modelin_yazdigi_fiyat_ve_noktali_virgul_temizlenir():
 
 def test_mevsim_notu_ve_surpriz_payi_tablodan():
     kis, yaz = yeni_rapor(), yeni_rapor()
-    main.paketleri_hesapla(kis, bina_yasi="25 yıldan eski", ay=1)
-    main.paketleri_hesapla(yaz, ay=7)
-    grup = main.IS_FIYATLARI["laminat_parke"]["mevsim_grubu"]
-    assert kis.season_note == main.FIYATLAR["mevsim_notlari"][grup]["kis"]
-    assert yaz.season_note == main.FIYATLAR["mevsim_notlari"][grup]["yaz"]
-    assert kis.surprise_margin == main.FIYATLAR["surpriz_payi"]["eski_bina"]
-    assert yaz.surprise_margin == main.FIYATLAR["surpriz_payi"]["normal"]
+    paketleri_hesapla(kis, bina_yasi="25 yıldan eski", ay=1)
+    paketleri_hesapla(yaz, ay=7)
+    grup = IS_FIYATLARI["laminat_parke"]["mevsim_grubu"]
+    assert kis.season_note == FIYATLAR["mevsim_notlari"][grup]["kis"]
+    assert yaz.season_note == FIYATLAR["mevsim_notlari"][grup]["yaz"]
+    assert kis.surprise_margin == FIYATLAR["surpriz_payi"]["eski_bina"]
+    assert yaz.surprise_margin == FIYATLAR["surpriz_payi"]["normal"]
 
 
 def test_tablo_disi_iste_paket_ve_fiyat_yok():
     r = yeni_rapor(job_type="diger", job_name="Duşakabin değişimi", scope_items=["Sökme", "Montaj"])
-    main.paketleri_hesapla(r, ay=6)
+    paketleri_hesapla(r, ay=6)
     assert r.in_price_table is False
     assert r.packages == [] and r.cost is None
     assert r.scope_items == ["Sökme", "Montaj"]
-    assert r.red_flags == list(main.FIYATLAR["genel_kazik_listesi"])
+    assert r.red_flags == list(FIYATLAR["genel_kazik_listesi"])
 
 
 # ---------------------------------------------------------------- toplam kontrolü ve teklif kararı
@@ -186,12 +194,12 @@ def test_tablo_disi_iste_paket_ve_fiyat_yok():
     (40_000, "cok_yuksek"),  # üst sınırın iki katından fazla: fazla sıfır
 ])
 def test_toplam_kontrolu(toplam, seviye):
-    assert main.toplam_kontrolu(toplam, [11_000, 16_000]).level == seviye
+    assert toplam_kontrolu(toplam, [11_000, 16_000]).level == seviye
 
 
 def test_toplam_ya_da_aralik_yoksa_kontrol_yok():
-    assert main.toplam_kontrolu(None, [1, 2]) is None
-    assert main.toplam_kontrolu(1_000, None) is None
+    assert toplam_kontrolu(None, [1, 2]) is None
+    assert toplam_kontrolu(1_000, None) is None
 
 
 @pytest.mark.parametrize("toplam, paket, seviye", [
@@ -202,33 +210,33 @@ def test_toplam_ya_da_aralik_yoksa_kontrol_yok():
     (10_000, "ekonomik", "normal"),
 ])
 def test_teklif_karari(toplam, paket, seviye):
-    assert main.teklif_karari(toplam, [12_000, 16_000], [10_000, 13_000], paket).level == seviye
+    assert teklif_karari(toplam, [12_000, 16_000], [10_000, 13_000], paket).level == seviye
 
 
 def test_paketin_altindaki_fiyat_malzemeyi_sordurur():
-    k = main.teklif_karari(9_500, [12_000, 16_000], [9_000, 13_000], "orta")
+    k = teklif_karari(9_500, [12_000, 16_000], [9_000, 13_000], "orta")
     assert k.level == "normal" and "Orta paket" in k.text
 
 
 def test_teklif_kdv_dahilse_kdv_haric_karsiligiyla_kiyaslanir():
     # 20 m² ekonomik laminat: 11.000–17.000 TL (KDV hariç). 20.400 KDV dahil = 17.000 KDV hariç, aralıkta
     t = teklif(total=20_400, vat="dahil", quantity=Miktar(value=20, unit="m2"))
-    s = main.teklifi_degerlendir("laminat_parke", "ekonomik", None, "malzeme_dahil", t)
+    s = teklifi_degerlendir("laminat_parke", "ekonomik", None, "malzeme_dahil", t)
     assert s.net_total == 17_000
     assert s.decision.level == "normal"
 
 
 def test_teklif_toplami_yoksa_kalemlerden_hesaplanir():
-    kalem = lambda tutar: main.TeklifKalemi(name="x", quantity=None, unit=None, unit_price=None, total=tutar)
-    assert main.teklif_toplami(teklif(items=[kalem(1_000), kalem(2_500)])) == 3_500
+    kalem = lambda tutar: TeklifKalemi(name="x", quantity=None, unit=None, unit_price=None, total=tutar)
+    assert teklif_toplami(teklif(items=[kalem(1_000), kalem(2_500)])) == 3_500
     # Bir kalemin tutarı yoksa toplam uydurulmaz
-    assert main.teklif_toplami(teklif(items=[kalem(1_000), kalem(None)])) is None
+    assert teklif_toplami(teklif(items=[kalem(1_000), kalem(None)])) is None
 
 
 def test_teklifte_yazilmayan_kapsam_yazilmamis_olur():
-    konular = main.kapsam_konulari(main.IS_FIYATLARI["laminat_parke"])
+    konular = kapsam_konulari(IS_FIYATLARI["laminat_parke"])
     t = teklif(scope={"eski_zemin_sokumu": "dahil", "uydurma": "dahil"}, materials=[], materials_package="iyi")
-    main.teklif_metnini_temizle(t, konular)
+    teklif_metnini_temizle(t, konular)
     assert set(t.scope) == set(konular)
     assert t.scope["eski_zemin_sokumu"] == "dahil"
     assert t.scope["supurgelik"] == "yazilmamis"
@@ -238,13 +246,13 @@ def test_teklifte_yazilmayan_kapsam_yazilmamis_olur():
 
 def test_garanti_ve_kdv_uyarilari():
     t = teklif(warranty_years=0.5, vat="haric")
-    u = main.teklif_uyarilari(t, "malzeme_dahil", "malzeme_dahil", 20, 20, "m²")
+    u = teklif_uyarilari(t, "malzeme_dahil", "malzeme_dahil", 20, 20, "m²")
     assert any("1 yıldan kısa" in x for x in u)
     assert any("KDV hariç" in x for x in u)
 
 
 def test_teklif_ile_rapor_miktari_farkliysa_uyarilir():
-    u = main.teklif_uyarilari(teklif(warranty_years=2, vat="dahil", materials=["x"]), "malzeme_dahil", "malzeme_dahil", 30, 20, "m²")
+    u = teklif_uyarilari(teklif(warranty_years=2, vat="dahil", materials=["x"]), "malzeme_dahil", "malzeme_dahil", 30, 20, "m²")
     assert u == ["Teklifte 30 m², raporda 20 m² yazıyor. Ölçüyü kontrol et."]
 
 
@@ -256,7 +264,7 @@ def test_teklif_ile_rapor_miktari_farkliysa_uyarilir():
     ("5.000 TL peşin", "5000 peşin alırım", True),
 ])
 def test_odeme_sartindaki_rakamlar_metinde_olmali(sart, metin, sonuc):
-    assert main.rakamlar_metinde_var(sart, metin) is sonuc
+    assert rakamlar_metinde_var(sart, metin) is sonuc
 
 
 @pytest.mark.parametrize("tutar, metin, sonuc", [
@@ -268,13 +276,13 @@ def test_odeme_sartindaki_rakamlar_metinde_olmali(sart, metin, sonuc):
     (18_000, "118000 olur", False),
 ])
 def test_ek_is_tutari_mesajda_olmali(tutar, metin, sonuc):
-    assert main.tutar_metinde_var(tutar, metin) is sonuc
+    assert tutar_metinde_var(tutar, metin) is sonuc
 
 
 # ---------------------------------------------------------------- anlaşma özeti
 
 def test_fiyatli_iste_anlasma_ozeti():
-    o = main.anlasma_ozeti_hazirla(
+    o = anlasma_ozeti_hazirla(
         "laminat_parke", "ekonomik", 20, ["eski_zemin_sokumu"], "malzeme_dahil",
         date(2026, 12, 1), date(2026, 12, 3), 15_000, usta_adi="Ali Usta", odeme="Kapora %30",
     )
@@ -289,7 +297,7 @@ def test_fiyatli_iste_anlasma_ozeti():
 
 
 def test_bos_alanlar_cizgi_olarak_kalir():
-    o = main.anlasma_ozeti_hazirla("laminat_parke", "orta", None, [], "malzeme_dahil", None, None, None)
+    o = anlasma_ozeti_hazirla("laminat_parke", "orta", None, [], "malzeme_dahil", None, None, None)
     assert "Başlangıç: ____, bitiş: ____." in o.items
     assert "Anlaşılan toplam: ____." in o.items
     assert "Ödeme: Belirtilmedi." in o.items
@@ -297,7 +305,7 @@ def test_bos_alanlar_cizgi_olarak_kalir():
 
 
 def test_tablo_disi_iste_toplam_kontrolu_yapilmaz():
-    o = main.anlasma_ozeti_hazirla(
+    o = anlasma_ozeti_hazirla(
         "diger", "", 1, [], "malzeme_dahil", None, None, 25_000,
         kapsam=["Eski kabinin sökümü", "Montaj"], is_adi="Duşakabin değişimi", birim="adet",
     )
@@ -306,7 +314,7 @@ def test_tablo_disi_iste_toplam_kontrolu_yapilmaz():
 
 
 def test_anlasma_girdisi_temizlenir():
-    g = main.anlasma_girdisini_temizle(AnlasmaGirdisi(
+    g = anlasma_girdisini_temizle(AnlasmaGirdisi(
         is_turu="laminat_parke", paket="orta", telefon="0532 abc 111 22 33", kdv="bilinmiyor",
         fiyat_temeli="yanlis", miktar=-5, odeme="Kapora %30; kalanı sonra",
     ))
@@ -323,8 +331,8 @@ def test_anlasma_girdisi_temizlenir():
     dict(is_turu="laminat_parke", paket="orta", baslangic="2026-12-05", bitis="2026-12-01"),
 ])
 def test_gecersiz_anlasma_girdisi_400_doner(alanlar):
-    with pytest.raises(main.HTTPException) as hata:
-        main.anlasma_girdisini_temizle(AnlasmaGirdisi(**alanlar))
+    with pytest.raises(HTTPException) as hata:
+        anlasma_girdisini_temizle(AnlasmaGirdisi(**alanlar))
     assert hata.value.status_code == 400
 
 
@@ -339,7 +347,7 @@ def test_anlasmada_olan_is_icin_ek_ucret_istenmez():
     o = EkIsOkuma(is_extra_request=True, contractor=None, total=None, vat="belirtilmemis", items=[
         ek_kalem(name="Eski parke sökümü", amount=1_500, scope_key="eski_zemin_sokumu"),
     ])
-    s = main.ek_isi_degerlendir(anlasma(), 0, o, "Söküm için 1500 lazım", False)
+    s = ek_isi_degerlendir(anlasma(), 0, o, "Söküm için 1500 lazım", False)
     assert s.items[0].status == "evet"
     assert s.items[0].price.level == "gereksiz"
     assert s.new_total == 15_000
@@ -350,7 +358,7 @@ def test_ek_is_yeni_toplama_eklenir():
     o = EkIsOkuma(is_extra_request=True, contractor="Ali", total=None, vat="dahil", items=[
         ek_kalem(name="Süpürgelik", amount=3_000, quantity=20, unit="m", scope_key="supurgelik"),
     ])
-    s = main.ek_isi_degerlendir(anlasma(), 2_000, o, "Süpürgelik 3.000 TL", False)
+    s = ek_isi_degerlendir(anlasma(), 2_000, o, "Süpürgelik 3.000 TL", False)
     assert s.items[0].status == "hayir"
     assert s.request_total == 3_000
     assert s.new_total == 15_000 + 2_000 + 3_000
@@ -361,7 +369,7 @@ def test_mesajda_gecmeyen_tutar_kullanilmaz():
     o = EkIsOkuma(is_extra_request=True, contractor=None, total=None, vat="belirtilmemis", items=[
         ek_kalem(name="Süpürgelik", amount=9_999, scope_key="supurgelik"),
     ])
-    s = main.ek_isi_degerlendir(anlasma(), 0, o, "Süpürgelik de yapalım", False)
+    s = ek_isi_degerlendir(anlasma(), 0, o, "Süpürgelik de yapalım", False)
     assert s.items[0].amount is None
     assert s.new_total is None
     assert any("Tutarı yazılmayan kalem" in u for u in s.warnings)
@@ -371,7 +379,7 @@ def test_dosyadan_okunan_tutar_kabul_edilir():
     o = EkIsOkuma(is_extra_request=True, contractor=None, total=None, vat="belirtilmemis", items=[
         ek_kalem(name="Süpürgelik", amount=3_000, scope_key="supurgelik"),
     ])
-    s = main.ek_isi_degerlendir(anlasma(), 0, o, "", True)
+    s = ek_isi_degerlendir(anlasma(), 0, o, "", True)
     assert s.items[0].amount == 3_000
 
 
@@ -379,7 +387,7 @@ def test_karsiligi_olmayan_kalem_model_evet_dese_de_belirsiz():
     o = EkIsOkuma(is_extra_request=True, contractor=None, total=None, vat="belirtilmemis", items=[
         ek_kalem(name="Boya", amount=2_000, scope_key=None, in_scope="evet"),
     ])
-    s = main.ek_isi_degerlendir(anlasma(), 0, o, "Boya 2000", False)
+    s = ek_isi_degerlendir(anlasma(), 0, o, "Boya 2000", False)
     assert s.items[0].status == "belirsiz"
 
 
@@ -395,27 +403,27 @@ def havuz_kaydi(birim_fiyat: float, gun_once: int = 10, **alanlar) -> dict:
 
 def test_uc_degerler_atilir():
     fiyatlar = [(v, "anlasma_ozeti") for v in (600, 620, 640, 660, 680, 5_000)]
-    assert 5_000 not in [f for f, _ in main.uc_degerleri_at(fiyatlar)]
+    assert 5_000 not in [f for f, _ in uc_degerleri_at(fiyatlar)]
 
 
 def test_dortten_az_kayitta_uc_deger_atilmaz():
     fiyatlar = [(600, "a"), (620, "a"), (5_000, "a")]
-    assert main.uc_degerleri_at(fiyatlar) == fiyatlar
+    assert uc_degerleri_at(fiyatlar) == fiyatlar
 
 
 def test_bes_kayittan_az_ortanca_gosterilmez():
     kayitlar = [havuz_kaydi(v) for v in (600, 620, 640, 660)]
-    o = main.havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", 20, kayitlar, ornek=False)
+    o = havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", 20, kayitlar, ornek=False)
     assert o.shown is False and o.median_unit is None
 
 
 def test_havuz_ortancasi():
     kayitlar = [havuz_kaydi(v) for v in (600, 620, 640, 660, 680)]
-    o = main.havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", 20, kayitlar, ornek=False)
+    o = havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", 20, kayitlar, ornek=False)
     assert o.shown is True
     assert o.median_unit == 640
     assert o.median_total == 12_800
-    assert o.window_days == main.HAVUZ["taze_gun"]
+    assert o.window_days == HAVUZ["taze_gun"]
 
 
 def test_normal_olmayan_teklif_ve_eski_kayit_ortancaya_girmez():
@@ -423,26 +431,26 @@ def test_normal_olmayan_teklif_ve_eski_kayit_ortancaya_girmez():
         havuz_kaydi(700, kaynak="teklif", karar="pahali"),
         havuz_kaydi(700, gun_once=400),
     ]
-    o = main.havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", 20, kayitlar, ornek=False)
+    o = havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", 20, kayitlar, ornek=False)
     assert o.shown is False
 
 
 def test_90_gunde_yetmezse_12_aya_bakilir():
     kayitlar = [havuz_kaydi(v, gun_once=200) for v in (600, 620, 640, 660, 680)]
-    o = main.havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", None, kayitlar, ornek=False)
-    assert o.shown is True and o.window_days == main.HAVUZ["en_eski_gun"]
+    o = havuz_ozeti("laminat_parke", "ekonomik", "malzeme_dahil", None, kayitlar, ornek=False)
+    assert o.shown is True and o.window_days == HAVUZ["en_eski_gun"]
 
 
 def test_havuz_birim_fiyatindan_kdv_ve_ek_kalem_dusulur():
-    is_ = main.IS_FIYATLARI["laminat_parke"]
+    is_ = IS_FIYATLARI["laminat_parke"]
     # 10 m², KDV dahil 9.000 = 7.500 hariç, söküm tahmini ortası 10 × 75 = 750, birim fiyat (7.500 − 750) / 10
     kayit = havuz_kaydi(0, toplam=9_000, kdv="dahil", ekler=["eski_zemin_sokumu"])
-    assert main.havuz_birim_fiyati(is_, kayit) == pytest.approx(675)
+    assert havuz_birim_fiyati(is_, kayit) == pytest.approx(675)
 
 
 def test_teklif_kaynakli_havuz_kaydinda_karar_zorunlu():
     with pytest.raises(ValueError):
-        main.HavuzKaydi(
+        HavuzKaydi(
             is_turu="laminat_parke", paket="ekonomik", miktar=10, fiyat_temeli="malzeme_dahil", toplam=7_000,
             kdv="haric", ilce="Kadıköy", tarih=date.today(), kaynak="teklif",
         )

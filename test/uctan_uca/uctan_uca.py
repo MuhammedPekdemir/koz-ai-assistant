@@ -36,6 +36,10 @@ sys.path.insert(0, str(KOK))
 os.chdir(KOK)
 
 import main  # noqa: E402  (.env burada okunur)
+import pyodbc  # noqa: E402
+from koz import ayarlar, model, yeni_is  # noqa: E402
+from koz.metin import FIYAT_IFADESI  # noqa: E402
+from koz.veritabani import baglan  # noqa: E402
 import uvicorn  # noqa: E402
 
 SONUC = Path(__file__).parent / "sonuc"
@@ -104,8 +108,8 @@ CIKTI_HEDEFI = 3300
 
 cagrilar: list[dict] = []
 simdiki = {"senaryo": None, "adim": None}
-_asil = main.client.beta.messages.create
-_asil_akis = main.client.beta.messages.stream
+_asil = model.client.beta.messages.create
+_asil_akis = model.client.beta.messages.stream
 
 
 def cagriyi_kaydet(r, bas: float, ilk_metin: float | None = None) -> None:
@@ -158,8 +162,8 @@ class SayanAkis:
         return r
 
 
-main.client.beta.messages.create = sayan_create
-main.client.beta.messages.stream = lambda *a, **k: SayanAkis(_asil_akis(*a, **k))
+model.client.beta.messages.create = sayan_create
+model.client.beta.messages.stream = lambda *a, **k: SayanAkis(_asil_akis(*a, **k))
 
 # ---------------------------------------------------------------- HTTP
 
@@ -242,12 +246,12 @@ def metinler(x):
 
 
 def tl_gecenler(nesne) -> list[str]:
-    return [s for s in metinler(nesne) if main.FIYAT_IFADESI.search(s)]
+    return [s for s in metinler(nesne) if FIYAT_IFADESI.search(s)]
 
 
 def ham_json(metin: str):
     try:
-        return main.json_ayikla(metin)
+        return model.json_ayikla(metin)
     except ValueError:
         return None
 
@@ -441,12 +445,12 @@ def kontrol_et(s: dict, rapor: dict, teklifler: list[dict], karsilastirma: dict 
     }
 
     # 6. Sürpriz payı bina yaşına göre, 7. mevsim notu (Kasım–Mart kış)
-    is_ = main.IS_FIYATLARI.get(rapor.get("job_type") or "")
+    is_ = ayarlar.IS_FIYATLARI.get(rapor.get("job_type") or "")
     if is_:
-        pay = main.FIYATLAR["surpriz_payi"]
+        pay = ayarlar.FIYATLAR["surpriz_payi"]
         beklenen_pay = pay["eski_bina"] if s["profil"].get("bina_yasi") == "25 yıldan eski" else pay["normal"]
-        mevsim = "kis" if date.today().month in main.KIS_AYLARI else "yaz"
-        beklenen_mevsim = main.FIYATLAR["mevsim_notlari"][is_["mevsim_grubu"]][mevsim]
+        mevsim = "kis" if date.today().month in yeni_is.KIS_AYLARI else "yaz"
+        beklenen_mevsim = ayarlar.FIYATLAR["mevsim_notlari"][is_["mevsim_grubu"]][mevsim]
     else:
         beklenen_pay = beklenen_mevsim = None
     k["surpriz_payi"] = {"gecti": rapor.get("surprise_margin") == beklenen_pay, "ekranda": rapor.get("surprise_margin"), "beklenen": beklenen_pay}
@@ -575,9 +579,9 @@ def ozet_yaz(sonuclar: list[dict], toplam_sure: float, silinecek: str) -> str:
 
 def son_id() -> int | None:
     try:
-        with main.pyodbc.connect(main.DB_BAGLANTI) as b:
+        with baglan() as b:
             return b.execute("SELECT ISNULL(MAX(Id), 0) FROM Fiyatlar_Kullanici").fetchone()[0]
-    except main.pyodbc.Error as hata:
+    except pyodbc.Error as hata:
         print("Veritabanı okunamadı:", hata)
         return None
 
@@ -585,9 +589,9 @@ def son_id() -> int | None:
 def yeni_idler(once: int) -> list[int] | None:
     """Testten önceki en büyük Id'den sonra gerçekten eklenen satırlar (silinmiş Id'ler arada boşluk bırakır)."""
     try:
-        with main.pyodbc.connect(main.DB_BAGLANTI) as b:
+        with baglan() as b:
             return [r[0] for r in b.execute("SELECT Id FROM Fiyatlar_Kullanici WHERE Id > ? ORDER BY Id", once).fetchall()]
-    except main.pyodbc.Error as hata:
+    except pyodbc.Error as hata:
         print("Veritabanı okunamadı:", hata)
         return None
 
