@@ -17,8 +17,8 @@ from koz.fiyat import beklenen_aralik, kapsam_konulari, kdv_haric, toplam_kontro
 from koz.havuz import HavuzKaydi, havuz_birim_fiyati, havuz_ozeti, uc_degerleri_at
 from koz.metin import fiyat_cumlelerini_sil, ilk_harf_kucuk, kucuk_harf, noktali_virgulsuz
 from koz.teklif import (
-    TeklifKalemi, TeklifOkuma, rakamlar_metinde_var, teklif_karari, teklif_metnini_temizle, teklif_toplami,
-    teklif_uyarilari, teklifi_degerlendir,
+    KarsilastirmaIstegi, TeklifKalemi, TeklifOkuma, rakamlar_metinde_var, teklif_karari, teklif_metnini_temizle,
+    teklif_toplami, teklif_uyarilari, teklifi_degerlendir, teklifleri_karsilastir,
 )
 from koz.yeni_is import Miktar, UstayaSoru, YeniIslemRaporu, paketleri_hesapla, satir_maliyeti
 
@@ -224,6 +224,17 @@ def test_teklif_kdv_dahilse_kdv_haric_karsiligiyla_kiyaslanir():
     s = teklifi_degerlendir("laminat_parke", "ekonomik", None, "malzeme_dahil", t)
     assert s.net_total == 17_000
     assert s.decision.level == "normal"
+
+
+def test_karsilastirmada_fiyatsiz_eksik_kalem_oneride_yazilir():
+    # Süpürgelik metreyle fiyatlanır, m² işte tahmin edilemez: B ucuz kalır ama eksik kalem öneride söylenir
+    m = Miktar(value=25, unit="m2")
+    a = teklif(total=17_000, quantity=m, scope={"supurgelik": "dahil"})
+    b = teklif(total=16_000, quantity=m, scope={"supurgelik": "haric"})
+    k = teklifleri_karsilastir(KarsilastirmaIstegi(is_turu="laminat_parke", paket="ekonomik", miktar=25, offers=[a, b]))
+    assert k.offers[1].ask == ["Süpürgelik"]
+    assert k.recommendation.startswith("B'yi seç")
+    assert "B teklifinde süpürgelik dahil değil" in k.recommendation
 
 
 def test_teklif_toplami_yoksa_kalemlerden_hesaplanir():

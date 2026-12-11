@@ -468,6 +468,10 @@ def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
         oneri = f"{harf} seç, çünkü {ucuz_notu}."
     else:
         oneri = f"{harf} seç, fiyatı ve kapsamı en dengeli teklif bu."
+    # Fiyatı tahmin edilemeyen eksik kalem eşitlenmiş toplama girmez: "daha ucuz" gerekçesi bunu söylemeden yanıltır
+    eksik = [kucuk_harf(m) for m in sutunlar[k].ask if not m.endswith("(gerekirse)")]
+    if eksik:
+        oneri += f" Ama {TEKLIF_HARFLERI[k]} teklifinde {' ve '.join(eksik)} dahil değil, fiyatını sor ve ekle."
     return Karsilastirma(offers=sutunlar, recommendation=oneri + malzeme_farki_notu(sutunlar))
 
 
