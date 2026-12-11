@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "koz", "runtimeExecutable": "python", "runtimeArgs": ["-m", "uvicorn", "main:app", "--port", "8791"], "port": 8791 }
+  ]
+}
