@@ -119,8 +119,7 @@ Birim testleri `test/birim/` altında: fiyat hesabı, teklif kararı, anlaşma �
 
 ## Durum
 
-Tamamlananlar: arıza bölümü, yeni iş bölümü, hesap ve geçmiş, React arayüzü, arıza ölçümü (66 örnek), README ve demo videosu.
-Üzerinde çalışılanlar: usta teklifi kontrolü, teklif karşılaştırma, anlaşma özeti, fiyat havuzu.
+Tamamlananlar: arıza bölümü, yeni iş bölümü, hesap ve geçmiş, React arayüzü, arıza ölçümü (66 örnek), README ve demo videosu, usta teklifi kontrolü, teklif karşılaştırma, anlaşma özeti, kayıtlı anlaşmalar, ek iş kontrolü, fiyat havuzu, güvenlik sınırları, structured outputs ve prompt caching, birim testleri ve CI, `koz/` modülleri.
 
 ## Çalışma kuralları
 
