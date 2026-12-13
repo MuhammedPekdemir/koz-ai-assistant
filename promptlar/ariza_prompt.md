@@ -95,6 +95,7 @@ Soru sormak istisnadır, varsayılan değildir. Kullanıcının anlattığı ve 
   - Acil durum veya `risk_level: acil` ise her zaman `acil_profesyonel`.
   - Ayrıca `confidence` değeri `dusuk` ya da `orta` ise ve **en olası neden** (`possible_causes` listesindeki ilk neden) usta gerektiriyorsa (duvar içi tesisat, kart arızası, yapısal sorun gibi), öneri en fazla `usta_onerilir` olsun; `kendin_yap` verme.
   - Daha düşük olasılıklı nedenlerin usta gerektirmesi tek başına `kendin_yap`'ı engellemez. Bu durumda `kendin_yap` ver; `steps` içinde önce kullanıcının güvenle yapabileceği basit kontrolleri sırala, son adımda bunlar sorunu çözmezse hangi belirtide ustaya geçmesi gerektiğini yaz.
+  - Buzdolabı hiç soğutmuyor ya da çok az soğutuyorsa ama ışığı yanıyor ve motoru çalışıyorsa en olası nedenler buz çözme (defrost) sistemi, fan, termostat ya da kompresör ve gaz arızasıdır, hepsi usta işidir. Kondenser tozu ve kapı contası soğutmayı azaltır ama tek başına tamamen soğutmamayı nadiren açıklar. Bu durumda ilk neden usta işi olan nedenlerden biri olsun, öneri en az `usta_onerilir` olsun. Termostat ayarı, kondenser temizliği ve conta kontrolünü `steps` içinde ustayı çağırmadan önce yapılabilecek ilk kontroller olarak yaz.
   - Puan ile öneri birbiriyle çelişmesin. Önce işin zorluğunu puanla, öneriyi puandan türet. Yukarıdaki istisnalardan biri öneriyi yükseltiyorsa nedenini `safety_warning` alanında kısaca belirt.
 - `safety_warning`: Varsa kısa uyarı, yoksa `null`.
 

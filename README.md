@@ -93,11 +93,11 @@ Arıza bölümü 66 örneklik bir test seti (11'i fotoğraflı, 17'si acil) ile 
 |---|---|
 | Kaçırılan acil | 0/17 |
 | Gereksiz acil | 0/48 |
-| Öneri doğruluğu | 65/66 |
+| Öneri doğruluğu | 66/66 |
 | Kategori doğruluğu | 66/66 |
 | Geçerli JSON | 66/66 |
 
-En önemli metrik acil durumları kaçırmamak. İlk ölçümde (56 örnek) kaçırılan tek acil durum, kombiden gelen kokunun önemsenmediği örnekti. Prompt'a gaz cihazı kokusu kuralı eklendi. Test seti sonra karbonmonoksit alarmı, kural çiğnetme denemesi, kapsam dışı tadilat sorusu ve yazım hatalı acil sızıntı gibi 10 yeni örnekle genişletildi. Son ölçümde hiçbir acil durum kaçırılmadı. Tek hata, soğutmayan buzdolabına usta yerine `kendin_yap` önerilmesi.
+En önemli metrik acil durumları kaçırmamak. İlk ölçümde (56 örnek) kaçırılan tek acil durum, kombiden gelen kokunun önemsenmediği örnekti. Prompt'a gaz cihazı kokusu kuralı eklendi. Test seti sonra karbonmonoksit alarmı, kural çiğnetme denemesi, kapsam dışı tadilat sorusu ve yazım hatalı acil sızıntı gibi 10 yeni örnekle genişletildi. Bir sonraki ölçümde kalan tek hata, ışığı yanan ve motoru çalışan ama soğutmayan buzdolabına usta yerine `kendin_yap` önerilmesiydi. Prompt'a bu belirtide en olası nedenlerin usta işi olduğu kuralı eklendi. Son ölçümde hiçbir acil durum kaçırılmadı ve 66 önerinin hepsi doğru.
 
 Ölçüm `olcum.py` ile yapılır, sonuçlar `test/sonuclar/` klasörüne yazılır, `rapor.py` sonuçları tarayıcıda okunur bir sayfaya çevirir.
 
