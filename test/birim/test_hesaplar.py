@@ -20,7 +20,9 @@ from koz.teklif import (
     KarsilastirmaIstegi, TeklifKalemi, TeklifOkuma, rakamlar_metinde_var, teklif_karari, teklif_metnini_temizle,
     teklif_toplami, teklif_uyarilari, teklifi_degerlendir, teklifleri_karsilastir,
 )
-from koz.yeni_is import Miktar, UstayaSoru, YeniIslemRaporu, paketleri_hesapla, satir_maliyeti
+from koz.yeni_is import (
+    Miktar, UstayaSoru, YeniIslemRaporu, paketleri_hesapla, satir_maliyeti, tekrarsiz_sorular,
+)
 
 LAMINAT_EKO = (550, 850)
 LAMINAT_EKO_ISCILIK = (150, 250)
@@ -148,6 +150,27 @@ def test_uydurma_ek_kalem_atilir():
     paketleri_hesapla(r, ay=6)
     assert r.extras == ["eski_zemin_sokumu"]
     assert [e.key for e in r.extra_items] == ["eski_zemin_sokumu"]
+
+
+def test_ek_kalemin_tutari_miktarla_hesaplanir():
+    r = yeni_rapor(extras=["eski_zemin_sokumu"], quantity=Miktar(value=20, unit="m2"))
+    paketleri_hesapla(r, ay=6)
+    assert r.extra_items[0].cost == [SOKUM[0] * 20, SOKUM[1] * 20]
+    # Miktar yoksa sadece birim fiyat kalır
+    r = yeni_rapor(extras=["eski_zemin_sokumu"], quantity=Miktar(value=None, unit=None))
+    paketleri_hesapla(r, ay=6)
+    assert r.extra_items[0].cost is None
+    assert r.extra_items[0].price == list(SOKUM)
+
+
+def test_ozel_soru_tablodaki_soruyu_kapsiyorsa_bir_kez_sorulur():
+    tablo = [UstayaSoru(question=q["soru"], if_no=q["hayirsa"]) for q in IS_FIYATLARI["laminat_parke"]["ustaya_sor"]]
+    kalan = [q.question for q in tekrarsiz_sorular(tablo, ["Süpürgelik ve geçiş profilleri teklife dahil mi?"])]
+    assert "Süpürgelik fiyata dahil mi?" not in kalan
+    assert len(kalan) == len(tablo) - 1
+    # Konusu kısmen aynı ya da "dahil mi" sormayan özel soru tablodakini düşürmez
+    assert len(tekrarsiz_sorular(tablo, ["Eski parke sökülünce zemin kontrol edilecek mi?", "Süpürgelik ne renk olacak?"])) == len(tablo)
+    assert len(tekrarsiz_sorular(tablo, [])) == len(tablo)
 
 
 def test_modelin_yazdigi_fiyat_ve_noktali_virgul_temizlenir():

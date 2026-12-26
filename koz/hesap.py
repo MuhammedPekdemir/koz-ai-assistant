@@ -241,6 +241,22 @@ def sifre_degistir(
     return {"tamam": True}
 
 
+@router.post("/profil/sil")
+def hesap_sil(sifre: str = Form(...), authorization: str | None = Header(None)) -> dict:
+    """Hesabı ve ona bağlı her şeyi (oturumlar, raporlar, yeni işler, anlaşmalar) kalıcı siler. Şifre tekrar istenir.
+    Fiyat havuzundaki kayıtlar isimsizdir, kullanıcıya bağlı olmadığı için kalır."""
+    kullanici_id = giris_gerekli(authorization)
+    with baglan() as baglanti:
+        satir = baglanti.execute("SELECT SifreTuz, SifreOzeti FROM Kullanicilar WHERE Id = ?", kullanici_id).fetchone()
+        if not hmac.compare_digest(sifre_ozeti(sifre, bytes.fromhex(satir.SifreTuz)), satir.SifreOzeti):
+            raise HTTPException(400, "Şifren yanlış, hesap silinmedi.")
+        # Tek işlem: biri başarısız olursa hiçbiri silinmez
+        for tablo in ("Oturumlar", "Anlasmalar", "YeniIsler", "Analizler"):
+            baglanti.execute(f"DELETE FROM {tablo} WHERE KullaniciId = ?", kullanici_id)
+        baglanti.execute("DELETE FROM Kullanicilar WHERE Id = ?", kullanici_id)
+    return {"silindi": True}
+
+
 @router.get("/gecmis")
 def gecmis(authorization: str | None = Header(None)) -> list[dict]:
     """Giriş yapan kişinin arıza raporlarının özeti, yeniden eskiye.

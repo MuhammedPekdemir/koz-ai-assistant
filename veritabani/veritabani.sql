@@ -55,6 +55,20 @@ CREATE TABLE Fiyatlar_Kullanici (
 );
 CREATE INDEX IX_Fiyatlar_Kullanici_IsTuru_Tarih ON Fiyatlar_Kullanici (IsTuru, Tarih);
 
+-- Giriş yapan kullanıcının yeni iş raporları ve kontrol ettiği teklifler. Girişsiz raporlar kaydedilmez.
+CREATE TABLE YeniIsler (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    OlusturmaZamani DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    KullaniciId INT NOT NULL REFERENCES Kullanicilar(Id),
+    Aciklama NVARCHAR(MAX) NOT NULL,        -- kullanıcının yazdığı, sadece fotoğraf gönderildiyse boş
+    IsTuru NVARCHAR(30) NOT NULL,
+    Baslik NVARCHAR(100) NOT NULL,          -- "Laminat parke", tablo dışı işte raporun iş adı
+    Paket NVARCHAR(20) NULL,                -- seçili paket, tablo dışı işte boş
+    Rapor NVARCHAR(MAX) NOT NULL,           -- ekranda gösterilen rapor (JSON)
+    Teklifler NVARCHAR(MAX) NOT NULL DEFAULT '[]'  -- kontrol edilen teklifler (JSON, en fazla 3)
+);
+CREATE INDEX IX_YeniIsler_KullaniciId ON YeniIsler (KullaniciId);
+
 -- Giriş yapan kullanıcının "Anlaşmayı kaydet" ile sakladığı anlaşmalar. Ek iş kontrolü ve teslim bunlardan açılır.
 CREATE TABLE Anlasmalar (
     Id INT IDENTITY(1,1) PRIMARY KEY,
@@ -64,6 +78,7 @@ CREATE TABLE Anlasmalar (
     Baslik NVARCHAR(200) NOT NULL,          -- "Anlaşma özeti: Boya"
     Toplam INT NULL,                        -- anlaşılan toplam, yazılmadıysa boş
     Girdi NVARCHAR(MAX) NOT NULL,           -- anlaşma özetinin alanları (JSON), özet bundan yeniden üretilir
-    EkIsler NVARCHAR(MAX) NOT NULL DEFAULT '[]'  -- kabul edilip eklenen ek işler (JSON: ad, tutar, tarih)
+    EkIsler NVARCHAR(MAX) NOT NULL DEFAULT '[]', -- kabul edilip eklenen ek işler (JSON: ad, tutar, tarih)
+    Teslim NVARCHAR(MAX) NULL               -- teslim kontrolünün son hali (JSON: tamam, eksik, aciklama)
 );
 CREATE INDEX IX_Anlasmalar_KullaniciId ON Anlasmalar (KullaniciId);

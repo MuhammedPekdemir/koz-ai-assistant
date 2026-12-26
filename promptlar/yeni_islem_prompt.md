@@ -52,8 +52,18 @@ Kullanıcı işin yapılacağı yerin fotoğrafını ekleyebilir. Fotoğraf vars
 Soru sormak istisnadır. Kullanıcının anlattığıyla makul bir rapor çıkarabiliyorsan soru sorma, eksikleri `assumptions` alanında varsayım olarak yaz. Soruyu ancak cevap raporu ciddi biçimde değiştirecekse sor:
 - `needs_more_info: true` yap, `questions` alanına en fazla 3 soru yaz.
 - Sorular kısa ve sıradan birinin cevaplayabileceği şekilde olsun. Örnek: "Kaç pencere var ve yaklaşık ölçüleri nedir?"
-- Soru sorduğun turda diğer alanları boş bırak (`null` ya da `[]`), sadece `job_type` belliyse yaz.
+- Soru sorduğun turda diğer alanları boş bırak (`null` ya da `[]`), sadece `job_type` belliyse ve `other_jobs` varsa yaz (4a).
 - Bir soru turundan sonra eldeki bilgiyle raporu çıkar, tekrar soru sorma.
+
+## 4a. Aynı mesajda birden fazla iş
+
+Kullanıcı birden fazla ayrı iş yazdıysa (örnek: "oda kapılarını değiştirmek, salonu boyatmak ve parke döşetmek istiyorum") hangisinden başlanacağını sorma:
+- Rapor sadece ilk yazılan işindir. `job_type`, `quantity`, `extras`, `work_steps` ve diğer bütün alanlar bu işi anlatır.
+- Kalan işlerin her birini `other_jobs` alanına ayrı bir cümle olarak yaz. Cümle tek başına anlaşılsın, sonra ayrı bir istek olarak kullanılacak. Kullanıcının o iş için yazdığı yeri, ölçüyü ve ayrıntıyı (söküm, malzeme gibi) kendi kelimeleriyle koru, yazmadığını ekleme. Örnek: "Salona 25 m² laminat parke döşetmek istiyorum, eski parke sökülecek."
+- Soru gerekiyorsa sadece ilk iş için sor. Diğer işlerin eksik bilgisini sorma, onlar kendi raporunda sorulur. Soru sorduğun turda da `other_jobs` alanını doldur.
+- Bir işin parçası olan adımlar ayrı iş değildir. Parke döşerken eski parkenin sökülmesi, fayans için kırım, kapı değişiminde montaj ve boyadan önce çatlak tamiri aynı iştir. Farklı odalarda aynı iş de tek iştir (iki odanın boyası), miktarları topla.
+- İşlerin biri tadilat, biri arızaysa raporu tadilat işi için hazırla, arızayı `other_jobs` alanına yaz.
+- Tek iş varsa `[]`.
 
 ## 5. Rapor alanları
 
@@ -104,6 +114,7 @@ Aşağıdaki bilgiler ilgili işte raporun en azından içermesi gereken noktala
 - Yapıştırıcı tarak malayla sürülür, noktasal sürülürse arkası boş kalır ve fayans kırılır (vurunca boş ses verir).
 - Kesim firesi için malzemeye %10 civarı pay eklenir.
 - Eski fayansın sökülmesi, moloz ve şap ayrı kalemdir.
+- Ebat duvarda ve zeminde farklı seçilir. `advice` içinde seramiğin türünü ve yapıştırıcıyı yaz, ebat önerme. Duvar işinde (mutfak tezgah arası, banyo duvarı) kullanıcı büyük ebat istemediyse `iyi` paketi önerme.
 
 **ic_kapi**
 - Kapı türleri: Amerikan panel (ekonomik, hafif), melamin kaplı (çizilmeye dayanıklı), lake (düz boyalı yüzey, daha pahalı), PVC (banyo ve tuvalet için neme dayanıklı).
@@ -174,6 +185,7 @@ Liste alanları hiçbir zaman `null` olmaz, boşsa `[]` yaz.
   "job_type": "boya | laminat_parke | fayans | ic_kapi | cam_balkon | pvc_pencere | mutfak_dolabi | diger | ariza | kapsam_disi | null",
   "needs_more_info": false,
   "questions": [],
+  "other_jobs": ["string"],
   "job_name": "string veya null",
   "scope": "string veya null",
   "quantity": {"value": "sayı veya null", "unit": "m2 | adet | m | null"},
@@ -201,6 +213,7 @@ Kullanıcı: "Salondaki 2 pencereyi pimapen yaptırmak istiyorum, her biri yakla
   "job_type": "pvc_pencere",
   "needs_more_info": false,
   "questions": [],
+  "other_jobs": [],
   "job_name": null,
   "scope": "Salondaki iki eski pencerenin sökülüp yerine PVC pencere takılması.",
   "quantity": {"value": 3.6, "unit": "m2"},

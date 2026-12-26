@@ -6,11 +6,14 @@ from datetime import date
 from typing import Literal
 
 import anthropic
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+import pyodbc
+from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .ayarlar import FIYATLAR, FOTO_TURLERI, IS_FIYATLARI, KOK, MAKS_FOTO_BOYUTU, PAKET_SIRASI
+from .fiyat import FIYAT_TEMELLERI, ek_tahmini
+from .hesap import kullanici_bul
 from .metin import fiyat_cumlelerini_sil, kapsam_kalemlerini_temizle, kucuk_harf, noktali_virgulsuz
 from .model import (
     cikti_semasi,
@@ -21,6 +24,7 @@ from .model import (
     profili_ekle,
     soru_turunu_ekle,
 )
+from .veritabani import baglan
 
 router = APIRouter()
 
@@ -120,6 +124,8 @@ class EkKalem(BaseModel):
     name: str
     unit: str
     price: list[int] | None
+    # Miktarla çarpılmış tahmini tutar. Miktar yoksa ya da kalem başka birimle sayılıyorsa boş
+    cost: list[int] | None = None
 
 
 class UstayaSoru(BaseModel):
@@ -147,6 +153,8 @@ class YeniIslemRaporu(BaseModel):
     in_price_table: bool = False
     needs_more_info: bool
     questions: list[str] = Field(max_length=3)
+    # Aynı mesajda yazılan diğer işler, her biri tek başına istek olarak gönderilebilecek bir cümle. Rapor ilk işindir
+    other_jobs: list[str] = []
     # Sadece tablo dışı işte (diger): kısa iş adı ve teklif kontrolünde dahil/hariç diye bakılacak kapsam kalemleri
     job_name: str | None = None
     scope: str | None
@@ -173,6 +181,9 @@ class YeniIslemRaporu(BaseModel):
     personal_note: str | None = None
     # Fiyat tablosunun tarihi; miktar olmasa da gösterilir (backend doldurur)
     price_date: str | None = None
+    # Fiyatın neyi kapsadığı: vitrindeki kısa etiket ve paketlerin altındaki açıklama (backend doldurur)
+    price_label: str | None = None
+    price_note: str | None = None
     extra_questions: list[UstayaSoru] = []
     # Aşağıdakileri backend fiyatlar.json'dan doldurur; model yazmaz, yazdıysa silinir
     packages: list[Paket] = []
@@ -181,6 +192,11 @@ class YeniIslemRaporu(BaseModel):
     surprise_margin: str | None = None
     season_note: str | None = None
     handover_checklist: list[str] = []
+    # Giriş yapan kullanıcıda kaydın numarası (YeniIsler), girişsizde ya da kayıt başarısızsa boş
+    record_id: int | None = None
+
+
+ISCILIK_YOK_NOTU = "Bu iş için sadece işçilik fiyatı yok, malzemeli fiyat gösterildi. "
 
 
 def satir_maliyeti(satir: dict, is_: dict, miktar: Miktar, istenen: str) -> Maliyet | None:
@@ -191,7 +207,7 @@ def satir_maliyeti(satir: dict, is_: dict, miktar: Miktar, istenen: str) -> Mali
     if satir.get(temel) is None:
         # Bu işte sadece işçilik fiyatı yok (örn. pencere montajla birlikte satılır)
         temel = "malzeme_dahil"
-        not_ = "Bu iş için sadece işçilik fiyatı yok, malzeme dahil fiyat gösterildi. " + not_
+        not_ = ISCILIK_YOK_NOTU + not_
     alt, ust = satir[temel]
     return Maliyet(
         # En yakın 100 TL'ye yuvarlanır
@@ -210,6 +226,11 @@ def fiyat_tarihi(is_: dict) -> str:
     return is_.get("tarih", FIYATLAR["_tarih"])
 
 
+# Bir mesajdan en fazla bu kadar ek iş ayrılır
+MAKS_DIGER_IS = 5
+MAKS_DIGER_IS_METNI = 300
+
+
 def serbest_metni_temizle(rapor: YeniIslemRaporu) -> None:
     """Serbest metinde fiyat cümlesi ve noktalı virgül kalmaz. Sorusu ya da hayırsa kısmı boş kalan madde atılır.
     TL kontrolü advice, personal_note, özel sorular, iş adı ve kapsam kalemlerinde yapılır."""
@@ -221,6 +242,8 @@ def serbest_metni_temizle(rapor: YeniIslemRaporu) -> None:
     rapor.work_steps = [nv(x) for x in rapor.work_steps if x]
     rapor.assumptions = [nv(x) for x in rapor.assumptions if x]
     rapor.questions = [nv(x) for x in rapor.questions if x]
+    digerleri = (fiyat_cumlelerini_sil(nv(" ".join(x.split()))) for x in rapor.other_jobs)
+    rapor.other_jobs = [x[:MAKS_DIGER_IS_METNI] for x in dict.fromkeys(digerleri) if x][:MAKS_DIGER_IS]
     rapor.technical_details = [nv(x) for x in rapor.technical_details if x]
     for m in rapor.material_options:
         m.option, m.notes = nv(m.option) or "", nv(m.notes) or ""
@@ -231,6 +254,21 @@ def serbest_metni_temizle(rapor: YeniIslemRaporu) -> None:
         if soru and hayirsa:
             temiz.append(UstayaSoru(question=soru, if_no=hayirsa))
     rapor.extra_questions = temiz
+
+
+def tekrarsiz_sorular(sabit: list[UstayaSoru], ozel: list[str]) -> list[UstayaSoru]:
+    """Modelin özel sorusu tablodaki "... dahil mi?" sorusunu zaten kapsıyorsa tablodaki soru düşer.
+    Kapsamak: sorunun bütün konu kelimeleri özel soruda da geçiyor (ekler farklı olabilir, ilk 5 harfe bakılır)."""
+    genel = {"fiyata", "fiyat", "teklife", "teklif", "dahil"}
+
+    def konular(soru: str) -> set[str]:
+        return {k[:5] for k in kelimeler(soru) if len(k) >= 3 and k not in genel}
+
+    ozel_konular = [konular(o) for o in ozel if "dahil" in kucuk_harf(o)]
+    return [
+        q for q in sabit
+        if "dahil" not in kucuk_harf(q.question) or not any(konular(q.question) <= o for o in ozel_konular)
+    ]
 
 
 def paketleri_hesapla(rapor: YeniIslemRaporu, bina_yasi: str = "", ay: int | None = None) -> None:
@@ -269,6 +307,14 @@ def paketleri_hesapla(rapor: YeniIslemRaporu, bina_yasi: str = "", ay: int | Non
         return
     rapor.job_name, rapor.scope_items = None, []
     istenen = rapor.price_basis or "malzeme_dahil"
+    iscilik_yok = istenen == "sadece_iscilik" and not all(
+        s.get("sadece_iscilik") for p in is_["paketler"].values() for s in p["satirlar"]
+    )
+    rapor.price_label = (
+        "sadece işçilik" if istenen == "sadece_iscilik" and not iscilik_yok
+        else is_.get("fiyat_etiketi", "malzeme ve işçilik dahil")
+    )
+    rapor.price_note = (ISCILIK_YOK_NOTU if iscilik_yok else "") + is_["not"]
     for anahtar in PAKET_SIRASI:
         p = is_["paketler"][anahtar]
         rapor.packages.append(Paket(
@@ -298,11 +344,15 @@ def paketleri_hesapla(rapor: YeniIslemRaporu, bina_yasi: str = "", ay: int | Non
     # Sadece modelin metinde ya da fotoğrafta gördüğü ek kalemler gösterilir; tabloda olmayan anahtar atılır
     rapor.extras = [k for k in dict.fromkeys(rapor.extras) if k in is_["ek_kalemler"]]
     rapor.extra_items = [
-        EkKalem(key=k, name=is_["ek_kalemler"][k]["ad"], unit=is_["ek_kalemler"][k]["birim"], price=is_["ek_kalemler"][k]["fiyat"])
+        EkKalem(
+            key=k, name=is_["ek_kalemler"][k]["ad"], unit=is_["ek_kalemler"][k]["birim"], price=is_["ek_kalemler"][k]["fiyat"],
+            cost=ek_tahmini(is_, k, rapor.quantity.value if rapor.quantity.unit == is_["birim"] else None),
+        )
         for k in rapor.extras
     ]
     # İşe özel sorular, ardından her işte sorulan keşif ve garanti soruları
-    rapor.contractor_questions = [UstayaSoru(question=q["soru"], if_no=q["hayirsa"]) for q in is_["ustaya_sor"]] + sabit_sorular
+    is_sorulari = [UstayaSoru(question=q["soru"], if_no=q["hayirsa"]) for q in is_["ustaya_sor"]]
+    rapor.contractor_questions = tekrarsiz_sorular(is_sorulari, ozel_sorular) + sabit_sorular
     rapor.questions_for_contractor = [q.question for q in rapor.contractor_questions] + ozel_sorular
     # "Dikkat et" modele bırakılmaz: işin elle hazırlanmış kazık listesi
     rapor.red_flags = list(is_["kazik_listesi"])
@@ -315,7 +365,7 @@ def paketleri_hesapla(rapor: YeniIslemRaporu, bina_yasi: str = "", ay: int | Non
 
 # yeni_islem_prompt.md 6. bölümdeki sıra. Akıştaki aşama işaretleri (quantity, extra_questions) bu sıraya dayanır
 YENI_ISLEM_ALANLARI = [
-    "job_type", "needs_more_info", "questions", "job_name", "scope", "quantity", "price_basis",
+    "job_type", "needs_more_info", "questions", "other_jobs", "job_name", "scope", "quantity", "price_basis",
     "recommended_package", "extras", "extras_evidence", "advice", "personal_note", "extra_questions", "scope_items",
     "work_steps", "duration", "assumptions", "safety_warning",
 ]
@@ -399,8 +449,8 @@ def yeni_islem_raporu(
         if isinstance(veri, dict):
             veri["cost"] = None
             for alan in (
-                "packages", "extra_items", "contractor_questions", "price_date", "surprise_margin",
-                "season_note", "handover_checklist",
+                "packages", "extra_items", "contractor_questions", "price_date", "price_label", "price_note", "surprise_margin",
+                "season_note", "handover_checklist", "record_id",
             ):
                 veri.pop(alan, None)
         rapor = YeniIslemRaporu.model_validate(veri)
@@ -418,6 +468,38 @@ def yeni_islem_raporu(
     return rapor
 
 
+def is_basligi(rapor: YeniIslemRaporu) -> str:
+    is_ = IS_FIYATLARI.get(rapor.job_type or "")
+    return is_["ad"] if is_ else rapor.job_name or "Tadilat işi"
+
+
+def rapor_sahibi(authorization: str | None) -> int | None:
+    """Raporun kaydedileceği kullanıcı. Oturumu bitmişse 401. Veritabanına ulaşılamazsa rapor yine hazırlanır, kaydedilmez."""
+    try:
+        return kullanici_bul(authorization)
+    except pyodbc.Error as e:
+        print(f"!! Oturum okunamadı, rapor kaydedilmeyecek: {e}")
+        return None
+
+
+def raporu_kaydet(rapor: YeniIslemRaporu, aciklama: str, kullanici_id: int | None) -> None:
+    """Giriş yapan kullanıcının raporu hesabına kaydedilir. Soru turu, arıza ve kapsam dışı cevap kaydedilmez.
+    Kayıt başarısız olsa da kullanıcı raporunu alır."""
+    if kullanici_id is None or rapor.needs_more_info or rapor.job_type in (None, "ariza", "kapsam_disi"):
+        return
+    try:
+        with baglan() as baglanti:
+            rapor.record_id = baglanti.execute(
+                "INSERT INTO YeniIsler (KullaniciId, Aciklama, IsTuru, Baslik, Paket, Rapor)"
+                " OUTPUT INSERTED.Id VALUES (?, ?, ?, ?, ?, ?)",
+                kullanici_id, aciklama.strip(), rapor.job_type, is_basligi(rapor), rapor.recommended_package,
+                rapor.model_dump_json(exclude={"record_id"}),
+            ).fetchone()[0]
+    except pyodbc.Error as e:
+        rapor.record_id = None
+        print(f"!! Yeni iş raporu kaydedilemedi: {e}")
+
+
 @router.post("/yeni-islem", response_model=YeniIslemRaporu)
 def yeni_islem(
     aciklama: str = Form(""),
@@ -429,7 +511,9 @@ def yeni_islem(
     kat: str = Form(""),
     bina_yasi: str = Form(""),
     isinma: str = Form(""),
+    authorization: str | None = Header(None),
 ) -> YeniIslemRaporu:
+    kullanici_id = rapor_sahibi(authorization)
     profil = dict(ustalik=ustalik, oturma=oturma, kat=kat, bina_yasi=bina_yasi, isinma=isinma)
     metin, foto_verisi, foto_turu = yeni_islem_hazirla(aciklama, foto, sorular, cevaplar, profil)
     try:
@@ -438,7 +522,26 @@ def yeni_islem(
         raise HTTPException(500, "API anahtarı geçersiz. .env dosyasını kontrol et.")
     except anthropic.APIError as e:
         raise HTTPException(502, f"Claude API hatası: {e}")
-    return yeni_islem_raporu(cevap, bool(sorular), profil, " ".join([aciklama, *cevaplar]), foto_verisi is not None)
+    rapor = yeni_islem_raporu(cevap, bool(sorular), profil, " ".join([aciklama, *cevaplar]), foto_verisi is not None)
+    raporu_kaydet(rapor, aciklama, kullanici_id)
+    return rapor
+
+
+@router.get("/is-bilgisi", response_model=YeniIslemRaporu)
+def is_bilgisi(is_turu: str, miktar: float | None = None, fiyat_temeli: str = "malzeme_dahil") -> YeniIslemRaporu:
+    """"Teklifim var" girişi raporsuz çalışır: fiyatın paketleri, kaynakları ve tarihi tablodan aynı biçimde gelir.
+    Model çağrılmaz, kayıt açılmaz."""
+    is_ = IS_FIYATLARI.get(is_turu)
+    if is_ is None:
+        raise HTTPException(404, "Bu iş fiyat tablosunda yok.")
+    rapor = YeniIslemRaporu(
+        job_type=is_turu, needs_more_info=False, questions=[], scope=None,
+        quantity=Miktar(value=miktar if miktar and miktar > 0 else None, unit=is_["birim"]),
+        price_basis=fiyat_temeli if fiyat_temeli in FIYAT_TEMELLERI else "malzeme_dahil",
+        work_steps=[], duration=None, assumptions=[], safety_warning=None,
+    )
+    paketleri_hesapla(rapor)
+    return rapor
 
 
 def ndjson(veri: dict) -> str:
@@ -456,10 +559,12 @@ def yeni_islem_akisi(
     kat: str = Form(""),
     bina_yasi: str = Form(""),
     isinma: str = Form(""),
+    authorization: str | None = Header(None),
 ) -> StreamingResponse:
     """/yeni-islem ile aynı rapor, satır satır JSON akışıyla: önce bekleme ekranının adımları
     ({"asama": 1, "metin": "İşi anlıyorum"}), en sonda {"rapor": {...}} ya da {"hata": "...", "durum": 502}.
-    Girdi hataları akış başlamadan normal 400 olarak döner."""
+    Girdi hataları akış başlamadan normal 400, süresi dolmuş oturum 401 olarak döner."""
+    kullanici_id = rapor_sahibi(authorization)
     profil = dict(ustalik=ustalik, oturma=oturma, kat=kat, bina_yasi=bina_yasi, isinma=isinma)
     metin, foto_verisi, foto_turu = yeni_islem_hazirla(aciklama, foto, sorular, cevaplar, profil)
 
@@ -475,6 +580,7 @@ def yeni_islem_akisi(
                     rapor = yeni_islem_raporu(
                         cevap, bool(sorular), profil, " ".join([aciklama, *cevaplar]), foto_verisi is not None
                     )
+                    raporu_kaydet(rapor, aciklama, kullanici_id)
                     yield ndjson({"rapor": rapor.model_dump(mode="json")})
         except HTTPException as e:
             yield ndjson({"hata": e.detail, "durum": e.status_code})

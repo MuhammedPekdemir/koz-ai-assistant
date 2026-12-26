@@ -18,14 +18,14 @@ Geçmiş raporlar: GET /gecmis (tüm raporların özeti, kapsam dışı cevaplar
 
 Giriş: POST /kayit ve POST /giris bir anahtar (token) döndürür. İstemci bunu her istekte
 "Authorization: Bearer <token>" başlığıyla gönderir. Giriş yapan kişinin analizleri ona bağlanır;
-/gecmis ve /profil girişsiz çalışmaz ve sadece o kişinin raporlarını gösterir.
+Yeni iş raporları YeniIsler tablosuna kaydedilir (GET /yeni-isler). /gecmis, /yeni-isler ve /profil girişsiz çalışmaz ve sadece o kişinin raporlarını gösterir.
 """
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from koz import anlasma, ariza, ek_is, havuz, hesap, teklif, yeni_is
+from koz import anlasma, ariza, ek_is, havuz, hesap, kayitli_is, teklif, yeni_is
 from koz.ayarlar import ARAYUZ_DOSYASI, ARAYUZ_KLASORU
 
 app = FastAPI(title="Koz")
@@ -38,7 +38,7 @@ def ana_sayfa() -> FileResponse:
     return FileResponse(ARAYUZ_DOSYASI)
 
 
-for bolum in (ariza, yeni_is, anlasma, teklif, ek_is, havuz):
+for bolum in (ariza, yeni_is, kayitli_is, anlasma, teklif, ek_is, havuz):
     app.include_router(bolum.router)
 
 # React derlemesinin JS/CSS dosyaları (npm run build ile frontend/dist oluşur)

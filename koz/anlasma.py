@@ -3,6 +3,7 @@
 import json
 import re
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Form, HTTPException, Header
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -74,7 +75,7 @@ def anlasma_ozeti_hazirla(
     belirsiz = [k for k in dict.fromkeys(netlesecek or []) if k in konular and k not in secili]
     # Fiyatlı işte dahil olmayan ek kalemler, tablo dışı işte teklifte hariç yazılmış kapsam kalemleri
     haric_adlari = {k: e["ad"] for k, e in is_["ek_kalemler"].items()} if fiyatli else konular
-    haric = [kucuk_harf(a) for k, a in haric_adlari.items() if k not in secili and k not in belirsiz]
+    haric = [kucuk_harf(a) for k, a in haric_adlari.items() if k not in secili and k not in belirsiz and not (k == "montaj" and fiyat_temeli == "sadece_iscilik")]
     bos = "____"
 
     # Tablo KDV hariç: KDV dahil toplam KDV hariç karşılığıyla kıyaslanır. Tablo dışı işte kıyas yok
@@ -84,12 +85,17 @@ def anlasma_ozeti_hazirla(
     )
     odeme = odeme or VARSAYILAN_ODEME
 
-    dahil = ["işçilik"] + (["malzeme"] if fiyat_temeli != "sadece_iscilik" else []) + [kucuk_harf(konular[k]) for k in secili]
+    # İç kapıda tablo fiyatı kapının kendisidir: montaj dahil değilse "işçilik dahil" yazılmaz
+    iscilik = fiyat_temeli == "sadece_iscilik"
+    montaj_ayri = fiyatli and "montaj" in is_["ek_kalemler"] and "montaj" not in secili and not iscilik
+    dahil = ([] if montaj_ayri else ["işçilik"]) + (["malzeme"] if fiyat_temeli != "sadece_iscilik" else []) + [kucuk_harf(konular[k]) for k in secili]
     malzeme = (
         f"Paket: {PAKET_ADLARI[paket]}, {', '.join(ilk_harf_kucuk(m) for m in is_['paketler'][paket]['malzeme'])}. "
         "Marka ve model yazılı belirtilecek."
         if fiyatli else "Malzeme: marka ve model yazılı belirtilecek."
     )
+    if iscilik:
+        malzeme += " Malzemeyi ev sahibi alacak."
     maddeler = [
         f"İş: {ad}, " + (f"{sayi_yazisi(miktar)} {birim_yazisi}." if miktar and birim_yazisi else "miktar keşifte belirlenecek."),
         malzeme,
@@ -260,6 +266,16 @@ class EkIsKaydi(BaseModel):
     tarih: date
 
 
+class TeslimDurumu(BaseModel):
+    """İş bitince yapılan kontrolün son hali. Maddeler anahtarla tutulur, işaretlenmeyen madde iki listede de yoktur."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tamam: list[str] = Field(default=[], max_length=80)
+    eksik: list[str] = Field(default=[], max_length=80)
+    aciklama: str = Field(default="", max_length=500)
+
+
 class KayitliAnlasma(BaseModel):
     id: int
     zaman: str
@@ -267,16 +283,102 @@ class KayitliAnlasma(BaseModel):
     toplam: int | None
     girdi: AnlasmaGirdisi
     ek_isler: list[EkIsKaydi]
+    # Teslim kontrolü hiç yapılmadıysa boş
+    teslim: TeslimDurumu | None = None
 
 
 MAKS_EK_IS = 30
+ANLASMA_ALANLARI = "Id, OlusturmaZamani, Baslik, Toplam, Girdi, EkIsler, Teslim"
 
 
 def anlasma_satiri(r) -> KayitliAnlasma:
     return KayitliAnlasma(
         id=r.Id, zaman=r.OlusturmaZamani.isoformat(), baslik=r.Baslik, toplam=r.Toplam,
         girdi=AnlasmaGirdisi.model_validate_json(r.Girdi), ek_isler=json.loads(r.EkIsler),
+        teslim=TeslimDurumu.model_validate_json(r.Teslim) if r.Teslim else None,
     )
+
+
+# ---------------------------------------------------------------- Teslim kontrolü
+# İş bitince, son ödemeden önce. Maddeler teslim listesinden, anlaşmada dahil olanlardan ve kabul edilen ek işlerden gelir
+
+class TeslimMaddesi(BaseModel):
+    key: str
+    group: Literal["is", "anlasma", "belge"]
+    text: str
+
+
+class TeslimIstegi(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    girdi: AnlasmaGirdisi
+    ek_isler: list[EkIsKaydi] = Field(default=[], max_length=MAKS_EK_IS)
+    teslim: TeslimDurumu = TeslimDurumu()
+
+
+class TeslimSonucu(BaseModel):
+    items: list[TeslimMaddesi]
+    # eksik: en az bir eksik var. bekliyor: bakılmamış madde var. hazir: hepsi tamam
+    level: Literal["eksik", "bekliyor", "hazir"]
+    text: str
+    # Anlaşma toplamı ve kabul edilen ek işler. Anlaşmada toplam yazılmadıysa boş
+    total: int | None
+    payment: str
+    # Eksik varsa ustaya gönderilecek mesaj
+    message: str | None
+
+
+def teslim_maddeleri(g: AnlasmaGirdisi, ek_isler: list[EkIsKaydi]) -> list[TeslimMaddesi]:
+    if g.is_turu in IS_FIYATLARI:
+        is_ = IS_FIYATLARI[g.is_turu]
+        isler, konular = is_["teslim_listesi"], kapsam_konulari(is_)
+    else:
+        isler, konular = [], fiyatsiz_konular(g.kapsam)
+    maddeler = [TeslimMaddesi(key=f"is{i}", group="is", text=m) for i, m in enumerate(isler, 1)]
+    maddeler += [
+        TeslimMaddesi(key=f"dahil_{k}", group="anlasma", text=f"{konular[k]} yapılmış olsun.")
+        for k in dict.fromkeys(g.ekler) if k in konular
+    ]
+    maddeler += [
+        TeslimMaddesi(key=f"ek{i}", group="anlasma", text=f"Ek iş: {e.ad} ({tl_yazisi(e.tutar)}) yapılmış olsun.")
+        for i, e in enumerate(ek_isler, 1)
+    ]
+    maddeler.append(TeslimMaddesi(key="temizlik", group="anlasma", text="Moloz ve atıklar götürülmüş, alan temiz bırakılmış olsun."))
+    # Garanti maddesi bazı işlerin kendi listesinde var
+    if not any("garanti" in kucuk_harf(m) for m in isler):
+        maddeler.append(TeslimMaddesi(key="garanti", group="belge", text="İşçilik garantisini yazılı al."))
+    maddeler.append(TeslimMaddesi(key="fatura", group="belge", text="Malzeme ve işçilik için fiş ya da faturayı al."))
+    return maddeler
+
+
+def teslimi_degerlendir(g: AnlasmaGirdisi, ek_isler: list[EkIsKaydi], d: TeslimDurumu) -> TeslimSonucu:
+    maddeler = teslim_maddeleri(g, ek_isler)
+    eksikler = [m for m in maddeler if m.key in d.eksik]
+    bakilmayan = [m for m in maddeler if m.key not in d.eksik and m.key not in d.tamam]
+    toplam = int(g.toplam) + sum(e.tutar for e in ek_isler) if g.toplam else None
+    mesaj = None
+    if eksikler:
+        duzey, yazi = "eksik", f"{len(eksikler)} eksik var. Eksikler tamamlanmadan son ödemeyi yapma, ustaya yazılı ilet."
+        satirlar = [f"Merhaba {g.usta_adi}," if g.usta_adi else "Merhaba,", "İşi kontrol ettim, şu maddelerde eksik var:"]
+        satirlar += [f"- {m.text}" for m in eksikler]
+        aciklama = noktali_virgulsuz(" ".join(d.aciklama.split()))
+        if aciklama:
+            satirlar.append(f"Not: {aciklama}")
+        satirlar.append("Bunlar tamamlanınca son ödemeyi yapacağım. Ne zaman gelebilirsin?")
+        mesaj = "\n".join(satirlar)
+    elif bakilmayan:
+        duzey, yazi = "bekliyor", f"{len(bakilmayan)} maddeye daha bakmadın. Hepsine bakmadan son ödemeyi yapma."
+    else:
+        duzey, yazi = "hazir", "Bütün maddeler tamam. Son ödemeyi yapabilirsin, ödemeyi de yazılı belgele."
+    return TeslimSonucu(
+        items=maddeler, level=duzey, text=yazi, total=toplam, payment=g.odeme or VARSAYILAN_ODEME, message=mesaj,
+    )
+
+
+@router.post("/teslim-kontrol", response_model=TeslimSonucu)
+def teslim_kontrol(istek: TeslimIstegi) -> TeslimSonucu:
+    """Teslim maddeleri, sonuç ve eksikler için ustaya mesaj. Model çağrılmaz, girişsiz de çalışır."""
+    return teslimi_degerlendir(anlasma_girdisini_temizle(istek.girdi), istek.ek_isler, istek.teslim)
 
 
 @router.get("/anlasmalar", response_model=list[KayitliAnlasma])
@@ -284,7 +386,7 @@ def anlasmalar(authorization: str | None = Header(None)) -> list[KayitliAnlasma]
     kullanici_id = giris_gerekli(authorization)
     with baglan() as baglanti:
         satirlar = baglanti.execute(
-            "SELECT Id, OlusturmaZamani, Baslik, Toplam, Girdi, EkIsler FROM Anlasmalar"
+            f"SELECT {ANLASMA_ALANLARI} FROM Anlasmalar"
             " WHERE KullaniciId = ? ORDER BY Id DESC",
             kullanici_id,
         ).fetchall()
@@ -300,7 +402,8 @@ def anlasma_kaydet(girdi: AnlasmaGirdisi, authorization: str | None = Header(Non
     with baglan() as baglanti:
         satir = baglanti.execute(
             "INSERT INTO Anlasmalar (KullaniciId, IsTuru, Baslik, Toplam, Girdi)"
-            " OUTPUT INSERTED.Id, INSERTED.OlusturmaZamani, INSERTED.Baslik, INSERTED.Toplam, INSERTED.Girdi, INSERTED.EkIsler"
+            " OUTPUT INSERTED.Id, INSERTED.OlusturmaZamani, INSERTED.Baslik, INSERTED.Toplam, INSERTED.Girdi,"
+            " INSERTED.EkIsler, INSERTED.Teslim"
             " VALUES (?, ?, ?, ?, ?)",
             kullanici_id, g.is_turu, ozet.title, int(g.toplam) if g.toplam else None, g.model_dump_json(),
         ).fetchone()
@@ -315,7 +418,7 @@ def ek_isleri_ekle(anlasma_id: int, ekler: list[EkIsKaydi], authorization: str |
         raise HTTPException(400, "Eklenecek ek iş yok.")
     with baglan() as baglanti:
         satir = baglanti.execute(
-            "SELECT Id, OlusturmaZamani, Baslik, Toplam, Girdi, EkIsler FROM Anlasmalar WHERE Id = ? AND KullaniciId = ?",
+            f"SELECT {ANLASMA_ALANLARI} FROM Anlasmalar WHERE Id = ? AND KullaniciId = ?",
             anlasma_id, kullanici_id,
         ).fetchone()
         if satir is None:
@@ -328,6 +431,20 @@ def ek_isleri_ekle(anlasma_id: int, ekler: list[EkIsKaydi], authorization: str |
         baglanti.execute("UPDATE Anlasmalar SET EkIsler = ? WHERE Id = ?", metin, anlasma_id)
     kayit.ek_isler = hepsi
     return kayit
+
+
+@router.put("/anlasmalar/{anlasma_id}/teslim")
+def teslimi_kaydet(anlasma_id: int, teslim: TeslimDurumu, authorization: str | None = Header(None)) -> dict:
+    """Teslim kontrolünün son halini saklar. Her işarette yeniden yazılır."""
+    kullanici_id = giris_gerekli(authorization)
+    with baglan() as baglanti:
+        degisen = baglanti.execute(
+            "UPDATE Anlasmalar SET Teslim = ? WHERE Id = ? AND KullaniciId = ?",
+            teslim.model_dump_json(), anlasma_id, kullanici_id,
+        ).rowcount
+    if not degisen:
+        raise HTTPException(404, "Anlaşma bulunamadı.")
+    return {"tamam": True}
 
 
 @router.delete("/anlasmalar/{anlasma_id}")
