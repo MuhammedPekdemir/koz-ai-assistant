@@ -33,7 +33,7 @@ Süpürgelik, eski zemin sökümü ve gerekirse şap ayrı kalem.
 | Orta: 10 mm, AC4, nem bariyerli şilte |  | 650–950 | 150–250 | 2 | [istanbuldekorboya, 2026-11-20](https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026): 650–850 · [canfleks, 2026-11-18](https://www.canfleks.com/laminat-parke-fiyatlari/): 10 mm ürün 595–685 + işçilik (hesap) |
 | İyi: 12 mm, AC5, ses yalıtımlı şilte |  | 750–1.150 | 150–250 | 2 | [istanbuldekorboya, 2026-11-20](https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026): AC3'e göre +200–300 (hesap) · [canfleks, 2026-11-18](https://www.canfleks.com/laminat-parke-fiyatlari/): 8/12 mm ürün 575–735 + işçilik (hesap) |
 
-Ek kalemler: Eski zemin sökümü 50–100 TL/m² ([istanbuldekorboya](https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026)); Süpürgelik 80–150 TL/mt ([istanbuldekorboya](https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026)); Zemin tesviyesi (self-leveling): fiyat yok, laminat altı için kaynak bulunamadı (2026-11-23). Eski 550–900 TL/m² fayans altı şap fiyatıydı, kaldırıldı.
+Ek kalemler: Eski zemin sökümü 50–100 TL/m² ([istanbuldekorboya](https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026)); Süpürgelik 80–150 TL/mt ([istanbuldekorboya](https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026)); Zemin tesviyesi 150–250 TL/m² ([istanbuldekorboya, 2026-11-20](https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026), 19 Aralık 2026'da okundu). Eski 550–900 TL/m² fayans altı şap fiyatıydı, kaldırıldı.
 Fiyatı bulunamayan ek kalemler (ekranda "ayrı ücret çıkabilir" diye görünür): Eşik ve geçiş profili, Kapı altı kesimi, Kat ve asansörsüz taşıma.
 
 ## Fayans ve seramik (TL/m², malzeme dahil)
@@ -44,8 +44,8 @@ Fiyat işçilik ile malzemenin toplamı olarak hesaplandı. Tek usta ile kurumsa
 | --- | --- | --- | --- | --- | --- |
 | Ekonomik: Standart seramik, 30x60 | Tek usta | 750–1.150 | 450–700 | 1 | [istanbuldekorboya, 2026-07-23](https://istanbuldekorboya.com/blog/fayans-seramik-iscilik-fiyatlari-2026): işçilik 450–700 · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): ekonomik seramik 280–450 (hesap) |
 | Ekonomik: Standart seramik, 30x60 | Kurumsal firma | 1.550–2.050 | 1.250–1.600 | 1 | [dek-mar, 2026-11-04](https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari): işçilik 1.250–1.600, KDV hariç · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): 280–450 (hesap) |
-| Orta: Porselen, 60x60 | Tek usta | 1.150–2.050 | 450–700 | 1 | [istanbuldekorboya, 2026-07-23](https://istanbuldekorboya.com/blog/fayans-seramik-iscilik-fiyatlari-2026): işçilik 450–700 · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): porselen 700–1.350 (hesap) |
-| Orta: Porselen, 60x60 | Kurumsal firma | 1.950–2.950 | 1.250–1.600 | 1 | [dek-mar, 2026-11-04](https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari): işçilik 1.250–1.600 · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): 700–1.350 (hesap) |
+| Orta: Porselen seramik | Tek usta | 1.150–2.050 | 450–700 | 1 | [istanbuldekorboya, 2026-07-23](https://istanbuldekorboya.com/blog/fayans-seramik-iscilik-fiyatlari-2026): işçilik 450–700 · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): porselen 700–1.350 (hesap) |
+| Orta: Porselen seramik | Kurumsal firma | 1.950–2.950 | 1.250–1.600 | 1 | [dek-mar, 2026-11-04](https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari): işçilik 1.250–1.600 · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): 700–1.350 (hesap) |
 | İyi: Büyük ebat, 60x120 | Tek usta | 1.400–2.700 | 700–1.000 | 1 | [istanbuldekorboya, 2026-07-23](https://istanbuldekorboya.com/blog/fayans-seramik-iscilik-fiyatlari-2026): işçilik 700–1.000 · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): 700–1.700 (hesap) |
 | İyi: Büyük ebat, 60x120 | Kurumsal firma | 2.500–4.100 | 1.800–2.400 | 1 | [dek-mar, 2026-11-04](https://dek-mar.com.tr/blog/fayans-iscilik-fiyatlari): işçilik 1.800–2.400; anahtar teslim 3.000–4.800 · [karekod, 2026-09-17](https://www.karekod.org/blog/fayans-fiyatlari/): 700–1.700 (hesap) |
 
@@ -80,13 +80,15 @@ Fiyatı bulunamayan ek kalemler (ekranda "ayrı ücret çıkabilir" diye görün
 
 Kapı fiyatıdır, montaj dahil değildir. Kaynaklar kasa ve pervazın dahil olup olmadığını yazmıyor.
 
+Ek kalemler: Montaj 1.300–2.000 TL/adet ([erzdizayn, 2026-11-29](https://www.erzdizayn.com/ic-kapi-fiyat-hesaplama/), 19 Aralık 2026'da okundu). Kapı başına işçilik, KDV hariç Türkiye ortalaması: amerikan panel 1.280, PVC kaplı 1.420, lake 1.960 (yuvarlandı). İstanbul'a özel kaynak bulunamadı.
+
 | Paket | Kim yapar | Aralık | Sadece işçilik | Kaynak sayısı | Kaynaklar |
 | --- | --- | --- | --- | --- | --- |
 | Ekonomik: Amerikan panel kapı |  | 3.000–6.500 | — | 3 | [kapitoptancisi, 2026-10-27](https://www.kapitoptancisi.com/oda-kapi-fiyatlari/): 3.000–7.000 · [kapifiyatlari, 2026-08-04](https://www.kapifiyatlari.com/kapi-fiyatlari-ne-kadar/): 2.500–6.500 · [gelaldepodan, 2026-07-13](https://www.gelaldepodan.com/kapi-fiyatlari-ev-ici/): 2.250'den |
 | Orta: Melamin kapı |  | 4.000–8.500 | — | 3 | [kapitoptancisi, 2026-10-27](https://www.kapitoptancisi.com/oda-kapi-fiyatlari/): 4.000–8.500 · [kapifiyatlari, 2026-08-04](https://www.kapifiyatlari.com/kapi-fiyatlari-ne-kadar/): 3.000–9.000 · [gelaldepodan, 2026-07-13](https://www.gelaldepodan.com/kapi-fiyatlari-ev-ici/): 3.599'dan |
 | İyi: Lake kapı |  | 9.500–15.000 | — | 3 | [kapitoptancisi, 2026-10-27](https://www.kapitoptancisi.com/oda-kapi-fiyatlari/): 9.500–15.000 · [kapifiyatlari, 2026-08-04](https://www.kapifiyatlari.com/kapi-fiyatlari-ne-kadar/): 8.000–20.000 · [gelaldepodan, 2026-07-13](https://www.gelaldepodan.com/kapi-fiyatlari-ev-ici/): 4.500'den |
 
-Fiyatı bulunamayan ek kalemler (ekranda "ayrı ücret çıkabilir" diye görünür): Montaj, Eski kapının sökümü ve atılması, Kilit ve kapı kolu, Kasa ve pervaz.
+Fiyatı bulunamayan ek kalemler (ekranda "ayrı ücret çıkabilir" diye görünür): Eski kapının sökümü ve atılması, Kilit ve kapı kolu, Kasa ve pervaz.
 
 ## Mutfak dolabı (TL/metre, tül metre, alt ve üst dolap birlikte)
 
@@ -131,7 +133,7 @@ Bu bölümdeki metinler kaynak taraması değil, rapora sabit olarak eklenen bil
 
 ### Fayans ve seramik
 
-- Ortanın ekonomikten farkı: 60x60 porselen, C2 yapıştırıcı
+- Ortanın ekonomikten farkı: porselen seramik, C2 yapıştırıcı
 - İyinin ortadan farkı: 60x120 büyük ebat, esnek C2 S1 yapıştırıcı, daha az derz
 - Teslim listesi: Fayanslara hafifçe vur, kof (boş) ses gelmesin. Derzler eşit genişlikte, dolu ve temiz olsun. Duvar şakulünde olsun, uzun bir cetvelle bak. Zeminde su gidere doğru aksın, birikinti kalmasın. Köşe ve küvet birleşimlerinde silikon düzgün çekilmiş olsun. Kırık, çatlak ya da kenarı kopuk fayans olmasın.
 

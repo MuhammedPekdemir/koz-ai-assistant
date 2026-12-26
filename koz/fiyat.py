@@ -63,18 +63,22 @@ def ek_tahmini(is_: dict, anahtar: str, miktar: float | None) -> list[int] | Non
     return None
 
 
-def paket_birim_araligi(is_: dict, paket: str, fiyat_temeli: str) -> list[int]:
-    """Paketin ek kalemsiz birim fiyat aralığı; fayansta iki satırın en düşüğü ve en yükseği."""
-    fiyatlar = [s.get(fiyat_temeli) or s["malzeme_dahil"] for s in is_["paketler"][paket]["satirlar"]]
+def paket_birim_araligi(is_: dict, paket: str, fiyat_temeli: str) -> list[int] | None:
+    """Paketin ek kalemsiz birim fiyat aralığı; fayansta iki satırın en düşüğü ve en yükseği.
+    İşte sadece işçilik fiyatı yoksa (kapı, pencere, dolap) None: işçilik teklifi malzemeli fiyatla kıyaslanmaz."""
+    fiyatlar = [s.get(fiyat_temeli) for s in is_["paketler"][paket]["satirlar"]]
+    if not all(fiyatlar):
+        return None
     return [min(f[0] for f in fiyatlar), max(f[1] for f in fiyatlar)]
 
 
 def beklenen_aralik(is_: dict, paket: str, miktar: float | None, fiyat_temeli: str, dahil: list[str]) -> list[int] | None:
     """Paketin toplam aralığı ve dahil ek kalemlerin tahmini. Fayansta tek usta ve kurumsal satırların
-    en düşüğü ile en yükseği alınır. Miktar yoksa karşılaştırma yapılamaz."""
-    if not miktar:
+    en düşüğü ile en yükseği alınır. Miktar ya da bu temelde fiyat yoksa karşılaştırma yapılamaz."""
+    birim = paket_birim_araligi(is_, paket, fiyat_temeli)
+    if not miktar or not birim:
         return None
-    alt, ust = (x * miktar for x in paket_birim_araligi(is_, paket, fiyat_temeli))
+    alt, ust = (x * miktar for x in birim)
     for k in dahil:
         tahmin = ek_tahmini(is_, k, miktar)
         if tahmin:
@@ -93,13 +97,13 @@ def toplam_kontrolu(toplam: int | None, aralik: list[int] | None) -> ToplamKontr
         return ToplamKontrolu(level="cok_yuksek", text="Bu toplam beklenenden çok yüksek. Rakamı kontrol et, fazladan bir sıfır olabilir.")
     if toplam > ust * (1 + ARALIK_PAYI):
         fark = round((toplam / ust - 1) * 100)
-        return ToplamKontrolu(level="yuksek", text=f"Bu toplam önerdiğimiz aralığın %{fark} üstünde. Fiyata dahil olanları tekrar sor.")
+        return ToplamKontrolu(level="yuksek", text=f"Bu toplam beklediğimiz aralığın %{fark} üstünde. Fiyata dahil olanları tekrar sor.")
     if toplam < alt * (1 - ARALIK_PAYI):
         return ToplamKontrolu(
             level="dusuk",
             text="Bu toplam aralığın altında. Malzeme ya da kapsam eksik olabilir, 'dahil değil' maddelerini kontrol et.",
         )
-    return ToplamKontrolu(level="normal", text="Toplam önerdiğimiz aralıkta.")
+    return ToplamKontrolu(level="normal", text="Toplam beklediğimiz aralıkta.")
 
 
 def fiyatsiz_konular(kalemler: list[str]) -> dict[str, str]:

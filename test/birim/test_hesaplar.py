@@ -127,8 +127,8 @@ def test_miktar_yoksa_aralik_yok():
 
 def test_fiyati_olmayan_ek_kalem_araliga_eklenmez():
     is_ = IS_FIYATLARI["laminat_parke"]
-    # zemin_duzeltme tabloda fiyatsız (gerekirse kalemi)
-    assert beklenen_aralik(is_, "ekonomik", 20, "malzeme_dahil", ["zemin_duzeltme"]) == [
+    # esik_profil tabloda fiyatsız
+    assert beklenen_aralik(is_, "ekonomik", 20, "malzeme_dahil", ["esik_profil"]) == [
         LAMINAT_EKO[0] * 20, LAMINAT_EKO[1] * 20,
     ]
 
@@ -264,7 +264,7 @@ def test_garanti_ve_kdv_uyarilari():
 
 def test_teklif_ile_rapor_miktari_farkliysa_uyarilir():
     u = teklif_uyarilari(teklif(warranty_years=2, vat="dahil", materials=["x"]), "malzeme_dahil", "malzeme_dahil", 30, 20, "m²")
-    assert u == ["Teklifte 30 m², raporda 20 m² yazıyor. Ölçüyü kontrol et."]
+    assert u == ["Teklifte 30 m² yazıyor, senin verdiğin ölçü 20 m². Kontrol et."]
 
 
 # ---------------------------------------------------------------- model rakam uydurmasın

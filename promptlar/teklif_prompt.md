@@ -18,7 +18,7 @@ Teklifi yorumlama. Pahalı, ucuz, iyi ya da kötü deme. Fiyat önerme, tahmin y
 10. `warranty_years`: işçilik garantisi yıl olarak ("6 ay" → `0.5`). Yazılmamışsa `null`.
 11. `duration_days`: işin süresi gün olarak ("1 hafta" → `7`). Yazılmamışsa `null`.
 12. `scope`: mesajdaki her kapsam anahtarı için bir değer:
-    - `dahil`: teklifte bu kalemin fiyata dahil olduğu açıkça yazıyor ya da kalem olarak fiyatlanmış.
+    - `dahil`: teklifte bu kalemin fiyata dahil olduğu açıkça yazıyor ya da kalem olarak fiyatlanmış. İşin nasıl yapılacağını anlatan bilgi de buna girer: "silikonlu boya, 2 kat" yazıyorsa iki kat boya `dahil`, astar geçmiyorsa astar `yazilmamis`.
     - `haric`: "hariç", "ayrıca ücretlendirilir", "müşteriye ait" yazıyor.
     - `yazilmamis`: teklifte hiç geçmiyor ya da dahil mi belli değil. Emin değilsen `yazilmamis`.
 13. Metin alanlarında noktalı virgül kullanma.

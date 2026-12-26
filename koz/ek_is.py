@@ -132,7 +132,10 @@ def ek_is_araligi(g: AnlasmaGirdisi, anahtar: str | None, k: EkIsKalemiOkuma) ->
     if anahtar == "miktar_artisi":
         if not k.quantity or k.unit != is_["birim"] or g.paket not in PAKET_SIRASI:
             return None
-        alt, ust = paket_birim_araligi(is_, g.paket, g.fiyat_temeli)
+        birim = paket_birim_araligi(is_, g.paket, g.fiyat_temeli)
+        if not birim:
+            return None
+        alt, ust = birim
         return [int(round(alt * k.quantity, -2)), int(round(ust * k.quantity, -2))]
     e = is_["ek_kalemler"].get(anahtar)
     if not e or not e["fiyat"]:
@@ -227,6 +230,11 @@ def ek_isi_degerlendir(g: AnlasmaGirdisi, onceki: int, o: EkIsOkuma, metin: str,
         toplam_yazisi = ", ".join(parcalar) + f". Kabul edersen yeni toplam {tl_yazisi(yeni)}."
         if tutarsiz:
             toplam_yazisi += " Tutarı yazılmayan kalemler hariç."
+        if {g.kdv, o.vat} == {"dahil", "haric"}:
+            toplam_yazisi += (
+                f" Anlaşma KDV {'dahil' if g.kdv == 'dahil' else 'hariç'}, bu talep KDV {'dahil' if o.vat == 'dahil' else 'hariç'}."
+                " Toplamı aynı KDV durumuyla yazılı iste."
+            )
 
     uyarilar = [YAZILI_ONAY_UYARISI]
     if tutarsiz:

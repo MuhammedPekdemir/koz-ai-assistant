@@ -136,7 +136,7 @@
         "kaynak": null
       }
     },
-    "kapsam_ek": {"astar_iki_kat": "Astar ve iki kat boya"},
+    "kapsam_ek": {"astar": "Astar", "iki_kat": "İki kat boya"},
     "ustaya_sor": [
       {"soru": "Fiyata astar ve iki kat boya dahil mi?", "hayirsa": "Tek kat boya yarım kalır, ek kat sonradan ayrı ücret olur."},
       {"soru": "Çatlak ve delik tamiri dahil mi?", "hayirsa": "Macun ve zımpara ayrı kalem olarak çıkar."},
@@ -252,9 +252,9 @@
         "ipuclari": ["tesviye", "şap", "eğri", "düzelt", "bozuk"],
         "birim": "m2",
         "gerekirse": true,
-        "fiyat": null,
-        "kaynak": null,
-        "_not": "Eski 550–900 TL/m² fayans altı şap fiyatıydı, laminat altı kısmi tesviye için yanlış ölçek. 2026-11-23 taramasında laminat altı self-leveling için İstanbul m² fiyatı veren kaynak bulunamadı."
+        "fiyat": [150, 250],
+        "kaynak": {"ad": "istanbuldekorboya", "url": "https://istanbuldekorboya.com/blog/parke-doseme-iscilik-fiyatlari-2026", "tarih": "2026-11-20"},
+        "_not": "Laminat altında 3-4 mm'den fazla kot farkı için şap ya da tesviye şapı. 550–900 TL/m² fayans altı şap fiyatıdır, burada kullanılmaz."
       },
       "esik_profil": {
         "ad": "Eşik ve geçiş profili",
@@ -344,11 +344,11 @@
         ]
       },
       "orta": {
-        "tanim": "Porselen, 60x60",
+        "tanim": "Porselen seramik",
         "kime": "Banyo, mutfak, çoğu ev",
-        "fark": "60x60 porselen, C2 yapıştırıcı",
+        "fark": "porselen seramik, C2 yapıştırıcı",
         "malzeme": [
-          "Porselen seramik 60x60",
+          "Porselen seramik",
           "C2 yapıştırıcı"
         ],
         "satirlar": [
@@ -712,6 +712,7 @@
     "birim": "adet",
     "onerilen_paket": "orta",
     "not": "Kapı fiyatıdır, montaj dahil değildir. Kaynaklar kasa ve pervazın dahil olup olmadığını yazmıyor.",
+    "fiyat_etiketi": "kapı fiyatı, montaj hariç",
     "paketler": {
       "ekonomik": {
         "tanim": "Amerikan panel kapı",
@@ -782,8 +783,9 @@
         "ad": "Montaj",
         "ipuclari": ["montaj", "tak"],
         "birim": "adet",
-        "fiyat": null,
-        "kaynak": null
+        "fiyat": [1300, 2000],
+        "kaynak": {"ad": "erzdizayn", "url": "https://www.erzdizayn.com/ic-kapi-fiyat-hesaplama/", "tarih": "2026-11-29"},
+        "_not": "Kapı başına işçilik, KDV hariç Türkiye ortalaması: amerikan panel 1.280, PVC kaplı 1.420, lake 1.960. 100 TL'ye yuvarlandı."
       },
       "eski_kapi_sokumu": {
         "ad": "Eski kapının sökümü ve atılması",
@@ -839,6 +841,7 @@
     "tarih": "2026-11-24",
     "onerilen_paket": "orta",
     "not": "Alt ve üst dolap birlikte, tül metre fiyatıdır. Tezgah, evye ve ankastre cihazlar hariç. Kaynaklar montajın dahil olup olmadığını açık yazmıyor.",
+    "fiyat_etiketi": "tezgah, evye ve cihazlar hariç",
     "paketler": {
       "ekonomik": {
         "tanim": "Melamin kapak",

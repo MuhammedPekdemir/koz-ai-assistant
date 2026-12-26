@@ -98,6 +98,8 @@ class KapsamMaddesi(BaseModel):
     estimate: list[int] | None
     # Sadece yerinde görülürse gereken kalem: tahmini gösterilir, eşitlenmiş toplama eklenmez
     optional: bool
+    # Ayrı fiyatlanan ek kalem mi. İşin kendi parçası olan maddede (iki kat boya gibi) False: aralığa eklenmesi gerekmez
+    extra: bool = True
 
 
 class TeklifKarari(BaseModel):
@@ -231,12 +233,12 @@ def teklif_karari(toplam: int | None, aralik: list[int] | None, ekonomik: list[i
     if not aralik or not ekonomik:
         return TeklifKarari(
             level="belirsiz", label="Miktar yok",
-            text="Teklifte ve raporda miktar yok, fiyatı karşılaştıramadık. Ölçüyü teklife yazdır.",
+            text="Ölçü belli değil, fiyatı karşılaştıramadık. Ölçüyü teklife yazdır.",
         )
     if toplam > aralik[1] * (1 + ARALIK_PAYI):
         fark = round((toplam / aralik[1] - 1) * 100)
         return TeklifKarari(
-            level="pahali", label="Pahalı", text=f"Önerdiğimiz aralığın %{fark} üstünde. Fiyata dahil olanları tekrar sor."
+            level="pahali", label="Pahalı", text=f"Beklediğimiz aralığın %{fark} üstünde. Fiyata dahil olanları tekrar sor."
         )
     if toplam < ekonomik[0] * (1 - ARALIK_PAYI):
         return TeklifKarari(level="supheli_ucuz", label="Şüpheli ucuz", text="Çok ucuz, kapsam veya malzeme eksik olabilir.")
@@ -245,7 +247,7 @@ def teklif_karari(toplam: int | None, aralik: list[int] | None, ekonomik: list[i
         return TeklifKarari(
             level="normal", label="Normal", text=f"Fiyat {ad} paketin altında. Malzemenin {ad} paket olduğunu yazılı iste."
         )
-    return TeklifKarari(level="normal", label="Normal", text="Toplam önerdiğimiz aralıkta.")
+    return TeklifKarari(level="normal", label="Normal", text="Toplam beklediğimiz aralıkta.")
 
 
 def teklif_uyarilari(
@@ -267,7 +269,7 @@ def teklif_uyarilari(
     elif temel == "malzeme_dahil" and not t.materials:
         uyarilar.append("Malzemenin markası ve modeli yazılmamış, yazılı iste.")
     if birim and rapor_miktari and miktar and abs(miktar - rapor_miktari) / rapor_miktari > 0.1:
-        uyarilar.append(f"Teklifte {sayi_yazisi(miktar)} {birim}, raporda {sayi_yazisi(rapor_miktari)} {birim} yazıyor. Ölçüyü kontrol et.")
+        uyarilar.append(f"Teklifte {sayi_yazisi(miktar)} {birim} yazıyor, senin verdiğin ölçü {sayi_yazisi(rapor_miktari)} {birim}. Kontrol et.")
     return uyarilar
 
 
@@ -311,6 +313,9 @@ def fiyatsiz_teklifi_degerlendir(
     )
 
 
+ISCILIK_FIYATI_YOK = "Teklif sadece işçilik. Bu işte sadece işçilik fiyatı verimiz yok, fiyatı yorumlamıyoruz."
+
+
 def malzeme_paketi(t: TeklifOkuma, paket: str) -> str:
     """Kıyaslanacak paket: teklifte malzeme yazılıysa ve model bir pakete denk getirdiyse o paket, değilse rapordaki paket."""
     return t.materials_package if t.materials and t.materials_package in PAKET_SIRASI else paket
@@ -325,7 +330,8 @@ def teklifi_degerlendir(is_turu: str, paket: str, rapor_miktari: float | None, f
     temel = t.price_basis or fiyat_temeli
     kapsam = [
         KapsamMaddesi(
-            key=k, name=ad, status=t.scope.get(k, "yazilmamis"), estimate=ek_tahmini(is_, k, miktar), optional=gerekirse_mi(is_, k)
+            key=k, name=ad, status=t.scope.get(k, "yazilmamis"), estimate=ek_tahmini(is_, k, miktar), optional=gerekirse_mi(is_, k),
+            extra=k in is_["ek_kalemler"],
         )
         for k, ad in kapsam_konulari(is_).items()
     ]
@@ -338,11 +344,15 @@ def teklifi_degerlendir(is_turu: str, paket: str, rapor_miktari: float | None, f
 
     def kiyasla(pk: str) -> PaketKiyasi:
         aralik_ = beklenen_aralik(is_, pk, miktar, temel, dahil)
+        birim_araligi = paket_birim_araligi(is_, pk, temel)
         return PaketKiyasi(
             package=pk,
-            decision=teklif_karari(net, aralik_, ekonomik, pk),
+            decision=(
+                TeklifKarari(level="belirsiz", label="Fiyat yorumlanmadı", text=ISCILIK_FIYATI_YOK)
+                if net and not birim_araligi else teklif_karari(net, aralik_, ekonomik, pk)
+            ),
             range=aralik_,
-            unit_range=paket_birim_araligi(is_, pk, temel),
+            unit_range=birim_araligi,
         )
 
     kiyas_paketi = malzeme_paketi(t, paket)
@@ -393,8 +403,22 @@ def odeme_yazisi(t: TeklifOkuma) -> str:
     return t.payment_terms or VARSAYILAN_ODEME
 
 
+# Ölçüler bu orandan fazla farklıysa küçük teklif büyüğe tamamlanır
+OLCU_PAYI = 0.05
+
+
+def malzeme_tahmini(is_: dict, paket: str, miktar: float | None) -> int | None:
+    """Sadece işçilik teklifine eklenecek malzeme: malzeme dahil ve sadece işçilik fiyatlarının ortaları arasındaki fark."""
+    dolu, iscilik = (paket_birim_araligi(is_, paket, t) for t in ("malzeme_dahil", "sadece_iscilik"))
+    if not miktar or not dolu or not iscilik:
+        return None
+    return yuz_yuvarla((sum(dolu) - sum(iscilik)) / 2 * miktar)
+
+
 def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
     """Kapsam eşitleme: bir teklifte dahil olup diğerinde olmayan kalemin tahmini ortası eksik olanın toplamına eklenir.
+    Ölçüsü küçük teklif en büyük ölçüye tamamlanır. Biri sadece işçilik, diğeri malzeme dahilse işçilik teklifine
+    malzemenin tahmini eklenir, tahmin yoksa o teklif fiyat kıyasına girmez.
     Öneri: şüpheli ucuz olmayanlar arasında eşitlenmiş toplamı en düşük olan (sadece fiyat ve kapsam)."""
     if istek.is_turu not in IS_FIYATLARI:
         return fiyatsiz_teklifleri_karsilastir(istek)
@@ -402,19 +426,36 @@ def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
     sonuclar = [teklifi_degerlendir(istek.is_turu, istek.paket, istek.miktar, istek.fiyat_temeli, t) for t in teklifler]
     durumlar = [{m.key: m.status for m in s.scope} for s in sonuclar]
     sira = range(len(sonuclar))
+    is_ = IS_FIYATLARI[istek.is_turu]
+    temeller = [t.price_basis or istek.fiyat_temeli for t in teklifler]
+    olcu = max((s.quantity for s in sonuclar if s.quantity), default=None)
 
     sutunlar = []
     for i, s in enumerate(sonuclar):
         digerleri = [durumlar[j] for j in sira if j != i]
         ek, eklenen, sorulacak = 0, [], []
+        kiyaslanir = bool(s.net_total)
+        if s.net_total and s.quantity and (olcu - s.quantity) / olcu > OLCU_PAYI:
+            fark = round(olcu - s.quantity, 2)
+            orta = yuz_yuvarla(s.net_total / s.quantity * fark)
+            ek += orta
+            eklenen.append(f"{sayi_yazisi(fark)} {BIRIM_YAZISI[is_['birim']]} ölçü farkı (tahmini {tl_yazisi(orta)})")
+        if temeller[i] == "sadece_iscilik" and "malzeme_dahil" in temeller:
+            orta = malzeme_tahmini(is_, s.package, olcu)
+            if orta:
+                ek += orta
+                eklenen.append(f"Malzeme (tahmini {tl_yazisi(orta)})")
+            else:
+                sorulacak.append("Malzeme")
+                kiyaslanir = False
         for m in s.scope:
             if m.status == "dahil" or not any(d[m.key] == "dahil" for d in digerleri):
                 continue
             # Gerekirse kalem eşitlenmiş toplama eklenmez, sorulacaklara düşer
             if m.optional:
                 sorulacak.append(f"{m.name} (gerekirse)")
-            elif m.estimate:
-                orta = yuz_yuvarla(sum(m.estimate) / 2)
+            elif tahmin := ek_tahmini(is_, m.key, olcu):
+                orta = yuz_yuvarla(sum(tahmin) / 2)
                 ek += orta
                 eklenen.append(f"{m.name} (tahmini {tl_yazisi(orta)})")
             else:
@@ -426,7 +467,7 @@ def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
             vat=s.vat,
             net_total=s.net_total,
             # KDV durumları farklı olabilir: hepsi KDV hariç karşılıkla eşitlenir
-            adjusted_total=yuz_yuvarla(s.net_total + ek) if s.net_total else None,
+            adjusted_total=yuz_yuvarla(s.net_total + ek) if kiyaslanir else None,
             added=eklenen,
             ask=sorulacak,
             duration=s.duration,
@@ -439,8 +480,15 @@ def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
 
     toplamli = [i for i in sira if sutunlar[i].adjusted_total]
     adaylar = [i for i in toplamli if sonuclar[i].decision.level != "supheli_ucuz"] or toplamli
-    if not adaylar:
-        return Karsilastirma(offers=sutunlar, recommendation=None)
+    kiyassiz = [i for i in sira if i not in toplamli]
+    # Toplamı var ama kıyaslanamıyorsa sebep malzemenin eksik olmasıdır
+    eksik_toplam = "malzeme dahil toplamı" if any(sutunlar[i].net_total for i in kiyassiz) else "toplamı"
+    kiyassiz_adlari = " ve ".join(TEKLIF_HARFLERI[i] for i in kiyassiz)
+    if len(toplamli) < 2:
+        # Tek toplamla "daha ucuz" denemez
+        return Karsilastirma(offers=sutunlar, recommendation=(
+            f"Fiyat kıyası yapamadık. {kiyassiz_adlari} için {eksik_toplam} yazılı iste, sonra tekrar karşılaştır."
+        ))
     k = min(adaylar, key=lambda i: sutunlar[i].adjusted_total)
     digerleri = [j for j in sira if j != k]
 
@@ -452,11 +500,11 @@ def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
     garanti = teklifler[k].warranty_years or 0
     if garanti >= 1 and all(garanti > (teklifler[j].warranty_years or 0) for j in digerleri):
         sebepler.append("garanti daha uzun")
-    if all(sutunlar[k].adjusted_total < (sutunlar[j].adjusted_total or float("inf")) for j in digerleri):
+    if all(sutunlar[k].adjusted_total < sutunlar[j].adjusted_total for j in digerleri if j in toplamli):
         eslesti = any(sutun.added for sutun in sutunlar)
         sebepler.append("kapsam eşitlenince daha ucuz" if eslesti else "daha ucuz")
     gun = teklifler[k].duration_days
-    if gun and all(gun < (teklifler[j].duration_days or float("inf")) for j in digerleri):
+    if gun and all(teklifler[j].duration_days and gun < teklifler[j].duration_days for j in digerleri):
         sebepler.append("daha kısa sürede bitiyor")
     # Şüpheli ucuz teklif ayrı cümlede: gerekçelerle " ve " ile bağlanınca sonraki gerekçe o teklife aitmiş gibi okunuyordu
     ucuzlar = [TEKLIF_HARFLERI[j] for j in digerleri if sonuclar[j].decision.level == "supheli_ucuz"]
@@ -467,11 +515,13 @@ def teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
     elif ucuz_notu:
         oneri = f"{harf} seç, çünkü {ucuz_notu}."
     else:
-        oneri = f"{harf} seç, fiyatı ve kapsamı en dengeli teklif bu."
+        oneri = "Fiyat ve kapsam denk. Garanti, ödeme şartı ve referanslara göre seç."
     # Fiyatı tahmin edilemeyen eksik kalem eşitlenmiş toplama girmez: "daha ucuz" gerekçesi bunu söylemeden yanıltır
     eksik = [kucuk_harf(m) for m in sutunlar[k].ask if not m.endswith("(gerekirse)")]
     if eksik:
         oneri += f" Ama {TEKLIF_HARFLERI[k]} teklifinde {' ve '.join(eksik)} dahil değil, fiyatını sor ve ekle."
+    if kiyassiz:
+        oneri += f" {kiyassiz_adlari} fiyat kıyasına girmedi, {eksik_toplam} yazılı iste."
     return Karsilastirma(offers=sutunlar, recommendation=oneri + malzeme_farki_notu(sutunlar))
 
 

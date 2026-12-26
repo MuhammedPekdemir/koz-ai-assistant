@@ -225,7 +225,10 @@ def fiyat_havuzuna_ekle(k: HavuzKaydi, istek: Request) -> dict:
     if not bugun - timedelta(days=HAVUZ["en_eski_gun"]) <= k.tarih <= bugun + timedelta(days=1):
         raise HTTPException(400, "Tarih son 12 ay içinde olmalı.")
     k.ekler = [e for e in dict.fromkeys(k.ekler) if e in is_["ek_kalemler"]]
-    alt, ust = paket_birim_araligi(is_, k.paket, k.fiyat_temeli)
+    birim = paket_birim_araligi(is_, k.paket, k.fiyat_temeli)
+    if not birim:
+        raise HTTPException(400, "Bu işte sadece işçilik fiyatını havuza ekleyemiyoruz.")
+    alt, ust = birim
     if not alt * 0.5 <= havuz_birim_fiyati(is_, k.model_dump()) <= ust * 2:
         raise HTTPException(400, "Bu fiyat beklenenden çok farklı, rakamı kontrol et.")
     try:
