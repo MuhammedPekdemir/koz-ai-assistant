@@ -5,7 +5,7 @@ import re
 from typing import Literal
 
 import anthropic
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .anlasma import AnlasmaGirdisi, anlasma_girdisini_temizle, girdiden_ozet
@@ -21,6 +21,7 @@ from .ayarlar import (
 from .fiyat import ARALIK_PAYI, ek_tahmini, fiyatsiz_konular, kapsam_konulari, kdv_haric, paket_birim_araligi
 from .metin import fiyat_cumlelerini_sil, kucuk_harf, noktali_virgulsuz, sayi_yazisi, tl_yazisi
 from .model import cikti_semasi, claude_cevabi, json_ayikla
+from .sinir import model_siniri
 
 router = APIRouter()
 
@@ -276,7 +277,7 @@ def ek_is_yaniti(kalemler: list[EkIsKalemi], usta: str) -> str:
     return "\n".join(satirlar)
 
 
-@router.post("/ek-is-kontrol", response_model=EkIsSonucu)
+@router.post("/ek-is-kontrol", response_model=EkIsSonucu, dependencies=[Depends(model_siniri)])
 def ek_is_kontrol(
     anlasma: str = Form(...),
     onceki_ek_toplam: int = Form(0),

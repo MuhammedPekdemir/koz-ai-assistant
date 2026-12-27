@@ -22,12 +22,21 @@ MAKS_TEKLIF_METNI = 10_000
 # Sadece fotoğraf gönderilince modele giden cümleler; kullanıcıya gösterilmez, veritabanına yazılmaz
 FOTO_ACIKLAMASI = "Fotoğraftaki arızayı analiz et."
 
+# İlk sürüm iki akış: teklif kontrolü ve tadilat planı. Kapalı bölümlerin kodu ve testleri durur, uç adresleri açılmaz.
+# Ek bölümler: hesap, geçmiş, teklif karşılaştırma, anlaşma, teslim, ek iş ve fiyat havuzu.
+# Arayüzdeki karşılıkları frontend/src/ayarlar.js, ikisi aynı olmalı (test/birim/test_kapsam.py denetler)
+ARIZA_ACIK = False
+EK_BOLUMLER_ACIK = False
+
 load_dotenv(KOK / ".env")
 if not os.environ.get("ANTHROPIC_API_KEY"):
     raise RuntimeError("API anahtarı bulunamadı. .env dosyasında ANTHROPIC_API_KEY=... satırı olmalı.")
 DB_BAGLANTI = os.environ.get("DB_BAGLANTI")
 if not DB_BAGLANTI:
     raise RuntimeError("Veritabanı bağlantısı bulunamadı. .env dosyasında DB_BAGLANTI=... satırı olmalı.")
+
+# Sitenin bir günde modele harcayabileceği en fazla tutar (dolar). Dolunca istekler ertesi güne kadar reddedilir
+GUNLUK_MODEL_BUTCESI = float(os.environ.get("GUNLUK_MODEL_BUTCESI") or 1)
 
 MALZEME_FIYATLARI = json.loads(MALZEME_FIYAT_DOSYASI.read_text(encoding="utf-8"))
 FIYATLAR = json.loads(FIYAT_DOSYASI.read_text(encoding="utf-8"))

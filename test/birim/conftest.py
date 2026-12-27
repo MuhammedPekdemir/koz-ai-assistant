@@ -14,3 +14,19 @@ os.environ.setdefault("ANTHROPIC_API_KEY", "test-anahtari")
 os.environ.setdefault("DB_BAGLANTI", "test-baglantisi")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+# Sitede kapalı bölümler de test edilir. Kapalı hâli test_kapsam.py denetler
+from koz import ayarlar  # noqa: E402
+
+ayarlar.ARIZA_ACIK = ayarlar.EK_BOLUMLER_ACIK = True
+
+import pytest  # noqa: E402
+
+from koz import sinir  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def model_sinirini_sifirla():
+    """Testler aynı adresten geldiği için kullanım sınırı her testte baştan başlar."""
+    sinir.MODEL_IP_SAYACI.denemeler.clear()
+    sinir.HARCAMA.toplam = 0.0

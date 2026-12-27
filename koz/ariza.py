@@ -5,12 +5,13 @@ from typing import Literal
 
 import anthropic
 import pyodbc
-from fastapi import APIRouter, File, Form, HTTPException, Header, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .ayarlar import FOTO_ACIKLAMASI, FOTO_TURLERI, KOK, MAKS_FOTO_BOYUTU, MALZEME_FIYATLARI
 from .hesap import kullanici_bul
 from .model import cikti_semasi, claude_cevabi, json_ayikla, profili_ekle, soru_turunu_ekle
+from .sinir import model_siniri
 from .veritabani import baglan
 
 router = APIRouter()
@@ -133,7 +134,7 @@ def kaydet(
         )
 
 
-@router.post("/analiz", response_model=ArizaRaporu)
+@router.post("/analiz", response_model=ArizaRaporu, dependencies=[Depends(model_siniri)])
 def analiz(
     aciklama: str = Form(""),
     foto: UploadFile | None = File(None),

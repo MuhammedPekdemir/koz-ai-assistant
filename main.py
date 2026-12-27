@@ -25,21 +25,28 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from koz import anlasma, ariza, ek_is, havuz, hesap, kayitli_is, teklif, yeni_is
+from koz import anlasma, ariza, ayarlar, ek_is, havuz, hesap, kayitli_is, teklif, yeni_is
 from koz.ayarlar import ARAYUZ_DOSYASI, ARAYUZ_KLASORU
 
-app = FastAPI(title="Koz")
 
-app.include_router(hesap.router)
-
-
-@app.get("/", include_in_schema=False)
 def ana_sayfa() -> FileResponse:
     return FileResponse(ARAYUZ_DOSYASI)
 
 
-for bolum in (ariza, yeni_is, kayitli_is, anlasma, teklif, ek_is, havuz):
-    app.include_router(bolum.router)
+def uygulama_kur(ariza_acik: bool, ek_bolumler_acik: bool) -> FastAPI:
+    """Kapalı bölümün uç adresi hiç eklenmez: gizli bir adres dışarıdan çağrılıp model parası harcayamaz."""
+    uygulama = FastAPI(title="Koz")
+    uygulama.add_api_route("/", ana_sayfa, include_in_schema=False)
+    routerlar = [yeni_is.router, teklif.router]
+    if ariza_acik:
+        routerlar.append(ariza.router)
+    if ek_bolumler_acik:
+        routerlar += [b.router for b in (hesap, kayitli_is, anlasma, ek_is, havuz)] + [teklif.karsilastirma_router]
+    for r in routerlar:
+        uygulama.include_router(r)
+    # React derlemesinin JS/CSS dosyaları (npm run build ile frontend/dist oluşur)
+    uygulama.mount("/assets", StaticFiles(directory=ARAYUZ_KLASORU / "assets", check_dir=False), name="assets")
+    return uygulama
 
-# React derlemesinin JS/CSS dosyaları (npm run build ile frontend/dist oluşur)
-app.mount("/assets", StaticFiles(directory=ARAYUZ_KLASORU / "assets", check_dir=False), name="assets")
+
+app = uygulama_kur(ayarlar.ARIZA_ACIK, ayarlar.EK_BOLUMLER_ACIK)

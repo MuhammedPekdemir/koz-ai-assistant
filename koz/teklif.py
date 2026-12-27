@@ -5,9 +5,10 @@ import re
 from typing import Literal
 
 import anthropic
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from . import ayarlar
 from .ayarlar import (
     IS_FIYATLARI,
     KOK,
@@ -45,9 +46,12 @@ from .metin import (
     tl_yazisi,
 )
 from .model import cikti_semasi, claude_cevabi, json_ayikla
+from .sinir import model_siniri
 from .yeni_is import Miktar
 
 router = APIRouter()
+# Karşılaştırma ayrı: ek bölümler kapalıyken adresi açılmaz (main.py)
+karsilastirma_router = APIRouter()
 
 
 TEKLIF_PROMPT_DOSYASI = KOK / "promptlar" / "teklif_prompt.md"
@@ -575,7 +579,7 @@ def fiyatsiz_teklifleri_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma
     )
 
 
-@router.post("/teklif-kontrol", response_model=TeklifSonucu)
+@router.post("/teklif-kontrol", response_model=TeklifSonucu, dependencies=[Depends(model_siniri)])
 def teklif_kontrol(
     is_turu: str = Form(...),
     paket: str = Form(""),
@@ -661,14 +665,15 @@ def teklif_kontrol(
         return fiyatsiz_teklifi_degerlendir(konular, miktar, birim or None, fiyat_temeli, okuma)
     sonuc = teklifi_degerlendir(is_turu, paket, miktar, fiyat_temeli, okuma)
     # Havuz ortancası sadece bilgi: kıyaslanan paket, teklifin fiyat temeli ve miktarıyla, kararı değiştirmez
-    temel = okuma.price_basis or fiyat_temeli
-    sonuc.pool = havuz_bilgisi(is_turu, sonuc.package, temel, sonuc.quantity)
-    if sonuc.report_package:
-        sonuc.report_package.pool = havuz_bilgisi(is_turu, paket, temel, sonuc.quantity)
+    if ayarlar.EK_BOLUMLER_ACIK:
+        temel = okuma.price_basis or fiyat_temeli
+        sonuc.pool = havuz_bilgisi(is_turu, sonuc.package, temel, sonuc.quantity)
+        if sonuc.report_package:
+            sonuc.report_package.pool = havuz_bilgisi(is_turu, paket, temel, sonuc.quantity)
     return sonuc
 
 
-@router.post("/teklif-karsilastir", response_model=Karsilastirma)
+@karsilastirma_router.post("/teklif-karsilastir", response_model=Karsilastirma)
 def teklif_karsilastir(istek: KarsilastirmaIstegi) -> Karsilastirma:
     """2–3 teklifi kapsamı eşitleyip yan yana koyar. Model çağrılmaz; teklifler /teklif-kontrol'ün okuduğu haliyle gelir."""
     teklif_istegi_kontrolu(istek.is_turu, istek.paket)

@@ -7,10 +7,11 @@ from typing import Literal
 
 import anthropic
 import pyodbc
-from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from . import ayarlar
 from .ayarlar import FIYATLAR, FOTO_TURLERI, IS_FIYATLARI, KOK, MAKS_FOTO_BOYUTU, PAKET_SIRASI
 from .fiyat import FIYAT_TEMELLERI, ek_tahmini
 from .hesap import kullanici_bul
@@ -24,6 +25,7 @@ from .model import (
     profili_ekle,
     soru_turunu_ekle,
 )
+from .sinir import model_siniri
 from .veritabani import baglan
 
 router = APIRouter()
@@ -474,7 +476,10 @@ def is_basligi(rapor: YeniIslemRaporu) -> str:
 
 
 def rapor_sahibi(authorization: str | None) -> int | None:
-    """Raporun kaydedileceği kullanıcı. Oturumu bitmişse 401. Veritabanına ulaşılamazsa rapor yine hazırlanır, kaydedilmez."""
+    """Raporun kaydedileceği kullanıcı. Oturumu bitmişse 401. Veritabanına ulaşılamazsa rapor yine hazırlanır, kaydedilmez.
+    Hesap bölümü kapalıyken kimse aranmaz, rapor kaydedilmez."""
+    if not ayarlar.EK_BOLUMLER_ACIK:
+        return None
     try:
         return kullanici_bul(authorization)
     except pyodbc.Error as e:
@@ -500,7 +505,7 @@ def raporu_kaydet(rapor: YeniIslemRaporu, aciklama: str, kullanici_id: int | Non
         print(f"!! Yeni iş raporu kaydedilemedi: {e}")
 
 
-@router.post("/yeni-islem", response_model=YeniIslemRaporu)
+@router.post("/yeni-islem", response_model=YeniIslemRaporu, dependencies=[Depends(model_siniri)])
 def yeni_islem(
     aciklama: str = Form(""),
     foto: UploadFile | None = File(None),
@@ -548,7 +553,7 @@ def ndjson(veri: dict) -> str:
     return json.dumps(veri, ensure_ascii=False) + "\n"
 
 
-@router.post("/yeni-islem/akis")
+@router.post("/yeni-islem/akis", dependencies=[Depends(model_siniri)])
 def yeni_islem_akisi(
     aciklama: str = Form(""),
     foto: UploadFile | None = File(None),

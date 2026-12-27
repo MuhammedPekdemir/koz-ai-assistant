@@ -7,6 +7,8 @@ import anthropic
 from fastapi import HTTPException
 from pydantic import BaseModel
 
+from .sinir import HARCAMA, cagri_maliyeti
+
 
 MODEL = "claude-sonnet-5-5"
 
@@ -127,7 +129,13 @@ def claude_cevabi(
     aciklama: str, foto: bytes | None, foto_turu: str | None, system_prompt: str,
     efor: str | None = None, sema: dict | None = None,
 ) -> str:
-    response = client.beta.messages.create(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor, sema))
+    HARCAMA.ayir()
+    try:
+        response = client.beta.messages.create(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor, sema))
+    except anthropic.APIError:
+        HARCAMA.duzelt(0)
+        raise
+    HARCAMA.duzelt(cagri_maliyeti(response.usage, response.model != MODEL))
     if response.stop_reason == "refusal":
         raise HTTPException(502, "Model yanıt vermeyi reddetti.")
     return "".join(b.text for b in response.content if b.type == "text")
@@ -143,16 +151,23 @@ def claude_akisi(
     """Akışlı çağrı. Model yazdıkça (asama, None), en sonda (None, metin) verir."""
     asama = 1
     biriken = ""
-    with client.beta.messages.stream(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor, sema)) as akis:
-        for olay in akis:
-            if olay.type != "content_block_delta" or olay.delta.type != "text_delta":
-                continue
-            biriken += olay.delta.text
-            for isaret, no in ASAMA_ISARETLERI:
-                if no > asama and isaret in biriken:
-                    asama = no
-                    yield asama, None
-        son = akis.get_final_message()
+    HARCAMA.ayir()
+    try:
+        with client.beta.messages.stream(**istek_parametreleri(aciklama, foto, foto_turu, system_prompt, efor, sema)) as akis:
+            for olay in akis:
+                if olay.type != "content_block_delta" or olay.delta.type != "text_delta":
+                    continue
+                biriken += olay.delta.text
+                for isaret, no in ASAMA_ISARETLERI:
+                    if no > asama and isaret in biriken:
+                        asama = no
+                        yield asama, None
+            son = akis.get_final_message()
+    except anthropic.APIError:
+        HARCAMA.duzelt(0)
+        raise
+    # Kullanıcı beklerken sayfayı kapatırsa buraya gelinmez, tahmini pay harcanmış sayılır
+    HARCAMA.duzelt(cagri_maliyeti(son.usage, son.model != MODEL))
     if son.stop_reason == "refusal":
         raise HTTPException(502, "Model yanıt vermeyi reddetti.")
     yield None, "".join(b.text for b in son.content if b.type == "text")

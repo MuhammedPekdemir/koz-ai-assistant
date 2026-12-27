@@ -35,6 +35,14 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK))
 os.chdir(KOK)
 
+from koz import ayarlar  # noqa: E402
+
+ayarlar.ARIZA_ACIK = ayarlar.EK_BOLUMLER_ACIK = True  # sitede kapalı bölümler de denenir
+
+from koz import sinir  # noqa: E402
+
+sinir.HARCAMA.sinir = sinir.MODEL_IP_SAYACI.sinir = float("inf")  # ölçüm sitenin kullanım sınırına takılmasın
+
 import main  # noqa: E402  (.env burada okunur)
 import pyodbc  # noqa: E402
 from koz import ayarlar, model, yeni_is  # noqa: E402

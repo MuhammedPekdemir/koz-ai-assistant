@@ -59,6 +59,8 @@ class DenemeSayaci:
     def ekle(self, anahtar: str) -> None:
         with self.kilit:
             simdi = time.monotonic()
+            # Süresi geçen anahtarlar (IP adresleri) bellekte kalmasın
+            self.denemeler = {k: v for k, v in self.denemeler.items() if simdi - v[-1] < self.pencere}
             self.denemeler[anahtar] = self._guncel(anahtar, simdi) + [simdi]
 
     def sifirla(self, anahtar: str) -> None:

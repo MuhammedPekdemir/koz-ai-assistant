@@ -1,5 +1,5 @@
 """Aynı arızayı iki ustalık seviyesiyle açık sunucuya (localhost:8000) gönderir, adımları yan yana yazar.
-Çalıştırmadan önce sunucu açık olmalı: uvicorn main:app --reload"""
+Çalıştırmadan önce koz/ayarlar.py içinde ARIZA_ACIK = True yapılmalı ve sunucu açık olmalı: uvicorn main:app --reload"""
 import json
 import urllib.parse
 import urllib.request
