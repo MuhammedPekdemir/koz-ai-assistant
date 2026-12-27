@@ -75,11 +75,11 @@ export default function KonusarakAnlat() {
   return (
     <section className="konusarak-bolum">
       <div className="konusarak-metin">
-        <h2 className="ikincil-baslik">Söyle, Koz yönlendirsin.</h2>
+        <h2 className="bolum-baslik">Söyle, Koz yönlendirsin.</h2>
         {hata ? (
           <p className="hata">{hata}</p>
         ) : (
-          <p className="konusarak-not">
+          <p className="aciklama">
             {acik
               ? "Bitirmek için düğmeye tekrar dokun."
               : "Canlı sesli asistan dinler, seni hemen doğru bölüme yönlendirir."}

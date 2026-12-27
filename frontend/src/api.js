@@ -1,7 +1,11 @@
 // Backend'e istek atan ortak yardımcılar. Oturum eski arayüzle aynı yerde tutulur ("kozOturum").
+import { EK_BOLUMLER_ACIK } from "./ayarlar.js";
+
 const ANAHTAR = "kozOturum";
 
+// Hesap bölümü kapalıyken tarayıcıda eski oturum kalsa da girişsiz sayılır
 export function oturumuOku() {
+  if (!EK_BOLUMLER_ACIK) return null;
   try {
     return JSON.parse(localStorage.getItem(ANAHTAR));
   } catch {

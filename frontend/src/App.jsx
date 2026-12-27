@@ -1,16 +1,22 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { Suspense, createContext, lazy, useContext, useEffect, useState } from "react";
+import { adresiCoz } from "./adresler.js";
 import { oturumuOku, oturumuYaz } from "./api.js";
+import { ARIZA_ACIK, EK_BOLUMLER_ACIK } from "./ayarlar.js";
 import AnaSayfa from "./sayfalar/AnaSayfa.jsx";
+import Anlasmalar from "./sayfalar/Anlasmalar.jsx";
 import Giris from "./sayfalar/Giris.jsx";
 import Hesabim from "./sayfalar/Hesabim.jsx";
-import Ariza from "./sayfalar/Ariza.jsx";
+import Teklif from "./sayfalar/Teklif.jsx";
+import { Kosullar, Kvkk } from "./sayfalar/Yasal.jsx";
 import YeniIs from "./sayfalar/YeniIs.jsx";
-import Anlasmalar from "./sayfalar/Anlasmalar.jsx";
 
-// Sayfalar adres çubuğunda # ile tutulur (#/ariza gibi); backend'in /giris ucuyla karışmaz
+// Arıza bölümü ayrı paket: sitede kapalıyken sadece eski rapor açılınca yüklenir
+const Ariza = lazy(() => import("./sayfalar/Ariza.jsx"));
+
 function adresiOku() {
-  const [yol, sorgu = ""] = window.location.hash.slice(1).split("?");
-  return { yol: yol || "/", sorgu: new URLSearchParams(sorgu) };
+  const adres = adresiCoz(window.location.hash, ARIZA_ACIK, EK_BOLUMLER_ACIK);
+  if (adres.kapali) window.history.replaceState(null, "", "#/");
+  return adres;
 }
 
 export function git(yol) {
@@ -22,11 +28,14 @@ export const useOturum = () => useContext(OturumBaglami);
 
 const SAYFALAR = {
   "/": AnaSayfa,
-  "/ariza": Ariza,
+  "/teklif": Teklif,
   "/yeni-is": YeniIs,
+  "/ariza": Ariza,
   "/giris": Giris,
   "/hesabim": Hesabim,
   "/anlasmalar": Anlasmalar,
+  "/kvkk": Kvkk,
+  "/kosullar": Kosullar,
 };
 
 export default function App() {
@@ -47,10 +56,12 @@ export default function App() {
     setOturumDurumu(yeni);
   };
 
-  const Sayfa = SAYFALAR[adres.yol] ?? AnaSayfa;
+  const Sayfa = SAYFALAR[adres.yol];
   return (
     <OturumBaglami.Provider value={{ oturum, setOturum }}>
-      <Sayfa key={window.location.hash} sorgu={adres.sorgu} />
+      <Suspense fallback={null}>
+        <Sayfa key={window.location.hash} sorgu={adres.sorgu} />
+      </Suspense>
     </OturumBaglami.Provider>
   );
 }

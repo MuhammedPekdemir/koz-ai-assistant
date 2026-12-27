@@ -1,23 +1,19 @@
-// Acil satırı ve acil rapor aynı numaraları kullanır
+// Acil satırı, acil rapor ve arıza yönlendirmesi aynı numaraları kullanır
 export const ACIL_NUMARALAR = [
   ["112", "Acil çağrı"],
   ["187", "Doğalgaz"],
   ["186", "Elektrik"],
 ];
 
-export default function AcilSatiri() {
+// one: durum belliyse (gaz kokusu gibi) önce ve koyu gösterilecek numara, o zaman soru da yazılmaz
+export default function AcilSatiri({ one }) {
+  const numaralar = [...ACIL_NUMARALAR].sort((a, b) => (b[0] === one) - (a[0] === one));
   return (
     <section className="acil">
-      <div className="acil-metin">
-        <span className="acil-etiket"><span className="acil-nokta" />Acil durum</span>
-        <p><strong>Gaz kokusu, kıvılcım ya da su baskını mı var?</strong> Beklemeden ara.</p>
-      </div>
+      {!one && <p><strong>Gaz kokusu, kıvılcım ya da su baskını mı var?</strong> Beklemeden ara.</p>}
       <div className="acil-numaralar">
-        {ACIL_NUMARALAR.map(([no, ad]) => (
-          <a key={no} href={`tel:${no}`} className="acil-numara">
-            <strong>{no}</strong>
-            <span>{ad}</span>
-          </a>
+        {numaralar.map(([no, ad]) => (
+          <a key={no} className={no === one ? "one" : undefined} href={`tel:${no}`}><strong>{no}</strong> {ad}</a>
         ))}
       </div>
     </section>

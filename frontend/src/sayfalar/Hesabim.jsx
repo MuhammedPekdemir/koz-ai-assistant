@@ -1,32 +1,47 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { git, useOturum } from "../App.jsx";
 import { istek } from "../api.js";
-import { ONERI, kisaTarih } from "../metinler.js";
+import { ARIZA_ACIK } from "../ayarlar.js";
+import { taslagiSil } from "../dogrudanTeklif.js";
+import { arizaSatiri, isSatiri } from "../gecmis.js";
+import { isleriSil } from "../isler.js";
 import Sayfa from "../bilesenler/Sayfa.jsx";
 import { EV_SORULARI, SEVIYELER, profilAnahtari, profiliOku } from "../profil.js";
 
-function Raporlar({ raporlar, sayi, hata }) {
+// Kayıtlı raporların kartı. onSil verilirse satırda "Sil" çıkar, silmeden önce onay sorulur
+function Raporlar({ baslik, bos, raporlar, hata, onSil }) {
   const [hepsi, setHepsi] = useState(false);
+  const [silinecek, setSilinecek] = useState(null);
 
   let icerik;
   if (hata) icerik = <p className="hata">{hata}</p>;
   else if (!raporlar) icerik = <p className="aciklama">Yükleniyor...</p>;
-  else if (raporlar.length === 0) icerik = <p className="aciklama">Henüz raporun yok. İlk teşhisini aldığında burada görünecek.</p>;
+  else if (raporlar.length === 0) icerik = <p className="aciklama">{bos}</p>;
   else {
     icerik = (
-      <ul className="hesap-satirlar">
+      <ul className="satirlar">
         {(hepsi ? raporlar : raporlar.slice(0, 3)).map((r) => (
-          <li key={r.id}>
-            <button type="button" className="hesap-satir" onClick={() => git(`/ariza?rapor=${r.id}`)}>
-              <span className="hesap-satir-sol">
-                <strong>{r.problem}</strong>
-                <span className="hesap-satir-not">
-                  {r.acil || r.oneri === "acil_profesyonel" ? <span className="gecmis-acil">Acil</span> : ONERI[r.oneri] ?? "Rapor"}
-                  {" · "}{kisaTarih(r.zaman)}
-                </span>
-              </span>
-              <span className="hesap-satir-ok" aria-hidden="true">›</span>
-            </button>
+          <li key={r.anahtar}>
+            <div className="satir-kap">
+              <button type="button" className="satir" onClick={() => git(r.yol)}>
+                <strong>{r.baslik}</strong>
+                <span>{r.not}</span>
+              </button>
+              {onSil && (
+                <button type="button" className="metin-dugme kirmizi" aria-label={`${r.baslik} raporunu sil`} onClick={() => setSilinecek(r.id)}>
+                  Sil
+                </button>
+              )}
+            </div>
+            {onSil && silinecek === r.id && (
+              <div className="gonder-onay" role="alert">
+                <p>Bu rapor ve teklifleri silinsin mi? Geri alınamaz.</p>
+                <div className="dugmeler">
+                  <button type="button" className="dugme-dolu" onClick={() => { setSilinecek(null); onSil(r.id); }}>Evet, sil</button>
+                  <button type="button" className="metin-dugme" onClick={() => setSilinecek(null)}>Vazgeç</button>
+                </div>
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -34,15 +49,12 @@ function Raporlar({ raporlar, sayi, hata }) {
   }
 
   return (
-    <section className="hesap-kart">
-      <div className="hesap-kart-ust">
-        <h2 className="hesap-baslik">Raporların</h2>
-        {sayi != null && <span className="hesap-sayi">{sayi} rapor</span>}
-      </div>
+    <section className="kart">
+      <h2 className="bolum-baslik">{baslik}</h2>
       {icerik}
       {raporlar?.length > 3 && (
-        <button type="button" className="hesap-alt-dugme cizgili" onClick={() => setHepsi(!hepsi)}>
-          {hepsi ? "Daha az göster" : "Tümünü gör"}
+        <button type="button" className="metin-dugme" onClick={() => setHepsi(!hepsi)}>
+          {hepsi ? "Daha az göster" : `Tümünü gör (${raporlar.length})`}
         </button>
       )}
     </section>
@@ -87,10 +99,10 @@ function BilgiSatiri({ alan, etiket, tur, otomatik, profil, kaydet }) {
 
   if (!acik) {
     return (
-      <li className="hesap-satir">
-        <span className="hesap-satir-sol">
-          <span className="hesap-etiket">{etiket}</span>
-          {deger != null && deger !== "" ? <strong>{deger}</strong> : <span className="hesap-bos">İsteğe bağlı</span>}
+      <li className="satir-kap">
+        <span className="satir">
+          <span>{etiket}</span>
+          {deger != null && deger !== "" ? <strong>{deger}</strong> : <span>İsteğe bağlı</span>}
         </span>
         <button type="button" className="metin-dugme" onClick={ac} disabled={!profil}>
           {deger != null && deger !== "" ? "Düzenle" : "Ekle"}
@@ -102,7 +114,7 @@ function BilgiSatiri({ alan, etiket, tur, otomatik, profil, kaydet }) {
   const zorunlu = alan === "ad" || alan === "eposta";
   return (
     <li>
-      <form className="bilgi-duzenle" onSubmit={gonder}>
+      <form className="belge-formu bilgi-duzenle" onSubmit={gonder}>
         <div className="alan">
           <label htmlFor={`bilgi-${alan}`}>{etiket}</label>
           <input
@@ -120,7 +132,7 @@ function BilgiSatiri({ alan, etiket, tur, otomatik, profil, kaydet }) {
           />
         </div>
         {hata && <p className="hata" role="alert">{hata}</p>}
-        <div className="sifre-dugmeler">
+        <div className="dugmeler">
           <button type="submit" className="dugme-dolu" disabled={bekliyor}>{bekliyor ? "Kaydediliyor..." : "Kaydet"}</button>
           {!zorunlu && deger != null && deger !== "" && (
             <button type="button" className="metin-dugme kirmizi" disabled={bekliyor} onClick={() => setYeni("")}>Temizle</button>
@@ -160,9 +172,9 @@ function SifreFormu({ kapat }) {
   };
 
   return (
-    <form className="hesap-kart sifre-formu" onSubmit={gonder}>
-      <h2 className="hesap-baslik">Şifreyi değiştir</h2>
-      <div className="sifre-alanlar">
+    <form className="belge-formu sifre-formu" onSubmit={gonder}>
+      <h3>Şifreyi değiştir</h3>
+      <div className="alanlar">
         <div className="alan">
           <label htmlFor="eski-sifre">Şu anki şifren</label>
           <input id="eski-sifre" type="password" value={eski} onChange={(e) => setEski(e.target.value)} required autoComplete="current-password" />
@@ -177,9 +189,48 @@ function SifreFormu({ kapat }) {
         </div>
       </div>
       {not && <p className={not.hata ? "hata" : "aciklama"} role="alert">{not.metin}</p>}
-      <div className="sifre-dugmeler">
+      <div className="dugmeler">
         <button type="submit" className="dugme-dolu" disabled={bekliyor}>{bekliyor ? "Güncelleniyor..." : "Şifreyi güncelle"}</button>
         <button type="button" className="metin-dugme" onClick={kapat}>{not && !not.hata ? "Kapat" : "Vazgeç"}</button>
+      </div>
+    </form>
+  );
+}
+
+// Hesap kalıcı silinir: şifre tekrar istenir, neyin silineceği açıkça yazılır
+function HesapSil({ kapat, onSilindi }) {
+  const [sifre, setSifre] = useState("");
+  const [hata, setHata] = useState("");
+  const [bekliyor, setBekliyor] = useState(false);
+
+  const gonder = async (e) => {
+    e.preventDefault();
+    setBekliyor(true);
+    setHata("");
+    try {
+      await istek("/profil/sil", { method: "POST", form: { sifre } });
+      onSilindi();
+    } catch (e) {
+      setHata(e.message);
+      setBekliyor(false);
+    }
+  };
+
+  return (
+    <form className="kart belge-formu" onSubmit={gonder}>
+      <h2 className="bolum-baslik">Hesabını sil</h2>
+      <p className="aciklama">
+        Raporların, yeni işlerin, tekliflerin ve anlaşmaların kalıcı olarak silinir, geri alınamaz.
+        İsimsiz paylaştığın fiyatlar sana bağlı olmadığı için kalır.
+      </p>
+      <div className="alan">
+        <label htmlFor="sil-sifre">Onaylamak için şifreni yaz</label>
+        <input id="sil-sifre" type="password" value={sifre} onChange={(e) => setSifre(e.target.value)} required autoComplete="current-password" autoFocus />
+      </div>
+      {hata && <p className="hata" role="alert">{hata}</p>}
+      <div className="dugmeler">
+        <button type="submit" className="dugme-dolu tehlike" disabled={bekliyor}>{bekliyor ? "Siliniyor..." : "Hesabımı kalıcı olarak sil"}</button>
+        <button type="button" className="metin-dugme" onClick={kapat}>Vazgeç</button>
       </div>
     </form>
   );
@@ -189,14 +240,17 @@ export default function Hesabim() {
   const { oturum, setOturum } = useOturum();
   const [profil, setProfil] = useState(null);
   const [raporlar, setRaporlar] = useState(null);
+  const [isler, setIsler] = useState(null);
   const [hata, setHata] = useState("");
   const [sifreAcik, setSifreAcik] = useState(false);
   const [yerel, setYerel] = useState(profiliOku);
-  const [silNot, setSilNot] = useState("");
+  const [silAcik, setSilAcik] = useState(false);
+  // Çıkışta ve hesap silinince ana sayfaya, oturum kendiliğinden bitince girişe gidilir
+  const ayriliyor = useRef(false);
 
   useEffect(() => {
     if (!oturum) {
-      git("/giris");
+      git(ayriliyor.current ? "/" : "/giris");
       return;
     }
     const hataVar = (e) => {
@@ -204,7 +258,8 @@ export default function Hesabim() {
       else setHata(e.message);
     };
     istek("/profil").then(setProfil).catch(hataVar);
-    istek("/gecmis").then(setRaporlar).catch(hataVar);
+    istek("/gecmis").then((l) => setRaporlar(l.map(arizaSatiri))).catch(hataVar);
+    istek("/yeni-isler").then((l) => setIsler(l.map(isSatiri))).catch(hataVar);
   }, [oturum]);
 
   const yerelDegistir = (yeni) => {
@@ -214,14 +269,7 @@ export default function Hesabim() {
     } catch {}
   };
 
-  // Kutuya her tıklayışta sıradaki seçenek gelir; sondan sonra "Seçilmedi"ye döner
-  const evDegistir = (i) => {
-    const secenekler = EV_SORULARI[i][1];
-    const sira = secenekler.indexOf(yerel.ev[i]);
-    const ev = yerel.ev.slice();
-    ev[i] = secenekler[sira + 1] ?? null;
-    yerelDegistir({ ...yerel, ev });
-  };
+  const evDegistir = (i, secim) => yerelDegistir({ ...yerel, ev: yerel.ev.map((e, j) => (j === i ? secim || null : e)) });
 
   // Bir alan değişince diğerleri profildeki haliyle birlikte gönderilir
   const bilgiKaydet = async (alan, deger) => {
@@ -252,109 +300,106 @@ export default function Hesabim() {
     try {
       await istek("/cikis", { method: "POST" });
     } catch {}
+    isleriSil();
+    taslagiSil();
+    ayriliyor.current = true;
     setOturum(null);
-    git("/");
+  };
+
+  const isSil = async (id) => {
+    try {
+      await istek(`/yeni-isler/${id}`, { method: "DELETE" });
+      setIsler((l) => l.filter((r) => r.id !== id));
+    } catch (e) {
+      if (e.durum === 401) setOturum(null);
+      else setHata(e.message);
+    }
+  };
+
+  const hesapSilindi = () => {
+    try {
+      localStorage.removeItem(profilAnahtari());
+    } catch {}
+    isleriSil();
+    taslagiSil();
+    ayriliyor.current = true;
+    setOturum(null);
   };
 
   if (!oturum) return null;
   const ad = profil?.ad ?? oturum.ad;
 
-  // Başlıkta Hesabım düğmesi bu sayfada koyu (seçili) görünür
-  const seciliDugme = <a href="#/hesabim" className="dugme-acik secili" aria-current="page">Hesabım</a>;
-
   return (
-    <Sayfa acilSatiri={false} sagDugme={seciliDugme}>
-      <section className="hesap-giris">
-        <h1 className="hesap-merhaba">Merhaba, {ad}.</h1>
-        <p>Seni ve evini ne kadar tanırsak, o kadar iyi rapor hazırlarız.</p>
-      </section>
-
-      <div className="hesap-ikili">
-        <Raporlar raporlar={raporlar} sayi={profil?.rapor_sayisi} hata={hata} />
-
-        <section className="hesap-kart">
-          <div className="hesap-kart-ust">
-            <h2 className="hesap-baslik">Bilgilerin</h2>
-          </div>
-          <ul className="hesap-satirlar">
-            {BILGILER.map(([alan, etiket, tur, otomatik]) => (
-              <BilgiSatiri
-                key={alan}
-                alan={alan}
-                etiket={etiket}
-                tur={tur}
-                otomatik={otomatik}
-                profil={profil}
-                kaydet={bilgiKaydet}
-              />
-            ))}
-          </ul>
-          <button type="button" className="hesap-alt-dugme gri" onClick={() => setSifreAcik(true)} disabled={sifreAcik}>
-            Şifreyi değiştir
-          </button>
-        </section>
+    <Sayfa secili="/hesabim">
+      <div className="sayfa-bas">
+        <h1>Merhaba, {ad}</h1>
       </div>
 
-      {sifreAcik && <SifreFormu kapat={() => setSifreAcik(false)} />}
+      <Raporlar
+        baslik="İşlerin"
+        bos="Sorduğun işler ve eklediğin teklifler burada durur."
+        raporlar={isler}
+        hata={hata}
+        onSil={isSil}
+      />
 
-      <section className="hesap-kart">
-        <div className="hesap-kart-ust">
-          <h2 className="hesap-baslik">Anlaşmaların</h2>
-        </div>
-        <p className="aciklama">Kaydettiğin anlaşmalar. Usta ek ücret isterse buradan kontrol et.</p>
-        <button type="button" className="hesap-alt-dugme cizgili" onClick={() => git("/anlasmalar")}>Anlaşmalarımı aç</button>
+      <section className="kart">
+        <h2 className="bolum-baslik">Anlaşmaların</h2>
+        <p>Usta ek ücret isterse ya da iş bitince kaydettiğin anlaşmadan kontrol et.</p>
+        <a href="#/anlasmalar" className="dugme-cizgili">Anlaşmalarımı aç</a>
       </section>
 
-      <section className="hesap-kart">
-        <div className="hesap-bolum-ust">
-          <h2 className="hesap-baslik">Ev işlerinde elin ne kadar yatkın?</h2>
-          <p>Hiç bilmeyene adım adım, bilene kısa anlatırız.</p>
-        </div>
-        <div className="dortlu" role="radiogroup" aria-label="Ustalık seviyesi">
-          {SEVIYELER.map(([baslik, metin], i) => (
-            <button
-              key={baslik}
-              type="button"
-              role="radio"
-              aria-checked={yerel.seviye === i}
-              className="seviye"
-              onClick={() => yerelDegistir({ ...yerel, seviye: i })}
+      <section className="kart">
+        <h2 className="bolum-baslik">Evin</h2>
+        <p>Rapordaki uyarılar ve anlatım buna göre yazılır. İsteğe bağlı.</p>
+        <div className="alanlar ikili">
+          {EV_SORULARI.map(([soru, secenekler], i) => (
+            <label key={soru} className="alan">
+              <span>{soru}</span>
+              <select value={yerel.ev[i] ?? ""} onChange={(e) => evDegistir(i, e.target.value)}>
+                <option value="">Seçilmedi</option>
+                {secenekler.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+          ))}
+          <label className="alan genis">
+            <span>Ev işlerinde elin yatkın mı?</span>
+            <select
+              value={yerel.seviye ?? ""}
+              onChange={(e) => yerelDegistir({ ...yerel, seviye: e.target.value === "" ? null : Number(e.target.value) })}
             >
-              <strong>{baslik}</strong>
-              <span>{metin}</span>
-            </button>
-          ))}
+              <option value="">Seçilmedi</option>
+              {SEVIYELER.map(([baslik], i) => <option key={baslik} value={i}>{baslik}</option>)}
+            </select>
+            {yerel.seviye != null && <small>{SEVIYELER[yerel.seviye][1]}</small>}
+          </label>
         </div>
       </section>
 
-      <section className="hesap-kart">
-        <div className="hesap-bolum-ust">
-          <h2 className="hesap-baslik">Evin</h2>
-          <p>Nem, tesisat ve kombi sorunlarında teşhisi netleştirir. İsteğe bağlı.</p>
-        </div>
-        <div className="dortlu ev-izgara">
-          {EV_SORULARI.map(([soru], i) => (
-            <button key={soru} type="button" className="ev-kutu" onClick={() => evDegistir(i)}>
-              <span className="ev-kutu-ust">
-                <span className="hesap-etiket">{soru}</span>
-                {yerel.ev[i] == null ? (
-                  <strong className="hesap-bos">Seçilmedi</strong>
-                ) : (
-                  <strong>{yerel.ev[i]}</strong>
-                )}
-              </span>
-              <span className="ev-kutu-degistir">{yerel.ev[i] == null ? "Seç" : "Değiştir"}</span>
-            </button>
+      <section className="kart">
+        <h2 className="bolum-baslik">Bilgilerin</h2>
+        <ul className="satirlar">
+          {BILGILER.map(([alan, etiket, tur, otomatik]) => (
+            <BilgiSatiri key={alan} alan={alan} etiket={etiket} tur={tur} otomatik={otomatik} profil={profil} kaydet={bilgiKaydet} />
           ))}
-        </div>
+        </ul>
+        {sifreAcik ? (
+          <SifreFormu kapat={() => setSifreAcik(false)} />
+        ) : (
+          <button type="button" className="metin-dugme" onClick={() => setSifreAcik(true)}>Şifreyi değiştir</button>
+        )}
       </section>
 
-      <section className="hesap-son">
+      {/* Arıza bölümü kapalıyken eski raporlar okunabilir kalır, hiç raporu olmayana bölüm gösterilmez */}
+      {(ARIZA_ACIK || raporlar?.length > 0) && (
+        <Raporlar baslik="Arıza raporların" bos="Henüz arıza raporun yok." raporlar={raporlar} hata={hata} />
+      )}
+
+      <div className="dugmeler">
         <button type="button" className="dugme-cizgili" onClick={cikis}>Çıkış yap</button>
-        {/* Hesap silme backend'de henüz yok */}
-        <button type="button" className="metin-dugme kirmizi" onClick={() => setSilNot("Hesap silme yakında gelecek.")}>Hesabımı sil</button>
-      </section>
-      {silNot && <p className="form-not">{silNot}</p>}
+        <button type="button" className="metin-dugme kirmizi" onClick={() => setSilAcik(true)} disabled={silAcik}>Hesabımı sil</button>
+      </div>
+      {silAcik && <HesapSil kapat={() => setSilAcik(false)} onSilindi={hesapSilindi} />}
     </Sayfa>
   );
 }

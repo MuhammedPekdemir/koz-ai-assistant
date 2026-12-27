@@ -1,0 +1,14 @@
+{
+  "_not": "Ana sayfadaki örnek. Karar ve aralık fiyat tablosundan hesaplandı, test/birim/test_uclar.py tabloyla aynı olduğunu denetler.",
+  "is_turu": "laminat_parke",
+  "teklif": {
+    "is_offer": true, "contractor": null, "items": [], "total": 28500, "quantity": { "value": 25, "unit": "m2" },
+    "price_basis": "malzeme_dahil", "vat": "haric", "materials": ["8 mm AC3 laminat"], "materials_package": "ekonomik",
+    "payment_terms": "Kapora %40, kalanı iş bitince", "warranty_years": null, "duration_days": 2,
+    "scope": {}
+  },
+  "beklenen": [13800, 21200],
+  "seviye": "pahali",
+  "karar": "Pahalı",
+  "yazi": "Beklediğimiz aralığın %34 üstünde. Fiyata dahil olanları tekrar sor."
+}

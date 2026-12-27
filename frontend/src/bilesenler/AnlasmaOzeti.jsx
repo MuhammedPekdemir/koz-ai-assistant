@@ -59,9 +59,11 @@ function imleciKoy(el, rakam) {
   el.setSelectionRange(i, i);
 }
 
+const KAPSAM_DURUMLARI = [["dahil", "Dahil"], ["haric", "Dahil değil"], ["yazilmamis", "Sorulacak"]];
+
 // Ustaya gönderilecek anlaşma özeti. Maddeleri backend şablonla hazırlar (model yazmaz);
 // kullanıcı alanları doldurdukça özet yenilenir.
-// ilk: teklif kontrolünden gelince toplam, KDV durumu, dahil/yazılmamış kalemler, usta adı, miktar, garanti ve ödeme şartı dolu gelir.
+// ilk: teklif kontrolünden gelince toplam, KDV durumu, kapsam (kalem ve durumu), usta adı, miktar, garanti ve ödeme şartı dolu gelir.
 export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora dön" }) {
   const [usta, setUsta] = useState(ilk?.usta ?? "");
   const [telefon, setTelefon] = useState("");
@@ -71,6 +73,8 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
   const [kdv, setKdv] = useState(ilk?.kdv ?? "belirtilmemis");
   // Ödeme şartı: tekliften gelince ustanın yazdığı şart, kullanıcı serbest metinle değiştirebilir. Boşsa "Belirtilmedi"
   const [odeme, setOdeme] = useState(ilk?.odeme ?? "");
+  // Teklifteki kalemler. Usta sonradan cevap verince kullanıcı burada değiştirir
+  const [teklifKapsami, setTeklifKapsami] = useState(ilk?.kapsam ?? null);
   const [ozet, setOzet] = useState(null);
   const [hata, setHata] = useState("");
   // Toplam beklenenden çok farklıysa WhatsApp'tan önce onay sorulur
@@ -82,6 +86,13 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
   const ozetPaketi = ilk?.paket ?? paket;
   // Kaydedilen anlaşma: ek iş kontrolü bu alanlarla çalışır. Alan değişince "Kaydedildi" kalkar, tekrar kaydedilebilir
   const [kayit, setKayit] = useState({ durum: "bos" });
+  const sonKayit = useRef(null);
+  // Teklifteki ya da rapordaki dahil kalemler
+  const ekler = useMemo(
+    () => (teklifKapsami ? teklifKapsami.filter((m) => m.durum === "dahil").map((m) => m.key) : fiyatsiz ? kapsam.map((_, i) => `k${i + 1}`) : r.extras ?? []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [r, teklifKapsami],
+  );
 
   // /anlasma-ozeti'ye giden alanlar. Anlaşma kaydedilirken de aynısı saklanır
   const girdi = useMemo(
@@ -90,8 +101,8 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
       paket: ozetPaketi ?? undefined,
       ...(fiyatsiz && { kapsam, is_adi: r.job_name ?? "", birim: r.quantity?.unit ?? "" }),
       miktar: ilk?.miktar ?? r.quantity?.value ?? undefined,
-      ekler: ilk?.ekler ?? (fiyatsiz ? kapsam.map((_, i) => `k${i + 1}`) : r.extras ?? []),
-      netlesecek: ilk?.netlesecek ?? [],
+      ekler,
+      netlesecek: (teklifKapsami ?? []).filter((m) => m.durum === "yazilmamis").map((m) => m.key),
       garanti_yil: ilk?.garanti ?? undefined,
       fiyat_temeli: ilk?.fiyatTemeli ?? r.price_basis ?? "malzeme_dahil",
       baslangic,
@@ -103,11 +114,14 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
       telefon,
       kullanici_adi: oturumuOku()?.ad ?? "",
     }),
-    [r, ozetPaketi, ilk, usta, telefon, baslangic, bitis, toplam, kdv, odeme],
+    [r, ozetPaketi, ilk, ekler, teklifKapsami, usta, telefon, baslangic, bitis, toplam, kdv, odeme],
   );
+
+  const tarihHatasi = baslangic && bitis && bitis < baslangic ? "Bitiş tarihi başlangıçtan önce olamaz." : "";
 
   useEffect(() => {
     setKayit({ durum: "bos" });
+    if (tarihHatasi) return;
     let iptal = false;
     const zamanlayici = setTimeout(async () => {
       try {
@@ -127,11 +141,22 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
   }, [girdi]);
 
   useEffect(() => setOnay(false), [toplam, kdv]);
+  const [eksik, setEksik] = useState("");
+  useEffect(() => setEksik(""), [toplam]);
+
+  // Tarihler ters ya da tutar boşken özet gönderilmez, kaydedilmez
+  function eksikVar() {
+    if (hata || tarihHatasi) return true;
+    if (toplam) return false;
+    setEksik("Önce anlaşılan toplamı yaz.");
+    return true;
+  }
 
   async function kaydet() {
+    if (eksikVar()) return;
     setKayit({ durum: "bekliyor" });
     try {
-      await anlasmayiKaydet(girdi, ozet);
+      sonKayit.current = await anlasmayiKaydet(girdi, ozet, sonKayit.current);
       setKayit({ durum: "tamam" });
     } catch (e) {
       setKayit({ durum: "hata", metin: e.message });
@@ -139,54 +164,24 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
   }
 
   const kontrol = ozet?.total_check;
-  // Toplam büyük olasılıkla yanlış yazıldıysa WhatsApp'tan önce onay sorulur, havuz düğmesi gizlenir
+  // Toplam büyük olasılıkla yanlış yazıldıysa WhatsApp'tan önce onay sorulur, fiyat paylaşma düğmesi gizlenir
   const yazimHatasi = kontrol?.level === "cok_dusuk" || kontrol?.level === "cok_yuksek";
   const miktar = ilk?.miktar ?? r.quantity?.value;
   const whatsappAc = () => window.open("https://wa.me/?text=" + encodeURIComponent(ozet.text), "_blank");
 
   return (
-    <section className="beyaz-kart anlasma">
-      <div className="anlasma-ust">
-        <h2 className="bolum-baslik">{ozet?.title ?? "Anlaşma özeti"}</h2>
-        <p className="yazdirma-yok">
-          {ilk
-            ? "Teklifteki toplam ve kalemleri yazdık. Tarihleri ekle, özeti ustaya gönder."
-            : "Ustayla anlaştığın tarihleri ve toplamı yaz, özeti ustaya gönder."}
-        </p>
+    <section className="kart anlasma">
+      <div className="sayfa-bas yan">
+        <h2>{ozet?.title ?? "Anlaşma özeti"}</h2>
+        <button type="button" className="metin-dugme yazdirma-yok" onClick={onKapat}>{donus}</button>
       </div>
 
-      <div className="anlasma-alanlar yazdirma-yok">
-        <label>
-          <span>Usta / firma adı (isteğe bağlı)</span>
-          <input type="text" maxLength={80} autoComplete="off" value={usta} onChange={(e) => setUsta(e.target.value)} />
-        </label>
-        <label>
-          <span>Telefon (isteğe bağlı)</span>
-          <input
-            type="tel"
-            inputMode="tel"
-            maxLength={20}
-            autoComplete="off"
-            placeholder="05xx xxx xx xx"
-            value={telefon}
-            onChange={(e) => setTelefon(e.target.value.replace(/[^\d\s()+-]/g, ""))}
-          />
-        </label>
-      </div>
-      <div className="anlasma-alanlar yazdirma-yok">
-        <label>
-          <span>Başlangıç tarihi</span>
-          <input type="date" value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
-        </label>
-        <label>
-          <span>Bitiş tarihi</span>
-          <input type="date" value={bitis} min={baslangic || undefined} onChange={(e) => setBitis(e.target.value)} />
-        </label>
-        <label>
+      <div className="alanlar yazdirma-yok">
+        <label className="alan">
           <span>Anlaşılan toplam (TL)</span>
           <TutarAlani deger={toplam} onDegis={setToplam} />
         </label>
-        <label>
+        <label className="alan">
           <span>KDV</span>
           <select value={kdv} onChange={(e) => setKdv(e.target.value)}>
             <option value="belirtilmemis">Belirtilmedi</option>
@@ -194,9 +189,16 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
             <option value="haric">KDV hariç</option>
           </select>
         </label>
-      </div>
-      <div className="anlasma-alanlar yazdirma-yok">
-        <label className="anlasma-odeme">
+        <label className="alan">
+          <span>Başlangıç tarihi</span>
+          <input type="date" value={baslangic} onChange={(e) => setBaslangic(e.target.value)} />
+        </label>
+        <label className="alan">
+          <span>Bitiş tarihi</span>
+          <input type="date" value={bitis} min={baslangic || undefined} aria-invalid={Boolean(tarihHatasi)} onChange={(e) => setBitis(e.target.value)} />
+          {tarihHatasi && <strong className="hata" role="alert">{tarihHatasi}</strong>}
+        </label>
+        <label className="alan genis">
           <span>Ödeme şartı</span>
           <input
             type="text"
@@ -208,23 +210,60 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
           />
         </label>
       </div>
-      {hata && <p className="hata" role="alert">{hata}</p>}
+      {teklifKapsami?.length > 0 && (
+        <details className="acilir yazdirma-yok">
+          <summary>Fiyata neler dahil?</summary>
+          <div className="acilir-ic alanlar">
+            {teklifKapsami.map((m) => (
+              <label className="alan" key={m.key}>
+                <span>{m.ad}</span>
+                <select
+                  value={m.durum}
+                  onChange={(e) => setTeklifKapsami(teklifKapsami.map((x) => (x.key === m.key ? { ...x, durum: e.target.value } : x)))}
+                >
+                  {KAPSAM_DURUMLARI.map(([deger, yazi]) => <option key={deger} value={deger}>{yazi}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </details>
+      )}
+      <details className="acilir yazdirma-yok">
+        <summary>Usta adı ve telefon ekle</summary>
+        <div className="acilir-ic alanlar">
+          <label className="alan">
+            <span>Usta ya da firma adı</span>
+            <input type="text" maxLength={80} autoComplete="off" value={usta} onChange={(e) => setUsta(e.target.value)} />
+          </label>
+          <label className="alan">
+            <span>Telefon</span>
+            <input
+              type="tel"
+              inputMode="tel"
+              maxLength={20}
+              autoComplete="off"
+              placeholder="05xx xxx xx xx"
+              value={telefon}
+              onChange={(e) => setTelefon(e.target.value.replace(/[^\d\s()+-]/g, ""))}
+            />
+          </label>
+        </div>
+      </details>
+      {hata && !tarihHatasi && <p className="hata" role="alert">{hata}</p>}
 
       {ozet && (
         <>
           {/* Toplam kontrolü sadece ekranda; WhatsApp metnine ve PDF'e girmez */}
           {kontrol && <p className={`toplam-kontrol ${kontrol.level} yazdirma-yok`}>{kontrol.text}</p>}
-          <SiraliListe
-            ogeler={ozet.parties ? [ozet.parties, ...ozet.items] : ozet.items}
-            baslangic={ozet.parties ? 0 : 1}
-          />
+          {ozet.parties && <p>{ozet.parties}</p>}
+          <SiraliListe ogeler={ozet.items} />
         </>
       )}
 
       {onay && (
         <div className="gonder-onay yazdirma-yok" role="alert">
           <p>Toplam beklenenden çok farklı, yine de gönderilsin mi?</p>
-          <div className="gonder-onay-dugmeler">
+          <div className="dugmeler">
             <button
               type="button"
               className="dugme-dolu"
@@ -240,12 +279,13 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
         </div>
       )}
 
-      <div className="anlasma-dugmeler yazdirma-yok">
+      {eksik && <p className="hata yazdirma-yok" role="alert">{eksik}</p>}
+      <div className="dugmeler yazdirma-yok">
         <button
           type="button"
           className="dugme-dolu"
           disabled={!ozet}
-          onClick={() => (yazimHatasi ? setOnay(true) : whatsappAc())}
+          onClick={() => !eksikVar() && (yazimHatasi ? setOnay(true) : whatsappAc())}
         >
           WhatsApp'la ustaya gönder
         </button>
@@ -258,7 +298,6 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
         >
           {kayit.durum === "tamam" ? "Kaydedildi" : kayit.durum === "bekliyor" ? "Kaydediliyor..." : "Anlaşmayı kaydet"}
         </button>
-        <button type="button" className="metin-dugme" onClick={onKapat}>{donus}</button>
       </div>
       {kayit.durum === "tamam" && (
         <p className="kayit-notu yazdirma-yok" role="status">
@@ -277,7 +316,7 @@ export default function AnlasmaOzeti({ r, paket, ilk, onKapat, donus = "Rapora d
           fiyat_temeli: ilk?.fiyatTemeli ?? r.price_basis ?? "malzeme_dahil",
           toplam: toplam ? Number(toplam) : null,
           kdv,
-          ekler: ilk?.ekler ?? r.extras ?? [],
+          ekler,
           kaynak: "anlasma_ozeti",
         }}
       />}

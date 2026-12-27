@@ -7,7 +7,7 @@ const KDV_YAZISI = { dahil: "KDV dahil", haric: "KDV hariç", belirtilmemis: "KD
 const sayi = (n) => n.toLocaleString("tr-TR");
 
 // Kullanıcıların girdiği fiyatların ortancası (İstanbul). En az 5 kayıt yoksa ortanca gösterilmez, tablodaki fiyat geçerli.
-// İşte hiç gerçek kayıt yokken örnek veri gösterilir ve "Örnek veri" etiketi çıkar.
+// Örnek veri (backend sample: true döner) gösterilmez: uydurma kayıt gerçek fiyat gibi okunuyordu.
 export function HavuzKutusu({ isTuru, paket, fiyatTemeli, miktar }) {
   const [o, setO] = useState(null);
 
@@ -23,20 +23,15 @@ export function HavuzKutusu({ isTuru, paket, fiyatTemeli, miktar }) {
     };
   }, [isTuru, paket, fiyatTemeli, miktar]);
 
-  if (!o?.text) return null;
-  const ornek = o.sample && <span className="etiket ornek-etiket">Örnek veri</span>;
+  if (!o?.text || o.sample) return null;
   if (!o.shown) {
     return (
-      <p className="havuz-kutu bos">
-        {o.text} {ornek}
-      </p>
+      <p className="havuz-kutu bos">{o.text}</p>
     );
   }
   return (
     <div className="havuz-kutu">
-      <span className="havuz-baslik">
-        {o.text} {ornek}
-      </span>
+      <span className="havuz-baslik">{o.text}</span>
       <span className="havuz-fiyat">
         <strong>{tl(o.median_unit)}/{o.unit}</strong>
         <span>ortanca{o.median_total != null && `, ${sayi(miktar)} ${o.unit} için yaklaşık ${tl(o.median_total)}`}</span>
@@ -51,7 +46,7 @@ export function HavuzKutusu({ isTuru, paket, fiyatTemeli, miktar }) {
 let ilceler = null;
 
 // Eklenen kayıtların parmak izi (iş, paket, miktar, toplam, tarih) tarayıcıda tutulur. Sunucudaki tekrar kontrolüyle
-// aynı anahtar, ilçe hariç. Aynı teklif ya da özet tekrar açılınca düğme "Havuza eklendi" olarak pasif görünür.
+// aynı anahtar, ilçe hariç. Aynı teklif ya da özet tekrar açılınca düğme "Fiyat paylaşıldı" olarak pasif görünür.
 const IZ_ANAHTARI = "kozHavuzIzleri";
 const izleriOku = () => {
   try {
@@ -71,7 +66,7 @@ function iziYaz(k) {
 }
 const eklenmisMi = (k) => izleriOku().some((iz) => ["is_turu", "paket", "miktar", "toplam", "tarih"].every((a) => iz[a] === k[a]));
 
-// "Bu fiyatı havuza ekle (isimsiz)": iş, paket, miktar, toplam, KDV ve tarih ekrandan dolu gelir, kullanıcı sadece ilçeyi seçer.
+// "Bu fiyatı isimsiz paylaş": iş, paket, miktar, toplam, KDV ve tarih ekrandan dolu gelir, kullanıcı sadece ilçeyi seçer.
 // Ad, usta adı ve telefon gönderilmez.
 export function HavuzaEkle({ kayit, birim }) {
   const [acik, setAcik] = useState(false);
@@ -104,7 +99,7 @@ export function HavuzaEkle({ kayit, birim }) {
   if (durum === "eklendi" || eklenmisMi({ ...kayit, tarih: bugun })) {
     return (
       <p className="havuz-eklendi yazdirma-yok">
-        <button type="button" className="metin-dugme havuz-ekle-ac" disabled>Havuza eklendi</button>
+        <button type="button" className="metin-dugme havuz-ekle-ac" disabled>Fiyat paylaşıldı</button>
         {not && <span>{not}</span>}
       </p>
     );
@@ -112,7 +107,7 @@ export function HavuzaEkle({ kayit, birim }) {
   if (!acik) {
     return (
       <button type="button" className="metin-dugme havuz-ekle-ac yazdirma-yok" onClick={() => setAcik(true)}>
-        Bu fiyatı havuza ekle (isimsiz)
+        Bu fiyatı isimsiz paylaş
       </button>
     );
   }
@@ -137,11 +132,10 @@ export function HavuzaEkle({ kayit, birim }) {
   return (
     <form className="havuz-ekle yazdirma-yok" onSubmit={ekle}>
       <p className="havuz-ekle-ozet">
-        {PAKET_ADLARI[kayit.paket]} paket · {sayi(kayit.miktar)} {birim} · {tl(kayit.toplam)}, {KDV_YAZISI[kayit.kdv]} ·{" "}
-        {new Date().toLocaleDateString("tr-TR")}
+        {PAKET_ADLARI[kayit.paket]} paket, {sayi(kayit.miktar)} {birim}, {tl(kayit.toplam)}, {KDV_YAZISI[kayit.kdv]}
       </p>
       <div className="havuz-ekle-satir">
-        <label>
+        <label className="alan">
           <span>İlçe</span>
           <select value={ilce} onChange={(e) => setIlce(e.target.value)}>
             <option value="">Seç</option>
@@ -149,7 +143,7 @@ export function HavuzaEkle({ kayit, birim }) {
           </select>
         </label>
         <button type="submit" className="dugme-cizgili" disabled={durum === "gonderiliyor"}>
-          {durum === "gonderiliyor" ? "Ekleniyor..." : "Ekle"}
+          {durum === "gonderiliyor" ? "Gönderiliyor..." : "Paylaş"}
         </button>
         <button type="button" className="metin-dugme" onClick={() => setAcik(false)}>Vazgeç</button>
       </div>

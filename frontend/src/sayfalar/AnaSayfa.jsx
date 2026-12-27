@@ -1,104 +1,106 @@
 import { useEffect, useState } from "react";
-import { useOturum } from "../App.jsx";
+import { git, useOturum } from "../App.jsx";
 import { istek } from "../api.js";
-import Sayfa from "../bilesenler/Sayfa.jsx";
-import Ok from "../bilesenler/Ok.jsx";
-import GecmisListesi from "../bilesenler/GecmisListesi.jsx";
+import { ARIZA_ACIK } from "../ayarlar.js";
+import FiyatCetveli from "../bilesenler/FiyatCetveli.jsx";
 import KonusarakAnlat from "../bilesenler/KonusarakAnlat.jsx";
+import { tl } from "../bilesenler/RaporParcalari.jsx";
+import Sayfa from "../bilesenler/Sayfa.jsx";
+import { arizaSatiri, isSatiri } from "../gecmis.js";
+import { TABLO_ISLERI } from "../isTurleri.js";
+import ORNEK from "../ornek-teklif.json";
 
-const MODLAR = [
-  {
-    yol: "/ariza",
-    renk: "mavi",
-    zemin: "#E6EAFB",
-    baslik: "Bir sorun mu var?",
-    metin: "Evdeki arızayı yaz ya da fotoğrafını çek. Sorunun ne olduğunu ve nasıl çözüleceğini anlatalım.",
-    etiketler: ["Tesisat", "Elektrik ve gaz", "Beyaz eşya", "Nem ve küf"],
-    dugme: "Teşhis al",
-  },
-  {
-    yol: "/yeni-is",
-    renk: "ikinci",
-    zemin: "var(--ikinci)",
-    baslik: "Yeni bir iş mi var?",
-    metin: "Yaptıracağın işi yaz. Malzemeyi, adımları ve yaklaşık fiyatı öğren, ustayla bilerek konuş.",
-    etiketler: ["Boya ve badana", "Zemin", "Kapı ve pencere", "Dış cephe"],
-    dugme: "Fiyatı öğren",
-  },
-];
+// Örnek teklif: ustanın yazdıkları ve boş bıraktıkları. Fiyat kararı fiyat tablosundan (ornek-teklif.json)
+function OrnekTeklif() {
+  return (
+    <figure className="ornek">
+      <figcaption>Örnek: 25 m² laminat parke teklifi</figcaption>
+      <dl>
+        <div><dt>Malzeme</dt><dd>8 mm AC3 laminat</dd></div>
+        <div><dt>KDV</dt><dd>Hariç</dd></div>
+        <div><dt>Eski zemin sökümü</dt><dd><mark>yazmıyor, sor</mark></dd></div>
+        <div><dt>Süpürgelik</dt><dd><mark>yazmıyor, sor</mark></dd></div>
+        <div><dt>Garanti</dt><dd><mark>yazmıyor, sor</mark></dd></div>
+      </dl>
+      <FiyatCetveli beklenen={ORNEK.beklenen} tutar={ORNEK.teklif.total} seviye={ORNEK.seviye} etiket={`Teklif ${tl(ORNEK.teklif.total)}`} />
+      <p className={`karar-satiri ${ORNEK.seviye}`}><strong>{ORNEK.karar}.</strong> {ORNEK.yazi}</p>
+    </figure>
+  );
+}
 
-function Gecmis() {
+// Girişli kullanıcının son üç işi. Kayıt yoksa bölüm hiç görünmez
+function SonIsler() {
   const { oturum, setOturum } = useOturum();
-  const [raporlar, setRaporlar] = useState(null);
-  const [hata, setHata] = useState("");
+  const [satirlar, setSatirlar] = useState([]);
 
   useEffect(() => {
     if (!oturum) return;
-    istek("/gecmis")
-      .then(setRaporlar)
-      .catch((e) => {
-        if (e.durum === 401) setOturum(null);
-        else setHata(e.message);
-      });
+    Promise.all([istek("/yeni-isler"), ARIZA_ACIK ? istek("/gecmis") : []])
+      .then(([isler, arizalar]) =>
+        setSatirlar([...isler.map(isSatiri), ...arizalar.map(arizaSatiri)].sort((a, b) => b.zaman.localeCompare(a.zaman)).slice(0, 3)),
+      )
+      .catch((e) => e.durum === 401 && setOturum(null));
   }, [oturum]);
 
-  let icerik;
-  if (!oturum) {
-    icerik = (
-      <p className="aciklama">
-        Raporlarını saklamak için <a href="#/giris">giriş yap</a>. Giriş yapmadan da teşhis alabilirsin.
-      </p>
-    );
-  } else if (hata) {
-    icerik = <p className="hata">{hata}</p>;
-  } else if (!raporlar) {
-    icerik = <p className="aciklama">Yükleniyor...</p>;
-  } else if (raporlar.length === 0) {
-    icerik = <p className="aciklama">Henüz raporun yok. İlk teşhisini aldığında burada görünecek.</p>;
-  } else {
-    icerik = <GecmisListesi raporlar={raporlar.slice(0, 3)} />;
-  }
-
+  if (!oturum || satirlar.length === 0) return null;
   return (
-    <section className="ikincil-bolum">
-      <div className="ikincil-ust">
-        <h2 className="ikincil-baslik">Son raporların</h2>
-        {oturum && raporlar?.length > 0 && <a href="#/hesabim" className="baglanti">Tümünü gör</a>}
-      </div>
-      {icerik}
+    <section className="kart">
+      <h2 className="bolum-baslik">Son işlerin</h2>
+      <ul className="satirlar">
+        {satirlar.map((r) => (
+          <li key={r.anahtar}>
+            <button type="button" className="satir" onClick={() => git(r.yol)}>
+              <strong>{r.baslik}</strong>
+              <span>{r.not}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 export default function AnaSayfa() {
   return (
-    <Sayfa>
-      <section className="giris-bolumu">
-        <h1 className="dev-baslik">
-          Uğraşmadan önce<br /><span className="vurgu">Koz sende.</span>
-        </h1>
-        <p className="giris-metni">
-          <span className="satir">Arızanı ya da yaptıracağın işi anlat.</span>
-          <span className="satir">Koz seni bilgilendirsin.</span>
+    <Sayfa acilSatiri={ARIZA_ACIK} genis>
+      <div className="vitrin">
+        <div className="vitrin-sol">
+          <h1>Ustanın teklifini kabul etmeden önce kontrol et.</h1>
+          <p>Fiyatı normal mi, neler yazılmamış, ustaya ne sormalısın, söyleriz. Üye olman gerekmez.</p>
+          <div className="girisler">
+            <a href="#/teklif" className="koyu">
+              <strong>Teklifim var</strong>
+              <span>Fotoğrafını ya da yazısını ekle, kontrol edelim.</span>
+            </a>
+            <a href="#/yeni-is">
+              <strong>Teklifim yok</strong>
+              <span>İşi yaz, fiyatını öğren, ustaya hazır mesajı gönder.</span>
+            </a>
+            {ARIZA_ACIK && (
+              <a href="#/ariza">
+                <strong>Bir sorun mu var?</strong>
+                <span>Evdeki arızayı yaz, ne yapacağını öğren.</span>
+              </a>
+            )}
+          </div>
+        </div>
+        <OrnekTeklif />
+      </div>
+
+      <section className="kapsam">
+        <h2>Fiyatını karşılaştırdığımız işler</h2>
+        <ul className="etiketler">
+          {TABLO_ISLERI.map((i) => <li key={i.key}><a href={`#/teklif?is=${i.key}`}>{i.ad}</a></li>)}
+        </ul>
+        <p>
+          Fiyatlar İstanbul ortalamasıdır, kaynağı ve tarihi sonuçta yazar. Başka işlerde fiyatı yorumlamayız,
+          kapsama, garantiye ve ödemeye bakarız.
         </p>
       </section>
 
-      <section className="iki-kart">
-        {MODLAR.map((m) => (
-          <a key={m.yol} href={`#${m.yol}`} className={`mod-kart ${m.renk}`}>
-            <h2>{m.baslik}</h2>
-            <p>{m.metin}</p>
-            <div className="etiketler">
-              {m.etiketler.map((e) => <span key={e} className="etiket">{e}</span>)}
-            </div>
-            <span className="dugme-koyu">{m.dugme}<Ok renk={m.zemin} /></span>
-          </a>
-        ))}
-      </section>
-
-      <KonusarakAnlat />
-
-      <Gecmis />
+      <SonIsler />
+      {/* Sesli asistan iki bölüm arasında yönlendirir, arıza kapalıyken tek bölüm kalır */}
+      {ARIZA_ACIK && <KonusarakAnlat />}
     </Sayfa>
   );
 }

@@ -1,422 +1,60 @@
 import { useEffect, useRef, useState } from "react";
-import { git } from "../App.jsx";
-import { fotoyuAktar, raporAkisi } from "../api.js";
+import { git, useOturum } from "../App.jsx";
+import { fotoyuAktar, istek, raporAkisi } from "../api.js";
+import { ARIZA_ACIK, EK_BOLUMLER_ACIK } from "../ayarlar.js";
+import { IS_GIZLILIK } from "../metinler.js";
+import GizlilikNotu from "../bilesenler/GizlilikNotu.jsx";
+import { isleriOku, isleriYaz, raporuEkle } from "../isler.js";
+import { TABLO_ISLERI } from "../isTurleri.js";
 import Sayfa from "../bilesenler/Sayfa.jsx";
-import Ok from "../bilesenler/Ok.jsx";
-import BolumMenusu from "../bilesenler/BolumMenusu.jsx";
+import AcilSatiri from "../bilesenler/AcilSatiri.jsx";
 import useSesleAnlat, { SesDugmesi } from "../bilesenler/useSesleAnlat.jsx";
-import { Paylas, RaporSonu, SiraliListe, SoruTuru, aralik, baslikliListe, birlestir } from "../bilesenler/RaporParcalari.jsx";
+import { SoruTuru } from "../bilesenler/RaporParcalari.jsx";
 import { profilAlanlari } from "../profil.js";
-import AnlasmaOzeti from "../bilesenler/AnlasmaOzeti.jsx";
-import TeklifKontrol from "../bilesenler/TeklifKontrol.jsx";
-import { HavuzKutusu } from "../bilesenler/FiyatHavuzu.jsx";
+import IsListesi from "../bilesenler/IsListesi.jsx";
+import IsRaporu, { isEtiketi } from "../bilesenler/IsRaporu.jsx";
 
 const MAKS_METIN = 2000;
 const MAKS_FOTO = 5 * 1024 * 1024;
 const FOTO_TURLERI = ["image/jpeg", "image/png", "image/webp"];
 
-// Fiyat tablosundaki işler (fiyatlar.json) ve dokununca yazılan örnek cümle
-const ISLER = [
-  ["Boya ve badana", "m²", "3+1 evin içini boyatmak istiyorum"],
-  ["Laminat parke", "m²", "25 m² salona laminat parke döşetmek istiyorum"],
-  ["Fayans", "m²", "Banyo duvarlarını fayans yaptıracağım"],
-  ["İç kapı", "adet", "Evdeki 4 oda kapısını değiştirmek istiyorum"],
-  ["Cam balkon", "m²", "Balkona cam balkon yaptırmak istiyorum"],
-  ["PVC pencere", "m²", "Salondaki 2 pencereyi pimapen yaptırmak istiyorum"],
-  ["Mutfak dolabı", "metre", "4 metre mutfak dolabı yaptırmak istiyorum"],
-];
-const IS_ADLARI = {
-  boya: "Boya ve badana",
-  laminat_parke: "Zemin · Laminat parke",
-  fayans: "Fayans ve seramik",
-  ic_kapi: "Kapı ve pencere · İç kapı",
-  cam_balkon: "Kapı ve pencere · Cam balkon",
-  pvc_pencere: "Kapı ve pencere · PVC pencere",
-  mutfak_dolabi: "Mutfak · Mutfak dolabı",
-  diger: "Tadilat",
-};
-const BIRIMLER = { m2: "m²", adet: "adet", m: "metre" };
-// Tablo dışı iş: fiyat yok, teklif kontrolü ve anlaşma özeti kapsam kalemleriyle çalışır
-const fiyatsizMi = (r) => r.job_type === "diger";
-const isEtiketi = (r) => (fiyatsizMi(r) && r.job_name ? `Tadilat · ${r.job_name}` : IS_ADLARI[r.job_type] ?? "Tadilat");
+// Sayaç sadece sınıra yaklaşınca görünür
+const SAYAC_ESIGI = MAKS_METIN - 300;
 
-const tarih = (iso) => new Date(iso).toLocaleDateString("tr-TR");
-const miktarYazisi = (m) => (m?.value ? `${m.value.toLocaleString("tr-TR")} ${BIRIMLER[m.unit] ?? ""}` : "Belirtilmedi");
+// Kullanıcının yazdığına göre önce gösterilecek acil numara. Diğer numaralar da hep görünür
+const acilNumara = (metin) =>
+  /gaz|kombi|karbonmonoksit/i.test(metin) ? "187" : /elektrik|kıvılcım|priz|sigorta|kablo/i.test(metin) ? "186" : undefined;
 
-const PAKET_ADLARI = { ekonomik: "Ekonomik", orta: "Orta", iyi: "İyi" };
-// Paket farkı bir önceki pakete göre yazılır
-const FARK_BASLIGI = { orta: "Ekonomikten farkı", iyi: "Ortadan farkı" };
-const KIM_YAPAR = { tek_usta: "Tek usta", kurumsal: "Kurumsal firma" };
-const birimYazisi = (b) => BIRIMLER[b] ?? b;
-const birimFiyat = (u, b) => `${aralik(u[0], u[1])} / ${birimYazisi(b)}`;
-// Satırın gösterilecek fiyatı: miktar belliyse toplam, değilse birim fiyat
-const satirFiyati = (s) => (s.cost ? aralik(s.cost.min, s.cost.max) : birimFiyat(s.unit_price, s.unit));
-const guvenYazisi = (s, isTuru) =>
-  s.source_count === 1 && isTuru === "cam_balkon" ? "1 kaynak, tek firma" : `${s.source_count} kaynak`;
-
-function paylasMetni(r, paket) {
-  const satirlar = paket?.rows ?? [];
-  return birlestir([
-    "Yapılacak iş: " + (r.scope || "-"),
-    "Miktar: " + miktarYazisi(r.quantity),
-    paket ? `${PAKET_ADLARI[paket.key]} paket: ` + satirlar.map((s) => (s.who ? KIM_YAPAR[s.who] + " " : "") + satirFiyati(s)).join(", ") : "",
-    r.duration ? "Süre: " + r.duration : "",
-    baslikliListe("Ustaya soracaklarım", [...(r.contractor_questions ?? []), ...(r.extra_questions ?? [])].map((q) => q.question)),
-  ]);
-}
-
-// Uzun listelerde ilk 3 madde görünür, kalanı "+N ... daha" düğmesiyle açılır.
-// Gizli maddeler yine de çizilir (gizli sınıfı), PDF'te hepsi çıkar.
-const ILK_MADDE = 3;
-function useKisaListe(uzunluk) {
-  const [acik, setAcik] = useState(false);
-  const kalan = acik ? 0 : Math.max(0, uzunluk - ILK_MADDE);
-  return { gizli: (i) => (kalan > 0 && i >= ILK_MADDE ? "gizli" : undefined), kalan, ac: () => setAcik(true) };
-}
-function DahaFazla({ kalan, ad, onAc }) {
-  if (!kalan) return null;
-  return (
-    <button type="button" className="daha-fazla yazdirma-yok" onClick={onAc}>+{kalan} {ad} daha</button>
-  );
-}
-
-// Dokununca "Cevap hayırsa" açılan soru listesi
-// Sana özel sorular (modelin eklediği, en fazla 2) listenin en üstünde, etiketle gelir; böylece hep ilk 3'te kalır
-function SoruListesi({ sorular, ozel = [] }) {
-  const hepsi = [...ozel.map((q) => ({ ...q, ozel: true })), ...sorular];
-  const kisa = useKisaListe(hepsi.length);
-  return (
-    <>
-    <ul className="acilir-liste">
-      {hepsi.map((q, i) => (
-        <li key={i} className={kisa.gizli(i)}>
-          <details>
-            <summary>
-              <span className="sira-no">{i + 1}</span>
-              <span>
-                {q.ozel && <span className="sana-ozel">Sana özel</span>}
-                {q.question}
-              </span>
-            </summary>
-            <p><strong>Cevap hayırsa:</strong> {q.if_no}</p>
-          </details>
-        </li>
-      ))}
-    </ul>
-    <DahaFazla kalan={kisa.kalan} ad="soru" onAc={kisa.ac} />
-    </>
-  );
-}
-
-function DikkatListesi({ maddeler }) {
-  const kisa = useKisaListe(maddeler.length);
-  return (
-    <>
-      <ul className="liste">
-        {maddeler.map((d, i) => (
-          <li key={i} className={kisa.gizli(i)}><span className="dikkat-nokta" /><span>{d}</span></li>
-        ))}
-      </ul>
-      <DahaFazla kalan={kisa.kalan} ad="madde" onAc={kisa.ac} />
-    </>
-  );
-}
-
-// Anlatılan şey tadilat değil arızaysa ya da kapsam dışıysa
-function Yonlendirme({ r, metin, foto, onSifirla }) {
+// Anlatılan şey tadilat değil arızaysa ya da kapsam dışıysa. Arıza cevabındaki scope metni arıza bölümünü anlattığı için
+// bölüm kapalıyken gösterilmez. Güvenlik uyarısı ve acil numaralar her durumda görünür, uyarı varsa en üstte.
+function Yonlendirme({ r, metin, foto }) {
   const ariza = r.job_type === "ariza";
+  const acil = Boolean(r.safety_warning);
+  const baslik = acil ? "Önce güvenliğini sağla" : ariza ? "Bu bir arıza gibi görünüyor" : "Bu konuda yardımcı olamıyoruz";
   return (
-    <>
-    <section className="beyaz-kart yonlendirme">
-      <h2 className="bolum-baslik">{ariza ? "Bu bir arıza gibi görünüyor" : "Bu konuda yardımcı olamıyoruz"}</h2>
-      {r.scope && <p className="aciklama">{r.scope}</p>}
-      {r.safety_warning && (
-        <div className="guvenlik">
-          <span className="guvenlik-nokta" />
-          <p><strong>Güvenlik uyarısı:</strong> {r.safety_warning}</p>
-        </div>
+    <section className="kart yonlendirme">
+      <h2 className="bolum-baslik">{baslik}</h2>
+      {acil && <p className="guvenlik"><strong>Güvenlik uyarısı:</strong> {r.safety_warning}</p>}
+      {acil && <AcilSatiri one={acilNumara(metin)} />}
+      {ariza && !ARIZA_ACIK ? (
+        <p>Koz arızalara bakmıyor. Arıza için bir ustaya, gaz ve elektrikte yetkili servise danış.</p>
+      ) : (
+        r.scope && <p>{r.scope}</p>
       )}
-      {ariza && (
+      {ariza && !acil && <AcilSatiri />}
+      {ariza && ARIZA_ACIK && (
         <button
           type="button"
-          className="dugme-koyu"
+          className="dugme-dolu"
           onClick={() => {
             fotoyuAktar(foto?.dosya);
             git(`/ariza?metin=${encodeURIComponent(metin)}`);
           }}
         >
           Arıza bölümüne geç
-          <Ok renk="var(--mavi)" />
         </button>
       )}
     </section>
-    <RaporSonu dugme="Başka bir işim var" onSifirla={onSifirla} />
-    </>
-  );
-}
-
-// Ev bilgisine göre tek cümle, fiyat kutusunun içinde tavsiyenin altında
-function KisiselNot({ metin }) {
-  return (
-    <span className="kisisel-not">
-      <strong>Senin evin için:</strong> {metin}
-    </span>
-  );
-}
-
-function Rapor({ r, onSifirla }) {
-  const paketler = r.packages ?? [];
-  const [secili, setSecili] = useState(r.recommended_package ?? paketler[0]?.key);
-  const paket = paketler.find((p) => p.key === secili);
-  // Anlaşma özeti ve teklif kontrolü raporun yerine açılır; "Rapora dön" ile geri gelinir.
-  // Kontrol edilen teklifler burada tutulur, özetten tekliflere dönünce kaybolmaz.
-  const [gorunum, setGorunum] = useState("rapor");
-  const [teklifler, setTeklifler] = useState([]);
-  const [ozetIlk, setOzetIlk] = useState(null);
-  const onerilen = paketler.find((p) => p.key === r.recommended_package);
-  const ilk = onerilen?.rows[0];
-  const ekler = r.extra_items ?? [];
-  const sorular = r.contractor_questions ?? [];
-  const ozel = r.extra_questions ?? [];
-  const dikkat = r.red_flags ?? [];
-  const adimlar = r.work_steps ?? [];
-  const varsayimlar = r.assumptions ?? [];
-  const fiyatsiz = fiyatsizMi(r);
-  const temel = (ilk?.cost?.price_basis ?? r.price_basis) === "sadece_iscilik" ? "sadece işçilik" : "malzeme ve işçilik dahil";
-
-  function goster(yeni, ilk = null) {
-    setGorunum(yeni);
-    setOzetIlk(ilk);
-    requestAnimationFrame(() => document.querySelector(".yeni-rapor")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  }
-
-  if (gorunum === "ozet") {
-    return (
-      <AnlasmaOzeti
-        r={r}
-        paket={secili}
-        ilk={ozetIlk}
-        donus={ozetIlk ? "Tekliflere dön" : "Rapora dön"}
-        onKapat={() => goster(ozetIlk ? "teklif" : "rapor")}
-      />
-    );
-  }
-  if (gorunum === "teklif") {
-    return (
-      <TeklifKontrol
-        r={r}
-        paket={secili}
-        teklifler={teklifler}
-        setTeklifler={setTeklifler}
-        onOzet={(ilk) => goster("ozet", ilk)}
-        onKapat={() => goster("rapor")}
-      />
-    );
-  }
-
-  return (
-    <>
-      {/* 1. Önerilen paketin fiyatı ve tavsiye */}
-      <div className="fiyat-vitrin">
-        <div className="fiyat-vitrin-sol">
-          <div className="fiyat-vitrin-ust">
-            <span className="etiket">{isEtiketi(r)}</span>
-            <span className="fiyat-vitrin-is">{r.scope || "Yapılacak iş"}</span>
-          </div>
-          {ilk ? (
-            <div className="fiyat-vitrin-fiyat">
-              <span className="kutu-etiket">
-                Önerimiz: {PAKET_ADLARI[onerilen.key]} paket{ilk.who ? ", " + KIM_YAPAR[ilk.who].toLocaleLowerCase("tr-TR") : ""} · {temel}
-              </span>
-              <strong className={ilk.cost ? "" : "birimli"}>{satirFiyati(ilk)}</strong>
-              <span className="guven-satiri">
-                {/* Tek kaynaklı fiyat açıkça görünsün */}
-                {ilk.source_count < 2 ? <b>{guvenYazisi(ilk, r.job_type)}</b> : guvenYazisi(ilk, r.job_type)}
-                {r.price_date && ` · ${tarih(r.price_date)}`}
-                {(ilk.source_count < 3 || ilk.wide) && <b> · aralık geniş</b>}
-                {ilk.limited && <b> · kaynak sınırlı</b>}
-              </span>
-              {!ilk.cost && (
-                <span className="fiyat-vitrin-not">
-                  Toplam fiyat için {ilk.unit === "adet" ? "kaç adet olduğunu" : ilk.unit === "m" ? "dolabın kaç metre olduğunu" : "işin ölçüsünü"} yazarak tekrar dene.
-                </span>
-              )}
-              {r.advice && <span className="fiyat-vitrin-tavsiye">{r.advice}</span>}
-              {r.personal_note && <KisiselNot metin={r.personal_note} />}
-              <span className="tahmin-notu">
-                Tahmin, keşiften sonra netleşir.{r.surprise_margin && ` ${r.surprise_margin} ek pay ayır.`}
-              </span>
-            </div>
-          ) : (
-            <div className="fiyat-vitrin-fiyat">
-              <span className="kutu-etiket">Tahmini fiyat</span>
-              <strong className="bos">Bu iş için fiyat verimiz yok</strong>
-              <span className="fiyat-vitrin-not">Ustalardan teklif al, aşağıda ödeme, garanti ve kapsamı kontrol edelim.</span>
-              {r.advice && <span className="fiyat-vitrin-tavsiye">{r.advice}</span>}
-              {r.personal_note && <KisiselNot metin={r.personal_note} />}
-            </div>
-          )}
-        </div>
-        <dl className="fiyat-vitrin-bilgi">
-          <div><dt>Miktar</dt><dd>{miktarYazisi(r.quantity)}</dd></div>
-          <div><dt>Ne kadar sürer?</dt><dd>{r.duration || "-"}</dd></div>
-          {r.season_note && <div className="mevsim-satir"><dt>Ne zaman yaptırmalı?</dt><dd>{r.season_note}</dd></div>}
-        </dl>
-      </div>
-
-      {r.safety_warning && (
-        <div className="guvenlik">
-          <span className="guvenlik-nokta" />
-          <p><strong>Güvenlik uyarısı:</strong> {r.safety_warning}</p>
-        </div>
-      )}
-
-      {/* 2. Paketler: seçim sadece ekranda, yeni istek atılmaz */}
-      {paket && (
-        <section className="beyaz-kart paketler">
-          <h3 className="bolum-baslik">Paketler</h3>
-          <div className="paket-secim" role="group" aria-label="Paket seç">
-            {paketler.map((p) => (
-              <button key={p.key} type="button" aria-pressed={p.key === secili} onClick={() => setSecili(p.key)}>
-                <span className="paket-ad">
-                  {PAKET_ADLARI[p.key]}
-                  {p.key === r.recommended_package && <span className="paket-oneri">Önerimiz</span>}
-                </span>
-                <span className="paket-fiyat">{satirFiyati(p.rows[0])}</span>
-              </button>
-            ))}
-          </div>
-          <div className="paket-detay">
-            <div className="paket-bilgi">
-              <strong>{paket.title}</strong>
-              <span>{paket.for_whom}</span>
-              {paket.difference && (
-                <span className="paket-fark"><b>{FARK_BASLIGI[paket.key]}:</b> {paket.difference}</span>
-              )}
-              {paket.materials.length > 0 && (
-                <div className="malzeme-etiketleri">
-                  {paket.materials.map((m) => <span key={m} className="etiket">{m}</span>)}
-                </div>
-              )}
-            </div>
-            <ul className="paket-satirlar">
-              {paket.rows.map((s, i) => (
-                <li key={i}>
-                  <span className="paket-satir-ust">
-                    <span>{s.who ? KIM_YAPAR[s.who] : "Tahmini fiyat"}</span>
-                    <span className={`guven-etiket${s.source_count < 2 ? " dusuk" : ""}`}>
-                      {guvenYazisi(s, r.job_type)}
-                      {s.limited && " · kaynak sınırlı"}
-                    </span>
-                  </span>
-                  <strong>{satirFiyati(s)}</strong>
-                  {s.cost && <span className="paket-birim">{birimFiyat(s.unit_price, s.unit)}</span>}
-                  {s.sources.length > 0 && (
-                    <details className="kaynaklar">
-                      <summary>Kaynakları gör</summary>
-                      <ul>
-                        {s.sources.map((k, j) => (
-                          <li key={j}>
-                            <a href={k.url} target="_blank" rel="noreferrer">{k.name}</a>
-                            <span>{k.value} · {k.date}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-          {/* Kullanıcıların girdiği gerçek fiyatlar: seçili paketle değişir, 5 kayıttan azsa ortanca gösterilmez */}
-          <HavuzKutusu
-            isTuru={r.job_type}
-            paket={secili}
-            fiyatTemeli={paket.rows[0]?.cost?.price_basis ?? r.price_basis ?? "malzeme_dahil"}
-            miktar={r.quantity?.value ?? null}
-          />
-        </section>
-      )}
-
-      {/* 3. Fiyatı artıranlar: modelin bu işte gördüğü ek kalemler */}
-      {ekler.length > 0 && (
-        <section className="beyaz-kart">
-          <h3 className="bolum-baslik">Fiyatı artıranlar</h3>
-          <ul className="ek-kalemler">
-            {ekler.map((e) => (
-              <li key={e.key}>
-                <span>{e.name}</span>
-                <b>{e.price ? birimFiyat(e.price, e.unit) : "Ayrı ücret çıkabilir"}</b>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* 4. Ustaya sor ve Dikkat et */}
-      {(sorular.length > 0 || ozel.length > 0 || dikkat.length > 0) && (
-        <div className="rapor-ikili">
-          {(sorular.length > 0 || ozel.length > 0) && (
-            <section className="beyaz-kart">
-              <h3 className="bolum-baslik">Ustaya sor</h3>
-              <SoruListesi sorular={sorular} ozel={ozel} />
-            </section>
-          )}
-          {dikkat.length > 0 && (
-            <section className="beyaz-kart dikkat-kart">
-              <h3 className="bolum-baslik">Teklifte bunları görürsen dikkat et</h3>
-              <DikkatListesi maddeler={dikkat} />
-            </section>
-          )}
-        </div>
-      )}
-
-      {/* Teslim listesi kapalı gelir */}
-      {r.handover_checklist?.length > 0 && (
-        <details className="beyaz-kart detay-kart teslim-kart">
-          <summary>İş bitince, son ödemeden önce kontrol et</summary>
-          <ul className="liste">
-            {r.handover_checklist.map((k) => <li key={k}><span className="kutu-isaret" />{k}</li>)}
-          </ul>
-        </details>
-      )}
-
-      {/* Anlaşma özeti seçili paketle ayrı açılır. Tablo dışı işte paket yok, kapsam kalemleriyle hazırlanır */}
-      {(paket || fiyatsiz) && (
-        <button type="button" className="dugme-koyu anlasma-dugme yazdirma-yok" onClick={() => goster("ozet")}>
-          Anlaşma özetini hazırla
-          <Ok renk="var(--ikinci)" />
-        </button>
-      )}
-
-      {/* Teklif kontrolü seçili paketle açılır. Tablo dışı işte fiyat yorumlanmaz, ödeme ve kapsam kontrol edilir */}
-      {(paket || fiyatsiz) && (
-        <section className="teklif-kart yazdirma-yok">
-          <h3 className="bolum-baslik">Teklif aldın mı?</h3>
-          <p>
-            {fiyatsiz
-              ? "Ustanın teklifini ekle. Fiyatı yorumlamıyoruz ama ödeme, garanti ve kapsamı kontrol edelim. İki ya da üç teklifi yan yana koyabilirsin."
-              : "Ustanın teklifini ekle, bu fiyatlarla karşılaştıralım. İki ya da üç teklifi yan yana koyabilirsin."}
-          </p>
-          <button type="button" className="teklif-ac" onClick={() => goster("teklif")}>
-            Teklifi kontrol et
-            <Ok renk="var(--ikinci)" />
-          </button>
-        </section>
-      )}
-
-      <Paylas metin={paylasMetni(r, paket)} />
-
-      {(adimlar.length > 0 || varsayimlar.length > 0) && (
-        <details className="beyaz-kart detay-kart">
-          <summary>İş nasıl yapılır?{adimlar.length > 0 ? ` (${adimlar.length} adım)` : ""}</summary>
-          {adimlar.length > 0 && <SiraliListe ogeler={adimlar} />}
-          {varsayimlar.length > 0 && <p className="varsayimlar"><strong>Varsayımlar:</strong> {varsayimlar.join(" ")}</p>}
-        </details>
-      )}
-
-      <RaporSonu dugme="Başka bir işim var" onSifirla={onSifirla} />
-    </>
   );
 }
 
@@ -426,9 +64,9 @@ const zamanAsamasi = (ms) => (ms >= 8000 ? 3 : ms >= 4000 ? 2 : 1);
 
 function Bekleme({ asama }) {
   return (
-    <section className="beyaz-kart bekleme" aria-live="polite">
-      <h2 className="bolum-baslik">Raporun hazırlanıyor</h2>
-      <p className="bekleme-not">Bu genelde 10–15 saniye sürer.</p>
+    <section className="kart bekleme" aria-live="polite">
+      <h2 className="bolum-baslik">Hazırlanıyor</h2>
+      <p>Bu genelde 10–15 saniye sürer.</p>
       <ol className="bekleme-adimlar">
         {ASAMALAR.map((ad, i) => {
           const durum = i + 1 < asama ? "bitti" : i + 1 === asama ? "suruyor" : "sirada";
@@ -446,7 +84,7 @@ function Bekleme({ asama }) {
 }
 
 export default function YeniIs({ sorgu }) {
-  // Ana sayfadaki sesli asistandan gelen metin (#/yeni-is?metin=...)
+  // Sesli asistandan gelen metin (#/yeni-is?metin=...)
   const [metin, setMetin] = useState(() => sorgu?.get("metin") ?? "");
   const [foto, setFoto] = useState(null); // { dosya, url }
   const [surukle, setSurukle] = useState(false);
@@ -455,16 +93,65 @@ export default function YeniIs({ sorgu }) {
   const [hata, setHata] = useState("");
   const [sorular, setSorular] = useState(null);
   const [cevaplar, setCevaplar] = useState([]);
-  const [rapor, setRapor] = useState(null);
+  // Hesabım'dan açılan kayıt (#/yeni-is?is=12) tek başına gösterilir, bu sekmedeki listeye karışmaz
+  const kayitId = EK_BOLUMLER_ACIK ? sorgu?.get("is") : null;
+  // Elinde teklif olup işi tabloda olmayan kullanıcı (#/yeni-is?teklif=1): rapor gelince doğrudan teklif ekranı açılır
+  const teklifIcin = sorgu?.get("teklif") === "1";
+  const { oturum, setOturum } = useOturum();
+  const [isler, setIsler] = useState(() => (kayitId ? [] : isleriOku()));
+  const [acikNo, setAcikNo] = useState(null);
+  // Arıza ya da kapsam dışı cevap listeye girmez
+  const [yonlendirme, setYonlendirme] = useState(null);
+  // Hazırlanan rapor listedeki hangi işin yerine geçecek, soru turunda sayılan diğer işler
+  const hedefRef = useRef(null);
+  const digerleriRef = useRef([]);
+  const kayitSirasi = useRef(Promise.resolve());
   const sonucRef = useRef(null);
   const dosyaRef = useRef(null);
+  const metinRef = useRef(null);
+  // Rapor ya da sorular ekrandayken form kapanır, "İşi düzenle" ile açılır
+  const [duzenle, setDuzenle] = useState(false);
   const ses = useSesleAnlat({ metin, setMetin, setHata, maks: MAKS_METIN });
+
+  const acik = isler.find((i) => i.no === acikNo);
+  const rapor = yonlendirme ?? acik?.rapor ?? null;
+
+  useEffect(() => {
+    if (!kayitId) isleriYaz(isler);
+  }, [isler, kayitId]);
+
+  useEffect(() => {
+    if (!kayitId) return;
+    istek(`/yeni-isler/${kayitId}`)
+      .then((v) => {
+        const no = `k${kayitId}`;
+        setMetin(v.aciklama ?? "");
+        setIsler([{ no, metin: v.aciklama ?? "", rapor: v.rapor, paket: v.paket, teklifler: v.teklifler, ana: null }]);
+        setAcikNo(no);
+      })
+      .catch((e) => {
+        if (e.durum === 401) setOturum(null);
+        setHata(e.message);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kayitId]);
+
+  // Paket ya da teklif değişince liste ve hesaptaki kayıt güncellenir. İstekler sırayla gider, son hal kalır
+  function isiDegistir(is, degisen) {
+    const yeni = { ...is, ...degisen };
+    setIsler((l) => l.map((i) => (i.no === is.no ? yeni : i)));
+    const id = is.rapor.record_id;
+    if (!id || !oturum) return;
+    kayitSirasi.current = kayitSirasi.current
+      .then(() => istek(`/yeni-isler/${id}`, { method: "PUT", json: { paket: yeni.paket, teklifler: yeni.teklifler } }))
+      .catch((e) => setHata(e.durum === 401 ? e.message : "Son değişiklik hesabına kaydedilemedi, ekranda duruyor."));
+  }
 
   // Rapor ya da sorular gelince, ilk istekte de bekleme ekranına kaydır
   const bekliyor = yukleniyor && !sorular;
   useEffect(() => {
     if (rapor || sorular || bekliyor) sonucRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [rapor, sorular, bekliyor]);
+  }, [acikNo, yonlendirme, sorular, bekliyor]);
 
   function fotoSec(dosya) {
     if (!dosya) return;
@@ -481,10 +168,23 @@ export default function YeniIs({ sorgu }) {
     if (dosyaRef.current) dosyaRef.current.value = "";
   }
 
-  async function gonder(soruTuru) {
-    if (!metin.trim() && !foto) return setHata("Yaptırmak istediğin işi yaz ya da fotoğraf ekle.");
+  // bekleyen: listede fiyatı sorulmamış iş. Fotoğraf ilk işe aitti, bekleyen işle gönderilmez
+  async function gonder(soruTuru, bekleyen) {
+    const isMetni = (bekleyen?.metin ?? metin).trim();
+    const isFotosu = bekleyen ? null : foto;
+    if (!isMetni && !isFotosu) return setHata("Yaptırmak istediğin işi yaz ya da fotoğraf ekle.");
     ses.durdur();
     setHata("");
+    if (bekleyen) {
+      setMetin(bekleyen.metin);
+      fotoKaldir();
+    }
+    if (!soruTuru) {
+      // Açık rapor varken form tekrar gönderilirse (ölçü eklemek gibi) aynı işin raporu yenilenir
+      hedefRef.current = bekleyen?.no ?? acikNo;
+      digerleriRef.current = [];
+      setSorular(null);
+    }
     setYukleniyor(true);
     setAsama(1);
     // Ekrandaki adım: sunucunun söylediği ile geçen süreye göre olanın büyüğü
@@ -494,8 +194,8 @@ export default function YeniIs({ sorgu }) {
     const zamanlayici = setInterval(guncelle, 1000);
     try {
       const form = {
-        aciklama: metin.trim(),
-        foto: foto?.dosya,
+        aciklama: isMetni,
+        foto: isFotosu?.dosya,
         sorular: soruTuru ? sorular : [],
         cevaplar: soruTuru ? cevaplar.map((c) => c.trim() || "Bilmiyorum") : [],
         ...profilAlanlari(),
@@ -504,13 +204,30 @@ export default function YeniIs({ sorgu }) {
         sunucuAsamasi = a;
         guncelle();
       });
+      const digerleri = r.other_jobs?.length ? r.other_jobs : digerleriRef.current;
       if (r.needs_more_info) {
-        setRapor(null);
+        digerleriRef.current = digerleri;
+        setYonlendirme(null);
+        setAcikNo(null);
+        setDuzenle(false);
         setSorular(r.questions);
         setCevaplar(r.questions.map(() => ""));
-      } else {
+      } else if (r.job_type === "ariza" || r.job_type === "kapsam_disi") {
         setSorular(null);
-        setRapor({ ...r, _no: Date.now() });
+        setAcikNo(null);
+        setDuzenle(false);
+        setYonlendirme(r);
+        // Bekleyen iş arıza çıktıysa listeden düşer, yönlendirme kartı ne yapacağını söyler
+        const hedef = hedefRef.current;
+        setIsler((l) => l.filter((i) => i.no !== hedef || i.rapor));
+      } else {
+        const no = `r${Date.now()}`;
+        const hedef = hedefRef.current;
+        setSorular(null);
+        setYonlendirme(null);
+        setDuzenle(false);
+        setIsler((l) => raporuEkle(l, { no, hedef, metin: isMetni, rapor: r, digerleri }));
+        setAcikNo(no);
       }
     } catch (e) {
       setHata(e.message);
@@ -525,68 +242,117 @@ export default function YeniIs({ sorgu }) {
     setMetin("");
     fotoKaldir();
     setSorular(null);
-    setRapor(null);
+    setYonlendirme(null);
+    setAcikNo(null);
+    setDuzenle(false);
     setHata("");
+    if (kayitId) git("/yeni-is");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const yonlendir = rapor && (rapor.job_type === "ariza" || rapor.job_type === "kapsam_disi");
+  function isiAc(is) {
+    setSorular(null);
+    setYonlendirme(null);
+    setHata("");
+    setDuzenle(false);
+    setMetin(is.metin);
+    // Formdaki fotoğraf başka işe aitti, bu iş düzenlenirse onunla gönderilmesin
+    fotoKaldir();
+    setAcikNo(is.no);
+  }
+
+  // Açık raporun cümlesi forma gelir, gönderilince aynı işin raporu yenilenir
+  function isiDuzenle() {
+    if (acik) setMetin(acik.metin);
+    setHata("");
+    setDuzenle(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(() => metinRef.current?.focus({ preventScroll: true }));
+  }
+
+  // Örnek cümledeki ölçü seçili gelir
+  function ornekYaz(ornek) {
+    setMetin(ornek);
+    requestAnimationFrame(() => {
+      metinRef.current?.focus();
+      metinRef.current?.setSelectionRange(0, ornek.indexOf(" "));
+    });
+  }
+
+  function isiCikar(is) {
+    setIsler((l) => l.filter((i) => i.no !== is.no));
+    if (is.no === acikNo) setAcikNo(null);
+  }
+
+  // Tek iş ve raporu açıksa liste gereksiz
+  const listeVar = isler.length > 1 || (isler.length === 1 && !acik);
+  const sonucVar = Boolean(sorular || rapor || bekliyor);
+  // Hesabım'dan açılan kayıt gelene kadar boş form görünmesin
+  const kayitAciliyor = Boolean(kayitId) && isler.length === 0 && !sonucVar && !hata;
+  const formAcik = !kayitAciliyor && (!sonucVar || (duzenle && !bekliyor));
 
   return (
-    <Sayfa sagDugme={<BolumMenusu secili="yeni-is" />} acilSatiri={false}>
-      <section className="ariza-giris yazdirma-yok">
-        <h1 className="dev-baslik">Yeni bir iş mi var?</h1>
-        <p>Yaptırmak istediğin işi yaz.<br />Ne kadar tutar, ustaya ne sorman lazım, öğren.</p>
-      </section>
+    <Sayfa secili="/yeni-is">
+      {!sonucVar ? (
+        <div className="sayfa-bas">
+          <h1 id="is-baslik">{teklifIcin ? "Teklif aldığın iş ne?" : "Ne yaptırmak istiyorsun?"}</h1>
+          <p>
+            {teklifIcin
+              ? "İşi yaz, içinde neler olması gerektiğini çıkaralım. Sonra teklifini ekle."
+              : "Ne kadar tutar, ustaya ne sorman gerekir, söyleyelim."}
+          </p>
+        </div>
+      ) : !bekliyor && (
+        <div className="sayfa-bas yan yazdirma-yok">
+          <h1 className="gizli-yazi">Yaptıracağın iş</h1>
+          {!formAcik && <button type="button" className="metin-dugme" onClick={isiDuzenle}>İşi düzenle</button>}
+          <button type="button" className="metin-dugme" onClick={sifirla}>Yeni iş yaz</button>
+        </div>
+      )}
 
-      <section className="yeni-bildirme yazdirma-yok">
+      {formAcik && (
         <form
-          className="ariza-form yeni-form"
+          className={`kart belge-formu yazdirma-yok${surukle ? " uzerinde" : ""}`}
           onSubmit={(e) => {
             e.preventDefault();
             gonder(false);
           }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setSurukle(true);
+          }}
+          onDragLeave={() => setSurukle(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setSurukle(false);
+            fotoSec(e.dataTransfer.files[0]);
+          }}
         >
-          <div className="ariza-form-ust">
-            <label htmlFor="is" className="ariza-form-baslik">Ne yaptırmak istiyorsun?</label>
-            <SesDugmesi ses={ses} />
-          </div>
           <div className="metin-alani">
             <textarea
               id="is"
-              rows={4}
+              ref={metinRef}
+              rows={3}
               maxLength={MAKS_METIN}
               value={metin}
               onChange={(e) => setMetin(e.target.value)}
-              placeholder="İşi, yerini ve biliyorsan ölçüsünü yaz."
+              aria-label="Yaptırmak istediğin iş"
+              placeholder="İşi, yerini ve biliyorsan ölçüsünü yaz. Birkaç iş varsa hepsini yazabilirsin."
             />
-            <span className="sayac">{metin.length} / {MAKS_METIN}</span>
+            {metin.length > SAYAC_ESIGI && <span className="sayac">{metin.length} / {MAKS_METIN}</span>}
           </div>
-          {/* İşin yapılacağı yerin fotoğrafı, isteğe bağlı */}
-          <div
-            className={`foto-satir${surukle ? " uzerinde" : ""}${foto ? " dolu" : ""}`}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setSurukle(true);
-            }}
-            onDragLeave={() => setSurukle(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setSurukle(false);
-              fotoSec(e.dataTransfer.files[0]);
-            }}
-          >
-            {foto && <img className="foto-kucuk" src={foto.url} alt="Eklenen fotoğraf" />}
-            <span className="foto-satir-metin">
-              <strong>{foto ? "Fotoğraf eklendi" : "Fotoğraf ekle"}</strong>
-              <span>{foto ? foto.dosya.name : "İsteğe bağlı. İşin yapılacağı yeri çek, daha iyi anlatalım."}</span>
-            </span>
-            <span className="foto-satir-dugmeler">
-              <button type="button" className="dugme-cizgili" onClick={() => dosyaRef.current.click()}>
-                {foto ? "Değiştir" : "Fotoğraf seç"}
-              </button>
-              {foto && <button type="button" className="metin-dugme" onClick={fotoKaldir}>Kaldır</button>}
-            </span>
+          <div className="form-ekleri">
+            <SesDugmesi ses={ses} />
+            {/* İşin yapılacağı yerin fotoğrafı, isteğe bağlı */}
+            {foto ? (
+              <span className="dosya-ekli">
+                <img src={foto.url} alt="Eklenen fotoğraf" />
+                <span>{foto.dosya.name}</span>
+                <button type="button" className="metin-dugme" onClick={fotoKaldir}>Kaldır</button>
+              </span>
+            ) : (
+              <button type="button" className="metin-dugme" onClick={() => dosyaRef.current.click()}>Yerin fotoğrafını ekle</button>
+            )}
             <input
               ref={dosyaRef}
               type="file"
@@ -595,31 +361,29 @@ export default function YeniIs({ sorgu }) {
               onChange={(e) => fotoSec(e.target.files[0])}
             />
           </div>
+          <GizlilikNotu metin={IS_GIZLILIK} />
+          {!teklifIcin && (
+            <div className="ornek-isler">
+              <span>Fiyatını bildiğimiz işler</span>
+              <div className="etiketler">
+                {TABLO_ISLERI.map((i) => (
+                  <button key={i.key} type="button" onClick={() => ornekYaz(i.ornek)}>{i.ad}</button>
+                ))}
+              </div>
+            </div>
+          )}
           {hata && !sorular && <p className="hata" role="alert">{hata}</p>}
-          <button type="submit" className="dugme-koyu" disabled={yukleniyor}>
-            {yukleniyor && !sorular ? "Hazırlanıyor..." : "Fiyatı öğren"}
-            <Ok renk="var(--ikinci)" />
-          </button>
+          <button type="submit" className="dugme-dolu" disabled={yukleniyor}>{teklifIcin ? "Devam et" : "Fiyatı öğren"}</button>
         </form>
+      )}
+      {formAcik && !sonucVar && !teklifIcin && (
+        <p className="yan-yol">Elinde teklif mi var? <a href="#/teklif">Teklifi kontrol et</a></p>
+      )}
+      {kayitAciliyor && <p className="aciklama" aria-live="polite">Rapor açılıyor...</p>}
+      {/* Form kapalıyken çıkan hata (listeden sorulan iş, kaydedilemeyen değişiklik) */}
+      {hata && !formAcik && !sorular && <p className="hata" role="alert">{hata}</p>}
 
-        <div className="beyaz-kart is-listesi">
-          <span className="is-listesi-baslik">En çok sorulan işler</span>
-          <span className="is-listesi-not">Birine dokun, örnek cümleyle başla.</span>
-          <ul>
-            {ISLER.map(([ad, birim, ornek]) => (
-              <li key={ad}>
-                <button type="button" onClick={() => setMetin(ornek)}>
-                  {ad}
-                  <span>{birim}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <span className="is-listesi-alt">Diğer işlerde de detayları anlatırız ama fiyat vermeyiz.</span>
-        </div>
-      </section>
-
-      {(sorular || rapor || bekliyor) && (
+      {sonucVar && (
         <article className="rapor yeni-rapor" ref={sonucRef}>
           {bekliyor ? (
             <Bekleme asama={asama} />
@@ -632,26 +396,30 @@ export default function YeniIs({ sorgu }) {
                 onGonder={() => gonder(true)}
                 yukleniyor={yukleniyor}
                 hata={hata}
-                okRengi="var(--ikinci)"
                 dugme="Cevapla ve fiyatı öğren"
                 bekleme="Hazırlanıyor..."
               />
               {yukleniyor && <Bekleme asama={asama} />}
             </>
-          ) : yonlendir ? (
-            <Yonlendirme r={rapor} metin={metin} foto={foto} onSifirla={sifirla} />
+          ) : yonlendirme ? (
+            <Yonlendirme r={yonlendirme} metin={metin} foto={foto} />
           ) : (
-            <Rapor key={rapor._no} r={rapor} onSifirla={sifirla} />
+            <IsRaporu key={acik.no} is={acik} ilkGorunum={teklifIcin ? "teklif" : "rapor"} onDegis={(d) => isiDegistir(acik, d)} onDuzenle={isiDuzenle} />
           )}
         </article>
       )}
 
-      {/* KDV notu ve fiyat tarihi sadece fiyat gösterilen raporda */}
-      {rapor?.packages?.length > 0 && (
-        <section className="fiyat-alt-not">
-          <p><strong>Fiyatlar İstanbul ortalamasıdır, KDV hariçtir.</strong> Kesin fiyat ustanın yerinde keşfiyle belli olur.</p>
-          {rapor.price_date && <span>Fiyat tarihi: {tarih(rapor.price_date)}</span>}
-        </section>
+      {/* Açık rapor önce, liste altında: yeni rapor telefonda ilk ekranda görünsün */}
+      {listeVar && (
+        <IsListesi
+          isler={isler}
+          acikNo={bekliyor || sorular ? null : acikNo}
+          mesgul={yukleniyor}
+          etiket={isEtiketi}
+          onAc={isiAc}
+          onSor={(is) => gonder(false, is)}
+          onCikar={isiCikar}
+        />
       )}
     </Sayfa>
   );

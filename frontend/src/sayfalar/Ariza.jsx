@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { git, useOturum } from "../App.jsx";
 import { istek, aktarilanFoto, aktarilanFotoyuSil } from "../api.js";
+import { ARIZA_ACIK } from "../ayarlar.js";
 import { ONERI } from "../metinler.js";
 import Sayfa from "../bilesenler/Sayfa.jsx";
 import { ACIL_NUMARALAR } from "../bilesenler/AcilSatiri.jsx";
-import Ok from "../bilesenler/Ok.jsx";
-import BolumMenusu from "../bilesenler/BolumMenusu.jsx";
 import useSesleAnlat, { SesDugmesi } from "../bilesenler/useSesleAnlat.jsx";
 import { Paylas, RaporSonu, SiraliListe, SoruTuru, aralik, baslikliListe, birlestir } from "../bilesenler/RaporParcalari.jsx";
 import { profilAlanlari } from "../profil.js";
+import "../ariza.css";
 
 const MAKS_METIN = 2000;
 const MAKS_FOTO = 5 * 1024 * 1024;
@@ -91,7 +91,7 @@ function MalzemeFiyati({ c }) {
   const parcalar = c.lines.filter((k) => k.kind === "parca");
   const aletler = c.lines.filter((k) => k.kind === "alet");
   return (
-    <section className="beyaz-kart fiyat-kart">
+    <section className="kart fiyat-kart">
       <div className="fiyat-ozet">
         <h3 className="bolum-baslik">Malzeme ve tahmini fiyat</h3>
         {parcalar.length > 0 && (
@@ -185,7 +185,7 @@ function Rapor({ r, fotoIpucu, onSifirla }) {
           )}
           {r.risk_level && (
             <DurumKarti
-              sinif="beyaz-kart"
+              sinif="kart"
               etiket="Ne kadar acil?"
               deger={aciliyetAdi}
               aciklama={r.risk_reason || aciliyetNotu}
@@ -198,7 +198,7 @@ function Rapor({ r, fotoIpucu, onSifirla }) {
       )}
 
       {nedenler.length > 0 && (
-        <section className="beyaz-kart">
+        <section className="kart">
           <div className="neden-ust">
             <h3 className="bolum-baslik">Olası nedenler</h3>
             {nedenler.length > 1 && <span className="neden-isaret"><span aria-hidden="true" />En olası neden</span>}
@@ -215,7 +215,7 @@ function Rapor({ r, fotoIpucu, onSifirla }) {
       )}
 
       {adimlar.length > 0 && (
-        <section className="beyaz-kart" id="ne-yapmalisin">
+        <section className="kart" id="ne-yapmalisin">
           <h3 className="bolum-baslik">Ne yapmalısın?</h3>
           <ol className="adim-listesi" style={{ "--satir": Math.ceil(adimlar.length / 2) }}>
             {adimlar.map((a, i) => (
@@ -231,10 +231,7 @@ function Rapor({ r, fotoIpucu, onSifirla }) {
       )}
 
       {r.safety_warning && (
-        <div className="guvenlik">
-          <span className="guvenlik-nokta" />
-          <p><strong>Güvenlik uyarısı:</strong> {r.safety_warning}</p>
-        </div>
+        <p className="guvenlik"><strong>Güvenlik uyarısı:</strong> {r.safety_warning}</p>
       )}
 
       {maliyet && <MalzemeFiyati c={maliyet} />}
@@ -401,8 +398,27 @@ export default function Ariza({ sorgu }) {
     return () => window.removeEventListener("keydown", kapat);
   }, [acikAlan]);
 
+  const rapor = sonuc && (sonuc.rapor.emergency
+    ? <AcilRapor r={sonuc.rapor} onSifirla={ARIZA_ACIK ? sifirla : null} />
+    : <Rapor r={sonuc.rapor} fotoIpucu={sonuc.fotoIpucu} onSifirla={ARIZA_ACIK ? sifirla : null} />);
+
+  // Bölüm kapalıyken sadece Hesabım'daki eski rapor okunur, yeni arıza sorulmaz
+  if (!ARIZA_ACIK) {
+    return (
+      <Sayfa secili="/hesabim" acilSatiri={!sonuc?.rapor.emergency}>
+        <div className="sayfa-bas yan yazdirma-yok">
+          <h1 className="gizli-yazi">Kayıtlı arıza raporun</h1>
+          <a href="#/hesabim">Hesabıma dön</a>
+        </div>
+        {hata && <p className="hata" role="alert">{hata}</p>}
+        <div className="ariza-sayfa">{rapor && <article className="rapor">{rapor}</article>}</div>
+      </Sayfa>
+    );
+  }
+
   return (
-    <Sayfa sagDugme={<BolumMenusu secili="ariza" />}>
+    <Sayfa secili="/ariza" acilSatiri>
+      <div className="ariza-sayfa">
       <section className="ariza-giris yazdirma-yok">
         <h1 className="dev-baslik">Bir sorun mu var?</h1>
         <p>Arızayı bildir.<br />Nasıl yapılacağını ve ne olduğunu öğren.</p>
@@ -465,13 +481,10 @@ export default function Ariza({ sorgu }) {
             />
           </div>
           {hata && !sorular && <p className="hata" role="alert">{hata}</p>}
-          <button type="submit" className="dugme-koyu" disabled={yukleniyor}>
-            {yukleniyor && !sorular ? "Analiz ediliyor..." : "Teşhis al"}
-            <Ok renk="var(--mavi)" />
-          </button>
+          <button type="submit" className="dugme-dolu" disabled={yukleniyor}>{yukleniyor && !sorular ? "Analiz ediliyor..." : "Teşhis al"}</button>
         </form>
 
-        <div className="beyaz-kart is-listesi ornek-alanlar">
+        <div className="kart is-listesi ornek-alanlar">
           <span className="is-listesi-baslik">Örnek sorunlar</span>
           <span className="is-listesi-not">Bir alana dokun, örneklerden birini seç.</span>
           <ul>
@@ -534,18 +547,13 @@ export default function Ariza({ sorgu }) {
               onGonder={() => gonder(true)}
               yukleniyor={yukleniyor}
               hata={hata}
-              okRengi="var(--mavi)"
               dugme="Cevapla ve teşhis al"
               bekleme="Analiz ediliyor..."
             />
-          ) : sonuc.rapor.emergency ? (
-            <AcilRapor r={sonuc.rapor} onSifirla={sifirla} />
-          ) : (
-            <Rapor r={sonuc.rapor} fotoIpucu={sonuc.fotoIpucu} onSifirla={sifirla} />
-          )}
+          ) : rapor}
         </article>
       )}
-
+      </div>
     </Sayfa>
   );
 }
